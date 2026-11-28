@@ -1,0 +1,67 @@
+{
+ "images": 6181,
+ "images_par_seconde": 31.5,
+ "duree_s": 196.14,
+ "pied": {
+  "images": 665,
+  "marche_images": 0,
+  "opposition_pct": null,
+  "opposition_detail": "0 / 0 images retenues, 0 au croisement",
+  "course_images": 0,
+  "course_correlation": null,
+  "pose_figee_max_s": 0.0,
+  "appuis": 36,
+  "glissement_max_cm": 2.91,
+  "glissement_p95_cm": 0.14,
+  "saut_os_au_dela_suspension_cm": 3.16,
+  "saut_os_t": 16.3855,
+  "opposition_pieds_pct": null,
+  "vitesse_max_ms": 0.0
+ },
+ "selle": {
+  "arret": {
+   "images": 70,
+   "vitesse_moy_ms": 0.0,
+   "bassin_amplitude_verticale_cm": 93.12,
+   "bassin_amplitude_horizontale_cm": 191.81,
+   "main_amplitude_verticale_cm": 93.14,
+   "tete_amplitude_verticale_cm": 93.12,
+   "genou_amplitude_verticale_cm": 93.05,
+   "rotation_bassin_ajoutee_max_deg": 0.0,
+   "pose_figee_max_s": 0.0
+  },
+  "pas": {
+   "images": 2043,
+   "vitesse_moy_ms": 1.57,
+   "bassin_amplitude_verticale_cm": 3.03,
+   "bassin_amplitude_horizontale_cm": 1.24,
+   "main_amplitude_verticale_cm": 5.2,
+   "tete_amplitude_verticale_cm": 3.13,
+   "genou_amplitude_verticale_cm": 2.88,
+   "rotation_bassin_ajoutee_max_deg": 0.0,
+   "pose_figee_max_s": 0.491
+  },
+  "trot": {
+   "images": 2272,
+   "vitesse_moy_ms": 4.91,
+   "bassin_amplitude_verticale_cm": 5.16,
+   "bassin_amplitude_horizontale_cm": 6.45,
+   "main_amplitude_verticale_cm": 8.1,
+   "tete_amplitude_verticale_cm": 4.86,
+   "genou_amplitude_verticale_cm": 10.44,
+   "rotation_bassin_ajoutee_max_deg": 0.0,
+   "pose_figee_max_s": 0.332
+  },
+  "galop": {
+   "images": 1131,
+   "vitesse_moy_ms": 6.42,
+   "bassin_amplitude_verticale_cm": 5.18,
+   "bassin_amplitude_horizontale_cm": 5.08,
+   "main_amplitude_verticale_cm": 11.19,
+   "tete_amplitude_verticale_cm": 9.74,
+   "genou_amplitude_verticale_cm": 14.91,
+   "rotation_bassin_ajoutee_max_deg": 0.0,
+   "pose_figee_max_s": 0.121
+  }
+ }
+}

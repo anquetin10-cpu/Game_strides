@@ -36,7 +36,8 @@ droite) ; relevée aussi avec les pieds, dont le croisement vient plus tard dans
 | ctest, pieds stricts (rider_f) | 95,8–96,8 % / 90,5–91,2 % | −0,62 à −0,66 | 0,020 s | **0,83–1,28 cm** |
 | moteur `Strides.Rider.Marche`, pieds stricts (déplacement continu 1,69 puis 5,4 m/s) | 97,7 % / 90,6 % | −0,52 | 0 s | 0,93 cm |
 | moteur `Strides.Rider.Marche`, web exact | 98,5 % / 96,3 % | −0,41 | 0 s | 23,5 cm |
-| paquet Development, course et transitions (agent) | marche non atteinte (voir limites) | −0,53 à −0,57 | 0 s | 2,1 cm (p95 0,29 cm) sur 328 appuis |
+| paquet Development (build `a`, avant le correctif d'arrêt brusque), course et transitions (agent) | marche non atteinte (voir limites) | −0,53 à −0,57 | 0 s | 2,1 cm (p95 0,29 cm) sur 328 appuis |
+| paquet Development du commit `1967f6ed` (build `a2`), 76 s, départs, arrêts, virages, heurts (agent) | 91,1 % / 87,2 % sur 123 images **transitoires** (accélération, freinage, heurt) | −0,55 | 0,009 s | 4,5 cm max (p95 0,42 cm) sur 160 appuis |
 
 En selle (paquet, relevé des os, bassin par rapport au siège, amplitude verticale) : pas 3,0 cm, trot 4,4–5,2 cm, galop
 4,9–5,2 cm ; tête 3,1 / 4,3–4,9 / 8,9–9,7 cm ; mains 5,2 / 7–8 / 11–12 cm. Pose figée max en selle : 0,49 s au pas
@@ -61,4 +62,10 @@ Automation Strides complet : 77 tests, 77 réussis (`.ue-cache/journaux/auto-com
   ce correctif, non rejoué après).
 - Cavalières concurrentes de l'hippodrome (`StridesRivalHorse`) : toujours les clips cuits (pas de sellerie par concurrent).
 - Bassin vivant : phase de la bascule par rapport au dos du cheval à confirmer à l'œil par Julien ; défaut `web`.
+- En paquet, sur les images transitoires (départ, freinage, heurt d'un mur : la vitesse traverse 0,5 à 2,2 m/s en
+  quelques images), l'opposition mesurée est de 91 % (genoux) : sous le seuil de 95 %, **non atteint en paquet** ; la marche
+  établie n'a pas pu être jouée (voir plus haut). Saut d'os de 25 cm relevé sur une image de 159 ms (à-coup du jeu) avec
+  heurt (5,4 → 0,4 m/s). Glissement max 4,5 cm sur un appui (p95 0,42 cm) : au-dessus de 2 cm en transitoire.
+- Shipping du commit : 0 des 22 chaînes d'outils (dont `StridesAnimLog=`, `StridesPieds=`, `StridesBassin=`) présentes,
+  toutes présentes en Development (`.ue-cache/travail/livraison/builds/a2/check-shipping-tools.txt`).
 - Images par seconde des vidéos : 29,5 à 32 (mesuré par ffprobe).
