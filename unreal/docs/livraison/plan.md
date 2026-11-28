@@ -1103,3 +1103,39 @@ de l'`.ipa`) en J6, la partie en paquet de J4 / J3b et l'endurance de 60 min (pa
 - Navigation par entrées injectées coûteuse sans GPS (36 essais à l'audit) : J1-D réduit ce coût pour toutes les preuves suivantes.
 - Fenêtres système (trousseau, rapports de plantage d'Epic) ouvertes sur l'écran de Julien : ne jamais les manipuler, viser la
   fenêtre du jeu par son identifiant.
+
+## Stratégie commune validée par Julien le 28/11/2026 — Phase 0
+
+Mandat : Unreal et StridesCore conservés ; pas de migration de moteur ; pas de World Partition avant la V1 ;
+aucune purge de cache sans autorisation séparée ; ambition fonctionnelle et graphique inchangée ; Unity gelé.
+Architecture hybride text-first : logique critique, simulation, sauvegarde, streaming, instrumentation et
+validateurs en C++ ; contenu, réglages, missions, dialogues, placements et descriptions d'écrans en JSON/CSV ;
+DataTables, Data Assets et Blueprints sans graphe seulement générés depuis ces sources ; aucune logique
+sauvegardée dans un Blueprint ; pas d'UMG binaire écrit à la main.
+
+**Gel de l'expansion fonctionnelle du 28/11 au 26/12/2026** : finir et stabiliser avant d'ajouter. Sortent du
+lot en cours : chevaux d'ambiance, défi de Paris dans Activités, nuages et tout ajout. Restent permis : P0/P1 à
+cause confirmée, mesures, instrumentation, validateurs.
+
+Niveaux de preuve, jamais confondus : [C] code écrit et compilé ; [M] tests moteur ; [P] paquet joué par
+l'agent ; [H] validé par un humain.
+
+- 0.1 WIP locomotion (étape A, commits 1967f6ed et 729ea938) : intégré. Vérifié par Tom sur arbre propre
+  à 729ea938 : UBT éditeur OK, oracles du web à jour, ctest 21/21, Automation Strides 77/77, Shipping
+  0 chaîne d'outils sur 22 ([C] [M] ; [P] partiel, voir l'étape A ; [H] à faire).
+  Limites ouvertes : marche au pas (Alt) et saut monté non joués en paquet, glissement des pieds et
+  opposition bras/jambes partiels, vidéo AVANT de la course ratée.
+- 0.2 WIP J5 (ciel, lune, lampadaires, nuages, Nanite coupé sur 248 maillages) : isolé sur la branche
+  `claude/wip-j5-ciel` (a71640f7), non intégré, ni compilé ni testé sous cette forme ; le passage du décor
+  d'environ 118 k à environ 1,07 M triangles sera mesuré au lot M1 avant toute décision.
+- 0.3 Gel écrit ici.
+- 0.4 Dernier commit vert : tag `vert-20261128`.
+
+Semaine 1 (29/11 au 05/12), mesurer avant de corriger : M1 instrumentation mémoire (pic terrain/collision :
+stable, pic, rétention, fragmentation ou artefact) ; M2 baseline iPhone réelle (paquet iOS sans signature
+d'abord, puis appareil de Julien) ; M3 scénario J4 déterministe capable d'arriver (reproduire puis confirmer
+la cause du cheval dans l'obstacle avant de la corriger) ; M4 mesure des autres P1 (plantage au lancement,
+chute d'images au redimensionnement, voiture en marche arrière, mer Static).
+Seuils iPhone 13 : zéro crash ou fermeture mémoire sur 30 min batterie ; 30 i/s, p95 ≤ 33,3 ms ; pic
+phys_footprint ≤ 1,5 Gio et marge ≥ 400 Mo ; zone libérée ≤ 20 Mo retenus ; scénario J4 vert. Objectifs :
+mémoire stable ≤ 1,3 Gio, p99 ≤ 50 ms.
