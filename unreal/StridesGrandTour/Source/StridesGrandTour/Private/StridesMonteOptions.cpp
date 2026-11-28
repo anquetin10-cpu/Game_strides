@@ -94,6 +94,51 @@ bool WebHorseViewFromCommandLine()
 	return B;
 }
 
+#if UE_BUILD_SHIPPING
+bool ResolveStrictFeet(const TCHAR*, TArray<FString>*) { return bStrictFeetByDefault; }
+bool ResolveLivelyPelvis(const TCHAR*, TArray<FString>*) { return bLivelyPelvisByDefault; }
+#else
+namespace
+{
+bool ReadTwo(const TCHAR* CommandLine, const TCHAR* Key, const TCHAR* Yes, const TCHAR* No, bool bDefault, TArray<FString>* Unknown)
+{
+	const TCHAR* Cmd = CommandLine ? CommandLine : TEXT("");
+	FString V;
+	if (FParse::Value(Cmd, Key, V))
+	{
+		if (V == Yes) return true;
+		if (V == No) return false;
+		if (Unknown) Unknown->Add(FString::Printf(TEXT("-%s%s"), Key, *V));
+	}
+	return bDefault;
+}
+}  // namespace
+bool ResolveStrictFeet(const TCHAR* CommandLine, TArray<FString>* Unknown)
+{
+	return ReadTwo(CommandLine, TEXT("StridesPieds="), TEXT("stricts"), TEXT("web"), bStrictFeetByDefault, Unknown);
+}
+bool ResolveLivelyPelvis(const TCHAR* CommandLine, TArray<FString>* Unknown)
+{
+	return ReadTwo(CommandLine, TEXT("StridesBassin="), TEXT("vivant"), TEXT("web"), bLivelyPelvisByDefault, Unknown);
+}
+#endif
+
+bool StrictFeetFromCommandLine()
+{
+	TArray<FString> Unknown;
+	const bool B = ResolveStrictFeet(FCommandLine::Get(), &Unknown);
+	for (const FString& U : Unknown) UE_LOG(LogTemp, Warning, TEXT("Strides pieds : option %s inconnue, ignorée"), *U);
+	return B;
+}
+
+bool LivelyPelvisFromCommandLine()
+{
+	TArray<FString> Unknown;
+	const bool B = ResolveLivelyPelvis(FCommandLine::Get(), &Unknown);
+	for (const FString& U : Unknown) UE_LOG(LogTemp, Warning, TEXT("Strides bassin : option %s inconnue, ignorée"), *U);
+	return B;
+}
+
 FMonte FromCommandLine()
 {
 	TArray<FString> Unknown;

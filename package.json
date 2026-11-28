@@ -19,7 +19,8 @@
     "unreal:oracles-defis": "node --import ./scripts/unreal/node-web/register.mjs scripts/unreal/export-defis.mjs --check",
     "unreal:oracles-missions": "node --import ./scripts/unreal/node-web/register.mjs scripts/unreal/export-missions.mjs --check",
     "unreal:oracles-paris": "node --import ./scripts/unreal/node-web/register.mjs scripts/unreal/export-paris.mjs --check",
-    "unreal:oracles": "npm run unreal:oracles-epreuves && npm run unreal:oracles-defis && npm run unreal:oracles-missions && npm run unreal:oracles-paris"
+    "unreal:oracles-marche": "node scripts/unreal/export-human-locomotion.mjs --check",
+    "unreal:oracles": "npm run unreal:oracles-epreuves && npm run unreal:oracles-defis && npm run unreal:oracles-missions && npm run unreal:oracles-paris && npm run unreal:oracles-marche"
   },
   "dependencies": {
     "three": "^0.170.0"

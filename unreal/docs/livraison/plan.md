@@ -1077,6 +1077,22 @@ de l'`.ipa`) en J6, la partie en paquet de J4 / J3b et l'endurance de 60 min (pa
     porté). Mini-carte à la taille du web mais en haut à droite (le portage y garde ses lignes d'état en haut à gauche).
 42. **Nuages et flaques de lumière des lampadaires** : hors V1, PROPOSÉ (coût mobile, matériau et export à créer).
 43. **Défi de Paris dans l'app Activités et chevaux d'ambiance** : hors V1, PROPOSÉ.
+44. **A1 — Pieds posés stricts à pied** (28/11, étape A, écart VOLONTAIRE au web, demande de Julien « glissement d'un pied
+    posé ≤ 2 cm ») : le web glisse lui-même (mesuré sur anim.js inchangé, ctest « marche » : 2,4 à 4,8 cm au pas de
+    1,4 m/s, 6 à 12 cm à 2,4 m/s, 6 à 11 cm en course), pour trois causes : lissage des jambes (rate 40), bassin abaissé
+    de 85 % seulement quand la cheville est hors de portée, point d'appui talon / pointe décalé le long de l'axe du corps
+    et non du pied (saut latéral de 1,7 cm au déroulé). Choix le plus simple : jambes et bassin sans lissage après la
+    transition (comme le web en selle), bassin abaissé de 100 %, point d'appui le long du pied. Option
+    `-StridesPieds=stricts|web` (hors Shipping), défaut `stricts`. Effet de bord connu : à 2,4 m/s et en course le
+    bassin descend jusqu'à 25 cm au bout de la foulée (déjà 24 cm dans le web, 85 %), foulée du web gardée. À confirmer
+    par Julien à l'œil.
+45. **A2 — Bassin vivant en selle** (28/11, étape A, écart VOLONTAIRE demandé par Julien) : le web garde le bassin collé
+    au siège (roulis et tangage faibles). Ajout derrière `-StridesBassin=vivant|web` (hors Shipping) : rotation du bassin
+    autour de son articulation (et 40 % au bas du dos), buste, mains et pieds gardant les cibles des règles de monte
+    (`RiderRules.cpp` et ses oracles inchangés) ; amplitudes prudentes : au pas lacet ±0,05 rad, roulis ±0,035, tangage
+    ±0,02 ; trot assis tangage ±0,045 (−70 % au trot enlevé) ; galop tangage ±0,08, roulis ±0,02 ; effacé en équilibre et
+    au saut. **Défaut `web`** tant que la vérification en paquet n'est pas faite et validée ; la phase de la bascule par
+    rapport au dos du cheval est à confirmer à l'œil.
 
 ## Risques
 

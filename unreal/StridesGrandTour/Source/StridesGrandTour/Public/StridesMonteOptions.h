@@ -62,4 +62,19 @@ STRIDESGRANDTOUR_API bool WebHorseScaleFromCommandLine();
 inline constexpr bool bWebHorseViewByDefault = true;
 STRIDESGRANDTOUR_API bool ResolveWebHorseView(const TCHAR* CommandLine, TArray<FString>* Unknown = nullptr);
 STRIDESGRANDTOUR_API bool WebHorseViewFromCommandLine();
+
+// Étape A (animations du personnage, demande de Julien du 28/11) : deux écarts volontaires au web, chacun derrière une
+// option (unreal/docs/livraison/plan.md, choix A1 et A2) ; hors Shipping seulement, Shipping prend le défaut.
+//  - -StridesPieds=stricts | web : à pied, pieds posés tenus au sol (bassin et jambes sans lissage après la transition,
+//    bassin abaissé de tout ce qu'il faut, point d'appui le long du pied) ; « web » : marche du web exacte. Défaut :
+//    bStrictFeetByDefault.
+//  - -StridesBassin=vivant | web : en selle, bassin qui suit la selle (UStridesRiderRig::SetLivelyPelvis) ; « web » :
+//    règles de monte du web exactes. Défaut : bLivelyPelvisByDefault.
+// Une valeur inconnue est ignorée (signalée dans le journal).
+inline constexpr bool bStrictFeetByDefault = true;
+inline constexpr bool bLivelyPelvisByDefault = false;
+STRIDESGRANDTOUR_API bool ResolveStrictFeet(const TCHAR* CommandLine, TArray<FString>* Unknown = nullptr);
+STRIDESGRANDTOUR_API bool ResolveLivelyPelvis(const TCHAR* CommandLine, TArray<FString>* Unknown = nullptr);
+STRIDESGRANDTOUR_API bool StrictFeetFromCommandLine();
+STRIDESGRANDTOUR_API bool LivelyPelvisFromCommandLine();
 }  // namespace StridesMonteOptions

@@ -157,3 +157,10 @@ target_sources(strides_core PRIVATE ${CORE}/Private/Challenge.cpp)
 add_executable(strides_defis_tests tests/test_defis.cpp)
 target_link_libraries(strides_defis_tests strides_core)
 add_test(NAME defis COMMAND strides_defis_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/oracles ${CMAKE_CURRENT_SOURCE_DIR}/../StridesGrandTour/Content/Data)
+# Étape A (animations du personnage) : marche et course à pied du web (src/entities/human/anim.js, pose « walk » :
+# locomotion, lockFoot, plantFoot, lissage) portées en C++ (StridesCore/HumanLocomotion), contre l'oracle tests/oracles/marche
+# (scripts/unreal/export-human-locomotion.mjs) ; ctest « marche » ; dans le moteur : Strides.Rider.Marche.
+target_sources(strides_core PRIVATE ${CORE}/Private/HumanLocomotion.cpp)
+add_executable(strides_marche_tests tests/test_marche.cpp)
+target_link_libraries(strides_marche_tests strides_core)
+add_test(NAME marche COMMAND strides_marche_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/oracles ${CMAKE_CURRENT_SOURCE_DIR}/../StridesGrandTour/Content/Data)

@@ -63,6 +63,7 @@ bool UStridesRiderRig::Init(UPoseableMeshComponent* InMesh, FString* Err)
 	};
 	RideParams Params;
 	Rig R;
+	WalkInfo WalkI;
 	J Data;
 	try
 	{
@@ -71,6 +72,10 @@ bool UStridesRiderRig::Init(UPoseableMeshComponent* InMesh, FString* Err)
 		Data = LoadData(Dir / TEXT("monte_rider_f.json"));
 		if (Data["schema"].s != "strides.monte_rider/1") return Fail(TEXT("monte_rider_f.json : schéma inattendu"));
 		if (!rigFromJson(Data["rig"], R, E)) return Fail(TEXT("monte_rider_f.json : ") + FString(UTF8_TO_TCHAR(E.c_str())));
+		// Étape A : mesures de marche (rigInfo du rig rider_f ; heelBack de skeleton.js, Content/Data/human_walk.json).
+		const J Hw = LoadData(Dir / TEXT("human_walk.json"));
+		if (Hw["schema"].s != "strides.human_walk/1") return Fail(TEXT("human_walk.json : schéma inattendu"));
+		if (!walkInfoFromJson(Data["rig"]["info"], Hw["heelBack"].num(), WalkI, E)) return Fail(TEXT("monte_rider_f.json : ") + FString(UTF8_TO_TCHAR(E.c_str())));
 		const J& F = Data["fit0"];
 		Fit0 = RideFitMeters{};
 		Fit0.stirrupX = F["stirrupX"].num();
@@ -235,6 +240,11 @@ bool UStridesRiderRig::Init(UPoseableMeshComponent* InMesh, FString* Err)
 		const Vec3& Fo = Side && R.hasFistR ? R.fistR : R.fist;
 		const Vec3 FistM{Rest[Hand].x + Fo.x, Rest[Hand].y + Fo.y, Rest[Hand].z + Fo.z};
 		SoleLocal[Side] = Cal[RuleToMesh[Foot]].InverseTransformPosition(ModelToMesh(SoleM));
+		// Points d'appui de plantFoot (anim.js:132-145) : talon (0, −ankleY, −heelBack), tête du métatarse (0, −ankleY, toe.z).
+		const Vec3 HeelM{Rest[Foot].x, Rest[Foot].y - R.info.ankleY, Rest[Foot].z - WalkI.heelBack};
+		const Vec3 BallM{Rest[Foot].x, Rest[Foot].y - R.info.ankleY, Rest[Foot].z + R.info.toe.z};
+		HeelLocal[Side] = Cal[RuleToMesh[Foot]].InverseTransformPosition(ModelToMesh(HeelM));
+		BallLocal[Side] = Cal[RuleToMesh[Foot]].InverseTransformPosition(ModelToMesh(BallM));
 		FistLocal[Side] = Cal[RuleToMesh[Hand]].InverseTransformPosition(ModelToMesh(FistM));
 	}
 	// Maillage dans le repère local Unreal du siège : p_siège = SeatToUnreal(p_modèle), p_modèle = Axesᵀ (p_maillage − Offset) / Scale.
@@ -255,6 +265,8 @@ bool UStridesRiderRig::Init(UPoseableMeshComponent* InMesh, FString* Err)
 	Rot.SetNum(N);
 	CS = Cal;
 	Drv = std::make_unique<RideDriver>(R, Params);
+	Loco = std::make_unique<HumanLocomotion>(R, WalkI, 1u);
+	Loco->setStrictFeet(bStrictFeetWanted);
 	bReady = true;
 	if (Err) Err->Reset();
 	return true;
@@ -329,6 +341,8 @@ bool UStridesRiderRig::StepFromHorse(const AStridesHorse* Horse, double Dt)
 	const RideHorseSample H = SampleFromTack(*Tack, Horse->SpeedMS, Horse->CsoState().jumpT, Horse->CsoState().lastTurn);
 	const RideInputs In = Drv->prepare(H, FitFromTack(*Tack), Dt);
 	Drv->apply(In);
+	PelvisDelta = Quat{};
+	if (bLivelyPelvis) PelvisDelta = LivelyPelvisDelta(In, Drv->rules().state());
 	PoseMesh();
 	CostMs = (FPlatformTime::Seconds() - T0) * 1000.0;
 	return true;
@@ -352,7 +366,76 @@ void UStridesRiderRig::Compose(const TArray<bool>& bAbs)
 void UStridesRiderRig::PoseMesh()
 {
 	if (!bReady || !Drv) return;
-	const RidePoseS P = poseInSeat(Drv->rules());
+	RidePoseS P = poseInSeat(Drv->rules());
+	if (bLivelyPelvis)
+	{
+		// Bassin vivant : rotation ajoutée au bassin autour de son articulation, et 40 % au bas du dos (spine_01) ; le reste du
+		// buste garde la rotation de la règle ; pieds et mains restent sur les cibles de la règle (deux os par membre).
+		const auto Mul = [](const Quat& A, const Quat& B) {
+			return Quat{A.x * B.w + A.w * B.x + A.y * B.z - A.z * B.y, A.y * B.w + A.w * B.y + A.z * B.x - A.x * B.z,
+				A.z * B.w + A.w * B.z + A.x * B.y - A.y * B.x, A.w * B.w - A.x * B.x - A.y * B.y - A.z * B.z};
+		};
+		const FQuat D(PelvisDelta.x, PelvisDelta.y, PelvisDelta.z, PelvisDelta.w);
+		const FQuat D4 = FQuat::Slerp(FQuat::Identity, D, 0.4);
+		P.world[Hips] = Mul(PelvisDelta, P.world[Hips]);
+		P.world[Spine] = Mul(Quat{D4.X, D4.Y, D4.Z, D4.W}, P.world[Spine]);
+	}
+	PoseMeshFrom(P);
+}
+
+// Bassin vivant (écart volontaire au web demandé par Julien le 28/11, plan.md : choix A2) : amplitudes prudentes, en
+// radians, dans le repère du modèle (x à gauche : tangage ; y vers le haut : lacet ; z vers l'avant : roulis).
+//  - pas (jusqu'à ~2 m/s) : lacet ±0,05 et roulis ±0,035 à une oscillation par foulée (le bassin suit chaque postérieur),
+//    tangage ±0,02 à deux par foulée ;
+//  - trot assis : tangage ±0,045 à deux par foulée (deux temps), réduit de 70 % au trot enlevé (post) ;
+//  - galop : tangage ±0,08 à une par foulée (bascule du galop), roulis ±0,02 ;
+//  - suspension en équilibre (two), saut (jumpK) : effacé.
+Quat UStridesRiderRig::LivelyPelvisDelta(const RideInputs& In, const RideState& St)
+{
+	const double V = FMath::Max(0.0, In.horseSpeed), Ph = In.gaitPhase - FMath::Floor(In.gaitPhase);
+	const auto SStep = [](double A, double B, double X) { const double T = FMath::Clamp((X - A) / (B - A), 0.0, 1.0); return T * T * (3 - 2 * T); };
+	const double Move = SStep(0.2, 0.6, V);
+	const double WWalk = (1 - SStep(1.8, 2.6, V)) * Move, WTrot = SStep(1.8, 2.6, V) * (1 - SStep(4.6, 5.6, V)), WCanter = SStep(4.6, 5.6, V);
+	const double Seated = (1 - FMath::Clamp(St.two, 0.0, 1.0)) * (1 - 0.7 * FMath::Clamp(St.post, 0.0, 1.0)) * (1 - FMath::Clamp(St.jumpK, 0.0, 1.0)) * (In.jump >= 0 ? 0.0 : 1.0);
+	const double A = 2 * PI * Ph;
+	const double Pitch = Seated * (WWalk * 0.02 * FMath::Cos(2 * A) + WTrot * 0.045 * FMath::Cos(2 * A) + WCanter * 0.08 * FMath::Cos(A));
+	const double Yaw = Seated * WWalk * 0.05 * FMath::Sin(A);
+	const double Roll = Seated * (WWalk * 0.035 * FMath::Cos(A) + WCanter * 0.02 * FMath::Cos(A));
+	// qEuler (ordre YXZ) d'anim.js.
+	const double C1 = FMath::Cos(Pitch / 2), C2 = FMath::Cos(Yaw / 2), C3 = FMath::Cos(Roll / 2), S1 = FMath::Sin(Pitch / 2), S2 = FMath::Sin(Yaw / 2), S3 = FMath::Sin(Roll / 2);
+	return Quat{S1 * C2 * C3 + C1 * S2 * S3, C1 * S2 * C3 - S1 * C2 * S3, C1 * C2 * S3 - S1 * S2 * C3, C1 * C2 * C3 + S1 * S2 * S3};
+}
+
+void UStridesRiderRig::SetStrictFeet(bool bOn)
+{
+	if (Loco) Loco->setStrictFeet(bOn);
+	bStrictFeetWanted = bOn;
+}
+
+void UStridesRiderRig::RestartWalk()
+{
+	if (Loco) Loco->restart();
+}
+
+bool UStridesRiderRig::StepOnFoot(double Speed, double TurnRate, const WalkWorld& World, double Dt, double T)
+{
+	if (!bReady || !Loco) return false;
+	const double T0 = FPlatformTime::Seconds();
+	WalkInputs In;
+	In.dt = Dt;
+	In.t = T;
+	In.speed = Speed;
+	In.turnRate = TurnRate;
+	In.world = World;
+	Loco->step(In);
+	PoseMeshFrom(Loco->pose());
+	CostMs = (FPlatformTime::Seconds() - T0) * 1000.0;
+	return true;
+}
+
+void UStridesRiderRig::PoseMeshFrom(const RidePoseS& P)
+{
+	if (!bReady) return;
 	const int32 N = Parent.Num();
 	TArray<bool> bAbs;
 	bAbs.Init(false, N);
@@ -398,6 +481,18 @@ FVector UStridesRiderRig::SolePoint(int32 Side) const
 {
 	const int32 B = RuleToMesh[Side ? RFoot : LFoot];
 	return B != INDEX_NONE && CS.IsValidIndex(B) ? CS[B].TransformPosition(SoleLocal[Side]) : FVector::ZeroVector;
+}
+
+FVector UStridesRiderRig::HeelPoint(int32 Side) const
+{
+	const int32 B = RuleToMesh[Side ? RFoot : LFoot];
+	return B != INDEX_NONE && CS.IsValidIndex(B) ? CS[B].TransformPosition(HeelLocal[Side]) : FVector::ZeroVector;
+}
+
+FVector UStridesRiderRig::BallPoint(int32 Side) const
+{
+	const int32 B = RuleToMesh[Side ? RFoot : LFoot];
+	return B != INDEX_NONE && CS.IsValidIndex(B) ? CS[B].TransformPosition(BallLocal[Side]) : FVector::ZeroVector;
 }
 
 FVector UStridesRiderRig::FistPoint(int32 Side) const

@@ -10,8 +10,8 @@
 //     tique en TG_PrePhysics juste après le cheval (comme AStridesShots) voit, lui, la cavalière de l'image précédente : c'est
 //     l'écart de 9 cm relevé à l'étape 6, mesuré ici pour montrer que le test voit un retard quand il y en a un.
 //  3. Suiveurs (vêtements, yeux, sourcils, cils, queue de cheval) : en selle avec la règle, meneur = maillage posé et bornes
-//     prises au meneur ; les bornes des parties de la tête contiennent l'os de la tête. Pied à terre : meneur et bornes du
-//     maillage du jeu rétablis.
+//     prises au meneur ; les bornes des parties de la tête contiennent l'os de la tête. Pied à terre (étape A) : la marche
+//     du web pose le même maillage, qui reste meneur.
 #include "Misc/AutomationTest.h"
 #include "Components/PoseableMeshComponent.h"
 #include "Components/SkeletalMeshComponent.h"
@@ -113,7 +113,10 @@ bool FStridesMonteInGameTest::RunTest(const FString&)
 	if (!TestNotNull(TEXT("option : règle créée par BeginPlay"), Rider->RulesRig()) || !TestTrue(TEXT("option : règle prête"), Rider->RulesRig()->IsReady())) return false;
 	UPoseableMeshComponent* RB = Rider->RulesMesh();
 	if (!TestNotNull(TEXT("option : maillage posé"), RB)) return false;
-	TestFalse(TEXT("option, à pied : maillage posé caché"), RB->IsVisible());
+	// Étape A : à pied, la cavalière est posée par la marche du web sur le maillage posé (plus de pose montée en boucle).
+	TestTrue(TEXT("option, à pied : maillage posé visible (marche du web), maillage du jeu caché"), RB->IsVisible() && !Rider->GetMesh()->IsVisible() && Rider->FootRulesActive());
+	for (USkeletalMeshComponent* P : Rider->Parts())
+		TestTrue(FString::Printf(TEXT("option, à pied : %s suit le maillage posé"), *P->GetName()), P->LeaderPoseComponent.Get() == RB);
 	for (USkeletalMeshComponent* P : DefRider->Parts())
 		TestTrue(FString::Printf(TEXT("ancien : %s suit le maillage du jeu, bornes propres"), *P->GetName()), P->LeaderPoseComponent.Get() == DefRider->GetMesh() && !P->bUseBoundsFromLeaderPoseComponent);
 
@@ -184,9 +187,10 @@ bool FStridesMonteInGameTest::RunTest(const FString&)
 	TestEqual(TEXT("parties de la tête (queue de cheval, yeux, sourcils, cils)"), HeadParts, 4);
 	Horse->Halt();
 	Rider->Dismount(nullptr);
-	TestTrue(TEXT("pied à terre : maillage du jeu visible, maillage posé caché"), Rider->GetMesh()->IsVisible() && !RB->IsVisible());
+	// Étape A : pied à terre, de nouveau la marche du web sur le maillage posé.
+	TestTrue(TEXT("pied à terre : maillage posé visible (marche du web), maillage du jeu caché"), !Rider->GetMesh()->IsVisible() && RB->IsVisible() && Rider->FootRulesActive() && !Rider->RulesActive());
 	for (USkeletalMeshComponent* P : Rider->Parts())
-		TestTrue(FString::Printf(TEXT("pied à terre : %s suit de nouveau le maillage du jeu, bornes propres"), *P->GetName()), P->LeaderPoseComponent.Get() == Rider->GetMesh() && !P->bUseBoundsFromLeaderPoseComponent);
+		TestTrue(FString::Printf(TEXT("pied à terre : %s suit le maillage posé, bornes du meneur"), *P->GetName()), P->LeaderPoseComponent.Get() == RB && P->bUseBoundsFromLeaderPoseComponent);
 	AddInfo(FString::Printf(TEXT("galop %.2f m/s, pas max %.2f cm ; groupes cheval %d, sellerie %d, cavalière %d ; fin d'image : écart max %.6f cm, %.6f° ; dans l'image : %.2f cm"),
 		GallopSpeed, MaxStep, GHorse, GTack, GRider, EndGap, EndAng, MidGap));
 	return true;

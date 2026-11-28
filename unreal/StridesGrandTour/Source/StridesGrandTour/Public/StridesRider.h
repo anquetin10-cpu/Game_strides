@@ -35,6 +35,9 @@ public:
 	class UPoseableMeshComponent* RulesMesh() const { return RulesBody; }
 	// En selle, posée par la règle (étape S1 : la sellerie affichée lit ses orteils et ses poings).
 	bool RulesActive() const { return bRulesActive; }
+	// Étape A : à pied, posée par la marche du web (StridesCore/HumanLocomotion) sur le même maillage posé ; vrai dès que la
+	// règle est prête (BeginPlay avec la monte du web, ou EnableRulesRig appelé par un test), faux en selle.
+	bool FootRulesActive() const { return bFootRules; }
 	// Vêtements, yeux, sourcils, cils et queue de cheval (suiveurs du maillage meneur) : lus par Strides.Monte.EnJeu.
 	const TArray<TObjectPtr<class USkeletalMeshComponent>>& Parts() const { return MeshParts; }
 
@@ -56,4 +59,17 @@ private:
 	bool bRulesActive = false;  // en selle, pose par la règle
 	void SetRulesActive(bool bOn);
 	bool RulesReady() const;
+	bool bFootRules = false;  // à pied, pose par la marche du web
+	void SetFootRules(bool bOn);
+	void AttachPartsTo(class USkinnedMeshComponent* Leader, bool bLeaderBounds);
+	void StepFoot(float Dt);
+	double WalkClock = 0, WalkTurnRate = 0, LastWalkHeading = 0;
+	bool bHasWalkHeading = false;
+#if !UE_BUILD_SHIPPING
+	// Relevé image par image des os du maillage (-StridesAnimLog=<fichier.csv>), hors Shipping : mesures de l'étape A.
+	TUniquePtr<class FArchive> AnimLog;
+	double AnimLogT = 0;
+	void WriteAnimLog(float Dt);
+#endif
+	virtual void EndPlay(const EEndPlayReason::Type Reason) override;
 };

@@ -17,6 +17,7 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "Components/ActorComponent.h"
+#include "StridesCore/HumanLocomotion.h"
 #include "StridesCore/RiderPose.h"
 #include <memory>
 #include "StridesRiderRig.generated.h"
@@ -48,6 +49,29 @@ public:
 	void Apply(const strides::rider::RideInputs& In);
 	// Pose de la règle → os du maillage (reciblage, puis deux os par membre), écrite dans le UPoseableMeshComponent.
 	void PoseMesh();
+	// Même reciblage pour une pose donnée (repère du modèle, mètres) : en selle (poseInSeat) ou à pied (HumanLocomotion).
+	void PoseMeshFrom(const strides::rider::RidePoseS& P);
+
+	// Étape A (animations du personnage) : marche et course à pied du web (StridesCore/HumanLocomotion, port d'anim.js
+	// pose « walk »), sur le même maillage posé que la monte. Une image : vitesse au sol (m/s), taux de rotation filtré
+	// (rad/s), repère du monde des pieds posés (convention du web : x, z, cap h), horloge (s). Faux si Init a échoué.
+	bool StepOnFoot(double Speed, double TurnRate, const strides::rider::WalkWorld& World, double Dt, double T);
+	// Nouvelle pose à pied (descente de cheval : human.js dismount, _init = false).
+	void RestartWalk();
+	const strides::rider::HumanLocomotion* Walk() const { return Loco.get(); }
+	// Maillage dans le repère local Unreal d'un personnage debout dont l'origine est à HalfHeight au-dessus du sol (cm).
+	FTransform MeshOnFoot(double HalfHeight) const { return MeshInSeatT * FTransform(FVector(0, 0, -HalfHeight)); }
+	// Écart volontaire « pieds stricts » (HumanLocomotion::setStrictFeet) ; écart volontaire « bassin vivant » en selle :
+	// le bassin suit la selle (balancement au pas, bascule au trot assis et au galop), le buste garde la rotation de la règle,
+	// pieds et mains restent sur les cibles de la règle (deux os par membre). Faux : web exact.
+	void SetStrictFeet(bool bOn);
+	void SetLivelyPelvis(bool bOn) { bLivelyPelvis = bOn; }
+	bool LivelyPelvis() const { return bLivelyPelvis; }
+	// Rotation ajoutée au bassin à la dernière image en selle (repère du modèle ; identité en web exact).
+	const strides::rider::Quat& LastPelvisDelta() const { return PelvisDelta; }
+	// Talon et tête du métatarse (points d'appui de plantFoot), espace du composant, dernière pose.
+	FVector HeelPoint(int32 Side) const;
+	FVector BallPoint(int32 Side) const;
 
 	const strides::rider::RideDriver* Driver() const { return Drv.get(); }
 	// Transformée relative du maillage dans le repère local Unreal du siège (constante après Init).
@@ -85,6 +109,12 @@ private:
 	UPROPERTY(Transient) TObjectPtr<UPoseableMeshComponent> Mesh;
 	bool bReady = false;
 	std::unique_ptr<strides::rider::RideDriver> Drv;
+	std::unique_ptr<strides::rider::HumanLocomotion> Loco;
+	bool bLivelyPelvis = false;
+	bool bStrictFeetWanted = false;
+	static strides::rider::Quat LivelyPelvisDelta(const strides::rider::RideInputs& In, const strides::rider::RideState& St);
+	strides::rider::Quat PelvisDelta;
+	FVector HeelLocal[2], BallLocal[2];
 	strides::rider::RideFitMeters Fit0;
 	int32 RuleToMesh[strides::rider::BoneCount];
 	TArray<int32> MeshToRule;           // os du maillage → os de la règle (MAP), INDEX_NONE sinon

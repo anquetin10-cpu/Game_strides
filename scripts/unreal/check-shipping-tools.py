@@ -13,6 +13,8 @@ import sys
 CHAINES = [
     'StridesShotsDir', 'StridesShots=', 'StridesPerfSansCapture', 'StridesPerfWarm', 'StridesMontePoses',
     'StridesHorseView=', 'StridesHorseScale=', 'StridesMonte=', 'StridesRider=', 'StridesTack=',
+    # Étape A : relevé des os (-StridesAnimLog), réglages des écarts volontaires (-StridesPieds, -StridesBassin).
+    'StridesAnimLog=', 'StridesPieds=', 'StridesBassin=',
     'Démo parcours', 'DÉMONSTRATION AUTOMATIQUE', 'F5 sauvegarder', 'Strides souris',
     # Jalon J3 (correction après contrôle adverse) : boutons tactiles d'outils du portage, non construits en Shipping.
     # Libellés courts cherchés comme chaînes ENTIÈRES (zéro final et initial) : « MISSION » est aussi dans des chaînes
