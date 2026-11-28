@@ -745,7 +745,7 @@ d'une zone, outil de pas à pied). Preuves : `preuves/p2-20261128/` (12 captures
 | Une épreuve jouée jusqu'au bilan | **partiel** : le **Prix STRIDES du Pôle** (épreuve CSO, barème A, 8 obstacles, 64 s), ouvert dès la nouvelle partie, a été **joué 7 fois** jusqu'au bilan : 7 fois « Éliminé · Temps limite dépassé », récompense « aucune (éliminé) ». **Aucune arrivée de parcours**. Le cross, le derby et Paris restent hors d'atteinte d'une partie neuve (10 missions avant le cross au web, `story.js:562`) | `03`, `04`, `05`, `06-*.jpg` ; journal : 7 bilans |
 | Arrivée de parcours au Pôle | **non atteint** : meilleur essai, départ franchi et abord de l'obstacle 1 sur le tracé, saut demandé sur la zone d'appel, **refus** (1er refus, 4 pts), cheval arrêté nez entre les barres de l'oxer 1 | `06-refus-obstacle-1-cheval-entre-les-barres.jpg` |
 | Vraie relance et reprise au même point | **joué** : arrêt propre (SIGTERM, `Engine exit requested (reason: Mac GracefulTerminationHandler)`), relance par `open`, « Continuer » : même position (sauvegarde 327,6 ; −170,0, relue 328 ; −170 au journal), 50 crédits, 60 réputation, 1 mission terminée, à pied, cheval replacé à sa place sauvegardée (322,1 ; −187,6) | `07-reprise-apres-vraie-relance.jpg` |
-| Véhicule conduit (J3b) | **joué** : à pied jusqu'à la P3008 garée du web (100 ; −169,8), E à la portière (côté conducteur, au nord, `vehicleDoor` : 100,4 ; −171,5), **au volant** (journal `véhicule : au volant (p3008)`), D2 à **52 km/h** vers l'est, puis arrêt et **descendu** en (340,9 ; −171,5) : environ 680 m parcourus d'après le journal (100 → 559 → 341) | `08-au-volant-p3008.jpg`, `09-voiture-52-kmh.jpg` |
+| Véhicule conduit (J3b) | **joué** : à pied jusqu'à la P3008 garée du web (100 ; −169,8), E à la portière (côté conducteur, au nord, `vehicleDoor` : 100,4 ; −171,5), **au volant** (journal `véhicule : au volant (p3008)`), D2 à **52 km/h** vers l'est, puis arrêt et **descendu** en (340,9 ; −171,5) : environ 680 m parcourus d'après le journal (100 → 559 → 341) | `08-au-volant-p3008.jpg`, `09-voiture-52-kmh.jpg`, `p3-20261128/extrait-trajet-p3008.txt` |
 | Fer d'or ramassé (J3b) | **joué à l'étape P** (10:36, `fer d'or : n°11 ramassé (1/20, +25 crédits, total 165)`), non rejoué ici | `preuves/p-20261128/13-fer-d-or-ramasse.jpg` |
 | Sauvegarde de Julien remise à l'identique | voir la fin de l'étape (md5) | — |
 
@@ -793,6 +793,45 @@ Bilan honnête : **J3b est prouvé joué** (téléphone, GPS, mission terminée,
 partie** (nouvelle partie, mission, récompense de mission, sauvegarde, vraie relance et reprise ; épreuve jouée jusqu'au
 bilan mais **sans arrivée ni récompense d'épreuve**). Le P1 « cheval dans l'obstacle » est la première correction à faire
 en J5 avant de rejouer l'arrivée.
+
+### Étape P, 2e correction après contrôle adverse (28/11, 15:08 à 15:13, base `d7bb55d7`, commits depuis `5ad0efbc`)
+
+**Partie rejouée : non, bloquée par une fenêtre système.** Le panneau « Forcer des applications à quitter » est bien fermé
+(loginwindow sans fenêtre). En revanche, la boîte de plantage du jeu laissée par la relance 2 de 13:45:43 est **toujours
+ouverte** : UserNotificationCenter, fenêtre 67593, 304 × 334 en (830 ; 188), couche 8, avec « StridesGrandTour a quitté de
+manière imprévue · Relancer · Ignorer · Signaler… ». Elle a été relevée ouverte à 15:08, 15:11 et 15:12:53. Les règles du poste partagé interdisent toute rafale tant qu'une fenêtre
+UserNotificationCenter est ouverte (règle 2) et interdisent d'y toucher (règle 4). « Signaler… » enverrait en outre un rapport
+à Apple. Le garde `outils/garde` la refuse. L'agent n'a donc injecté **aucune entrée** et n'a pas lancé le paquet. La
+partie de 15 min, la vraie relance, les vérifications J3b et l'arrivée au Pôle **restent celles de l'étape P corrigée**
+ci-dessus, non rejouées par le contrôle. **Action minimale demandée à Julien : cliquer « Ignorer » dans cette boîte.**
+Copie de la boîte (fenêtre seule, non versionnée) : `.ue-cache/…/preuves/p3-20261128/sys/unc.png`.
+
+**Réponses au contrôle adverse (2e).**
+
+- (1) J4 sans arrivée ni récompense d'épreuve, et (2) les P1 ouverts : **exact**, rien de neuf joué. Ils restent ouverts et
+  en tête de J5. Aucun de ces P1 n'est petit : chacun exige un paquet reconstruit, interdit à cette étape.
+- (3) Contrôle non rejouable : **exact**. La cause est la boîte de plantage ci-dessus, pas une décision de l'agent.
+- (4) « Fautes 0 » malgré le refus 6B : **infondé, conforme au web**. Le refus de 11:50:28 est journalisé `obstacle:refusal
+  6B (sens -1, …)` : il est pris à rebours, alors que l'obstacle attendu au départ est le 1. Le web l'ignore
+  (`src/gameplay/courses.js:243-245` : `dir < 0` → rien ; `obstacle !== expected` → rien), et le portage aussi
+  (`StridesCore/Private/CsoRun.cpp:402-403`). Le refus de l'oxer 1 compté 4 pts (capture 06) était, lui, en sens 1 sur
+  l'obstacle attendu.
+- (5) Le point 559 n'est pas traçable : **infondé sur le fond, corrigé sur la forme**. Le journal brut contient bien
+  `vie ambiante : joueur (559 ; -170)` à 12:41:44 et 12:42:04 UTC (lignes 22592 et 23333 de `journal-jeu-relance1.log`). Le
+  contrôle n'a dû trouver que les numéros d'image. Le relevé est désormais versionné :
+  `preuves/p3-20261128/extrait-trajet-p3008.txt` (lignes 20773 à 26323, montée à 100, 559, 511, descente à 340,9).
+- (6) Avertissements Mobility : **plus grave que relevé**. On compte 25 153 lignes en 14 min 51 (12:30:23 → 12:45:14 UTC),
+  de **32 à 38 par seconde**, soit une par image, et non une toutes les 30 s. Elles portent toutes sauf une sur le même
+  composant. La cause est lue dans le code : la marée de `StridesWorldClock.cpp:139-143` déplace à chaque image la mer
+  (`StridesScenery.cpp:267-271`), qui est créée `Static` par `AddMesh` (l. 89). Dans un monde de jeu, UE refuse de
+  déplacer un composant `Static` : **la marée ne bouge probablement pas la mer** (à confirmer à l'image). Classé **P2**, à
+  corriger en J5 en rendant la mer `Movable`. `StridesWorldClock.cpp` fait partie du travail J5 non commité : la correction
+  n'est pas faite ici.
+
+**Défauts ajoutés pour J5.** P2 : mer `Static` déplacée à chaque image (marée sans effet, journal Development saturé).
+Les autres défauts sont inchangés (liste de l'étape P corrigée).
+
+Sauvegarde de Julien : `strides_main.sav` md5 `8d46a855da75b737ad19ac36f8ce6bde`, non touchée (le jeu n'a pas été lancé).
 
 ## J5 — Finition et performance
 
