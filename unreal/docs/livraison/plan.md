@@ -727,6 +727,73 @@ Images par seconde mesurées (journal, 1920 × 1080, paquet Development) : 30 à
 (`strides_main.sav`) remise à l'identique (md5 `8d46a855…`), `Config/Mac` inchangé ; `Saved/SaveGames` du projet intact
 (`fc4b403e…`).
 
+### Étape P, correction après contrôle adverse (28/11, 12:38 à 13:50, base `d7bb55d7`)
+
+Même paquet Development **déjà construit** de J4 (`builds/j4d/staged-dev`, depuis `57a2aab4`), lancé par `open`, **sans
+reconstruction** (l'arbre de travail contient le travail J5 non commité d'un autre agent : non touché, ni stash ni checkout).
+Entrées **injectées par l'agent** au seul processus du jeu (`CGEventPostToPid`, garde avant chaque rafale, modificateurs à
+0), regard par captures de la seule fenêtre du jeu (`screencapture -l`) et OCR ; positions lues dans le journal du jeu.
+Aucune console, ni F8, ni autopilote, ni `-StridesShots`. Le jeu à la main par Julien reste **à confirmer**. Outils hors dépôt
+(`.ue-cache/travail/livraison/outils-p2/` : pilote de parcours qui suit le tracé vert au sol et la pastille de guidage, OCR
+d'une zone, outil de pas à pied). Preuves : `preuves/p2-20261128/` (12 captures, `journal-partie.txt`) ; complètes dans
+`.ue-cache/travail/livraison/preuves/p2-20261128/` (330 captures, journaux du jeu, rapport de plantage, sauvegardes).
+
+| Vérification | État | Preuve |
+|---|---|---|
+| Partie suivie d'au moins 15 min, sans console ni F8 | **joué par l'agent** : partie N de **49 min** d'un seul tenant dans un seul processus (12:40:25 → 13:29:35) : nouvelle partie, `tuto`, sept manches du Prix STRIDES | `journal-partie.txt` |
+| Mission lancée au téléphone, suivie au GPS, terminée (J3b) | **joué** : `tuto` acceptée au téléphone, suivie au GPS à cheval, « Mission réussie · Premiers pas · +50 € · +60 réputation » en 5 min 35 (journal : `career complete: tuto credits=50 reputation=60`) | `02-tuto-reussie-recompense.jpg` |
+| Une épreuve jouée jusqu'au bilan | **partiel** : le **Prix STRIDES du Pôle** (épreuve CSO, barème A, 8 obstacles, 64 s), ouvert dès la nouvelle partie, a été **joué 7 fois** jusqu'au bilan : 7 fois « Éliminé · Temps limite dépassé », récompense « aucune (éliminé) ». **Aucune arrivée de parcours**. Le cross, le derby et Paris restent hors d'atteinte d'une partie neuve (10 missions avant le cross au web, `story.js:562`) | `03`, `04`, `05`, `06-*.jpg` ; journal : 7 bilans |
+| Arrivée de parcours au Pôle | **non atteint** : meilleur essai, départ franchi et abord de l'obstacle 1 sur le tracé, saut demandé sur la zone d'appel, **refus** (1er refus, 4 pts), cheval arrêté nez entre les barres de l'oxer 1 | `06-refus-obstacle-1-cheval-entre-les-barres.jpg` |
+| Vraie relance et reprise au même point | **joué** : arrêt propre (SIGTERM, `Engine exit requested (reason: Mac GracefulTerminationHandler)`), relance par `open`, « Continuer » : même position (sauvegarde 327,6 ; −170,0, relue 328 ; −170 au journal), 50 crédits, 60 réputation, 1 mission terminée, à pied, cheval replacé à sa place sauvegardée (322,1 ; −187,6) | `07-reprise-apres-vraie-relance.jpg` |
+| Véhicule conduit (J3b) | **joué** : à pied jusqu'à la P3008 garée du web (100 ; −169,8), E à la portière (côté conducteur, au nord, `vehicleDoor` : 100,4 ; −171,5), **au volant** (journal `véhicule : au volant (p3008)`), D2 à **52 km/h** vers l'est, puis arrêt et **descendu** en (340,9 ; −171,5) : environ 680 m parcourus d'après le journal (100 → 559 → 341) | `08-au-volant-p3008.jpg`, `09-voiture-52-kmh.jpg` |
+| Fer d'or ramassé (J3b) | **joué à l'étape P** (10:36, `fer d'or : n°11 ramassé (1/20, +25 crédits, total 165)`), non rejoué ici | `preuves/p-20261128/13-fer-d-or-ramasse.jpg` |
+| Sauvegarde de Julien remise à l'identique | voir la fin de l'étape (md5) | — |
+
+**Réponses au contrôle adverse.** (1) Épreuve : jouée cette fois (Prix STRIDES), mais **sans arrivée** : critère non atteint
+et dit tel quel. (2) Véhicule : le relevé de l'étape P était faux sur la cause : la portière conducteur de la Duster est au
+nord de la voiture (`doorX` 1,652 à gauche du cap), à 2,6 m au plus ; l'agent était à 6 m. La voiture existe bien (15
+véhicules) ; conduite prouvée ici avec la P3008. Pas de défaut de portage. (3) Cheval dans les obstacles : **reproduit 3 fois
+en épreuve** (oxer 6B à l'entrée en piste, mur 5, oxer 1). (4) Chute d'images : **reproduite** (3e fois) sans action de
+l'agent sur la fenêtre. (5) Arrivée au Pôle : tentée 7 fois, non obtenue. (6) GPS à travers la lice et étape 7/7 de `m2` :
+non rejoués (la partie neuve n'est pas allée jusqu'à `m2`) ; classés P2 d'après le contrôle. (7) Voile blanc de la création
+et panneau ENTRÉE : relevés (P3 et P2 ci-dessous). (8) Rapport tronqué : corrigé.
+
+**Défauts (aucun corrigé : rien n'est petit, et toute correction exige un paquet reconstruit, interdit à cette étape ; à
+traiter en J5)**
+
+- **P1** : le cheval entre dans un obstacle et y reste. En épreuve : à l'entrée en piste, Comète avance dans l'oxer 6B voisin
+  du départ (refus 6B, puis immobile jusqu'au temps limite) ; nez entre les barres de l'oxer 1 après un refus ; arrêté contre
+  le mur 5. Le garde-fou du web (`obstacles.js` : nez au plus à `OVERRUN` au-delà de la face) est porté dans `CsoFences.cpp`
+  (l. 303-313) ; à vérifier : pourquoi le pivot sur les hanches ne dégage pas le cheval (boîte de collision de l'obstacle ?).
+  « Recommencer » rejoue sur place (comme le web, `courses.js:428`) : avec ce défaut, la manche suivante repart dans
+  l'obstacle. Bloque de fait l'arrivée de parcours pour l'agent.
+- **P1 (Mac)** : chute à ~1,9 image/s après `Viewport Size Mismatch … 1920 × 1050` (12:43:26 UTC, sans action de l'agent sur
+  la fenêtre ; 3e occurrence de la journée). Voiture devenue impilotable ; seule une relance rétablit.
+- **P1 (à confirmer)** : **plantage au lancement** (relance 2, 13:45:43) : `EXC_BAD_ACCESS` dans `FMallocBinned3::Malloc` →
+  `FLLMTracker::PopTag` (traceur mémoire LLM, actif en Development), pendant `_handleAEOpenEvent` ; swap à 7,9 Go sur 9,2.
+  Une occurrence sur 7 lancements du paquet ce jour (4 à l'étape P, 3 ici). Rapport : `.ue-cache/…/preuves/p2-20261128/StridesGrandTour-2026-11-28-134543.ips`.
+  La fenêtre système de plantage (UserNotificationCenter) est restée ouverte : l'agent n'y a pas touché.
+- **P1 (à confirmer)** : voiture qui **avance seule** : après un freinage jusqu'à l'arrêt (passage en R), la P3008 a pris
+  77 km/h **sans touche tenue** en allant vers l'est (cap 1,571, donc vers l'avant alors que R est affiché), puis, après un
+  freinage en D1, 50 km/h vers l'ouest sans gaz. Positions du journal : 100 → 559 puis 559 → 341. Une seule séquence,
+  relevée à 5 s près ; cause à chercher dans le portage de `truckPhysics.js` (signe de la vitesse au passage par zéro).
+- **P2** : pas de **sifflet** pour appeler le cheval (web : `KeyQ`/`KeyR` → `whistle`, `input.js:160`) ; après une descente
+  loin du cheval, il faut le chercher à pied.
+- **P2** : à pied, caméra qui reste face au personnage (visage à l'écran) après un recul ou une reprise ; les directions
+  deviennent difficiles à lire.
+- **P2** : HUD du paquet Development : « Démo parcours : F8 » affiché au joueur (attendu hors Shipping ; l'absence en Shipping
+  a été vérifiée à l'étape P, `ctrl-P/shipping.txt`, non rejouée ici).
+- **P2** (d'après le contrôle) : GPS de « Rentre à l'Écurie du Val » en ligne droite à travers la lice du Pôle ; étape 7/7
+  de `m2` difficile à valider à 20 m.
+- **P2** : portique ENTRÉE du Pôle déformé (déjà localisé en J5 : import Unreal).
+- **P3** : voile blanc sur la moitié gauche de l'écran de création du personnage (dégradé de l'écran titre laissé sous la
+  carte centrée).
+
+Bilan honnête : **J3b est prouvé joué** (téléphone, GPS, mission terminée, véhicule conduit, fer d'or), **J4 l'est en
+partie** (nouvelle partie, mission, récompense de mission, sauvegarde, vraie relance et reprise ; épreuve jouée jusqu'au
+bilan mais **sans arrivée ni récompense d'épreuve**). Le P1 « cheval dans l'obstacle » est la première correction à faire
+en J5 avant de rejouer l'arrivée.
+
 ## J5 — Finition et performance
 
 | Lot | Contenu | Critères | Tests | Preuves | Dépend de |

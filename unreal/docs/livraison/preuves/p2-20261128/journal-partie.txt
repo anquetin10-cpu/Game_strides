@@ -1,0 +1,77 @@
+Etape P (correction) du 28/11/2026 : paquet Development j4d (57a2aab4), deja construit, non reconstruit, lance par open.
+Entrees injectees par l'agent (CGEventPostToPid au seul processus du jeu, garde avant chaque rafale, modificateurs a 0).
+Sans console, sans F8, sans autopilote, sans -StridesShots. Jeu a la main par Julien : a confirmer.
+
+== Journal horodate de l'agent (heure de Paris)
+12:38:20 lancement paquet Development j4d (57a2aab4) par open, sauvegarde de Julien (md5 8d46a855) sauvegardee
+12:40:25 DEBUT CHRONO partie N : Nouvelle partie (plan a03)
+12:46:33 tuto reussie (50 cr, 60 rep) ; direction le poteau Chrono du Pole
+12:50:17 fiche Prix STRIDES ouverte (E au poteau) ; entree en piste
+12:54:26 Prix STRIDES essai 1 : Elimine (temps limite) : cheval entre dans l'oxer 6B des l'entree en piste (refus 6B), pilote OCR qui ne lisait pas la pastille ; essai 2 par Recommencer
+12:58:19 Prix STRIDES essai 2 : Elimine (temps limite) : cheval arrete contre le mur (obstacle 5), virages du pilote trop courts ; essai 3
+13:01:49 Prix STRIDES essai 3 : Elimine (temps limite) : depart franchi, le pilote tourne autour de l'obstacle 1 (virages trop faibles) ; essai 4
+13:07:34 Prix STRIDES essai 4 : Elimine (temps limite) ; essai 5 avec pilote qui suit le trace vert au sol
+13:11:24 Prix STRIDES essai 5 : Elimine (temps limite) : apres Recommencer le cheval repart de sa place, coince dans un obstacle (refus 4B, 6B) ; sortie de l'epreuve et retour au poteau pour une entree propre
+13:18:46 retour au poteau, fiche rouverte ; essai 6 depuis l'entree de piste
+13:22:17 essai 6 : Elimine (temps) : refus a l'obstacle 1, cheval coince entre les barres de l'oxer 1 (P1 reproduit en epreuve) ; essai 7
+13:29:35 FIN CHRONO partie N (49 min depuis 12:40:25) ; releve avant relance : position 327.7,-170.0, 50 cr, 60 rep, 1 mission terminee, a pied ; arret propre SIGTERM pid 69085
+13:29:47 RELANCE du paquet (open)
+13:31:25 reprise verifiee : meme position (328 ; -170, sauvegarde 327.6 ; -170.0), 50 cr, 60 rep, 1 mission terminee, a pied ; cheval sauvegarde en (322.1 ; -187.6)
+13:41:06 vehicule : a pied jusqu'a la P3008 garee (100 ; -169.8), E a la portiere : au volant (journal)
+13:45:14 P1 reproduit sans action de l'agent sur la fenetre : 13:43:26 Viewport Size Mismatch 1920x1050, ~1,9 i/s (compteur d'images du journal), voiture plus pilotable ; arret SIGTERM et relance 2
+13:45:27 RELANCE 2 (open)
+13:49:13 RELANCE 2 : plantage au lancement 13:45:43 (EXC_BAD_ACCESS dans FMallocBinned3/LLM pendant _handleAEOpenEvent ; swap 7,9 Go) ; fenetre UserNotificationCenter au premier plan depuis : l'agent n'y touche pas et attend
+
+== Lignes du journal du jeu (UTC ; Paris = UTC+1)
+-- journal-jeu-partie-n.log
+[2026.11.28-11.38.57:896][  0]LogTemp: Display: Strides écran titre : ouvert (page=title ; *continue=Continuer ; new=Nouvelle partie)
+[2026.11.28-11.40.29:900][249]LogTemp: Display: Strides écran titre : nouvelle partie (Alex, f)
+[2026.11.28-11.40.41:752][587]LogTemp: Display: Strides téléphone : accept (écran request)
+[2026.11.28-11.40.43:002][626]LogTemp: Display: Strides téléphone : accept (écran request)
+[2026.11.28-11.40.44:325][667]LogTemp: Display: Strides career start: tuto (téléphone) 7 étapes
+[2026.11.28-11.41.30:577][125]LogTemp: Display: Strides career step: tuto 1/7
+[2026.11.28-11.41.36:585][314]LogTemp: Display: Strides career step: tuto 2/7
+[2026.11.28-11.41.57:579][925]LogTemp: Display: Strides career step: tuto 3/7
+[2026.11.28-11.43.02:588][874]LogTemp: Display: Strides career step: tuto 4/7
+[2026.11.28-11.44.53:863][292]LogTemp: Display: Strides career step: tuto 5/7
+[2026.11.28-11.45.27:581][329]LogTemp: Display: Strides career step: tuto 6/7
+[2026.11.28-11.46.19:086][927]LogTemp: Display: Strides career step: tuto 7/7
+[2026.11.28-11.46.19:086][927]LogTemp: Display: Strides career complete: tuto credits=50 reputation=60 (+50, +60)
+[2026.11.28-11.49.51:944][620]LogTemp: Display: Strides épreuve : activité cso_train lancée (capacité : portée 1.55 m pour 1.15 m, dialogue 0)
+[2026.11.28-11.50.28:387][759]LogTemp: Display: Strides épreuve : obstacle:refusal 6B (sens -1, marge 0.00 m)
+[2026.11.28-11.53.13:796][ 84]LogTemp: Display: Strides épreuve : bilan « Éliminé » (Résultats · Prix STRIDES)
+[2026.11.28-11.54.28:431][449]LogTemp: Display: Strides épreuve : obstacle:refusal 6B (sens -1, marge 0.00 m)
+[2026.11.28-11.55.00:085][490]LogTemp: Display: Strides épreuve : obstacle:refusal 5 (sens -1, marge 0.00 m)
+[2026.11.28-11.57.23:596][183]LogTemp: Display: Strides épreuve : bilan « Éliminé » (Résultats · Prix STRIDES · manche 2)
+[2026.11.28-11.58.46:627][910]LogTemp: Display: Strides épreuve : obstacle:refusal 3 (sens -1, marge 0.00 m)
+[2026.11.28-11.59.02:206][329]LogTemp: Display: Strides épreuve : obstacle:refusal 4B (sens 1, marge 0.00 m)
+[2026.11.28-11.59.29:976][170]LogTemp: Display: Strides épreuve : obstacle:refusal 5 (sens -1, marge 0.00 m)
+[2026.11.28-12.01.17:028][578]LogTemp: Display: Strides épreuve : bilan « Éliminé » (Résultats · Prix STRIDES · manche 3)
+[2026.11.28-12.02.49:857][395]LogTemp: Display: Strides épreuve : obstacle:refusal 5 (sens -1, marge 0.00 m)
+[2026.11.28-12.03.52:730][362]LogTemp: Display: Strides épreuve : obstacle:refusal 6A (sens 1, marge 0.00 m)
+[2026.11.28-12.04.02:642][665]LogTemp: Display: Strides épreuve : obstacle:refusal 6B (sens 1, marge 0.00 m)
+[2026.11.28-12.04.23:756][381]LogTemp: Display: Strides épreuve : bilan « Éliminé » (Résultats · Prix STRIDES · manche 4)
+[2026.11.28-12.07.39:042][577]LogTemp: Display: Strides épreuve : obstacle:refusal 4B (sens -1, marge 0.00 m)
+[2026.11.28-12.09.39:474][568]LogTemp: Display: Strides épreuve : obstacle:refusal 4B (sens -1, marge 0.00 m)
+[2026.11.28-12.10.27:986][ 22]LogTemp: Display: Strides épreuve : obstacle:refusal 6B (sens -1, marge 0.00 m)
+[2026.11.28-12.10.32:504][177]LogTemp: Display: Strides épreuve : bilan « Éliminé » (Résultats · Prix STRIDES · manche 5)
+[2026.11.28-12.11.25:743][943]LogTemp: Display: Strides épreuve : obstacle:refusal 6B (sens -1, marge 0.00 m)
+[2026.11.28-12.17.47:121][839]LogTemp: Display: Strides épreuve : obstacle:refusal 6B (sens -1, marge 0.00 m)
+[2026.11.28-12.18.33:622][337]LogTemp: Display: Strides épreuve : activité cso_train lancée (capacité : portée 1.55 m pour 1.15 m, dialogue 0)
+[2026.11.28-12.19.47:047][586]LogTemp: Display: Strides épreuve : obstacle:refusal 1 (sens 1, marge 0.00 m)
+[2026.11.28-12.21.42:320][262]LogTemp: Display: Strides épreuve : bilan « Éliminé » (Résultats · Prix STRIDES)
+[2026.11.28-12.29.35:304][113]LogCore: Engine exit requested (reason: Mac GracefulTerminationHandler)
+[2026.11.28-12.29.28:384][878]LogTemp: Display: Strides sauvegarde : écrite (strides_main, position 327.6, -170.0, mission aucune, 1 terminée(s))
+-- journal-jeu-relance1.log
+[2026.11.28-12.30.23:908][  0]LogTemp: Display: Strides écran titre : ouvert (page=title ; *continue=Continuer ; new=Nouvelle partie)
+[2026.11.28-12.30.32:272][270]LogTemp: Display: Strides écran titre : continuer (Alex, f)
+[2026.11.28-12.30.32:314][270]LogTemp: Display: Strides sauvegarde : reprise au lancement faite (Partie rechargée)
+[2026.11.28-12.40.49:544][877]LogTemp: Display: Strides véhicule : au volant (p3008) en (100.0 ; -169.8)
+[2026.11.28-12.43.16:237][878]LogTemp: Display: Strides véhicule : descendu (p3008) en (340.9 ; -171.5)
+[2026.11.28-12.43.26:135][204]LogMetal: Display: Viewport Size Mismatch: Drawable W:1920.000000 H:1080.000000, Viewport W:1920 H:1050
+[2026.11.28-12.43.31:159][235]LogTemp: Display: Strides véhicule : au volant (p3008) en (340.6 ; -169.8)
+[2026.11.28-12.45.14:968][421]LogCore: Engine exit requested (reason: Mac GracefulTerminationHandler)
+[2026.11.28-12.44.45:941][366]LogTemp: Display: Strides sauvegarde : écrite (strides_main, position 340.9, -171.5, mission aucune, 1 terminée(s))
+
+== Plantage au lancement (relance 2)
+StridesGrandTour-2026-11-28-134543.ips : EXC_BAD_ACCESS SIGSEGV ; pile : FGenericPlatformMisc::RaiseException <- FLLMTracker::PopTag <- FLLMScope <- FMallocBinned3::PushNewPoolToFront <- FMallocBinned3::Malloc <- operator new <- LaunchServices _LSCopyApplicationInformation <- NSApplication _handleAEOpenEvent
