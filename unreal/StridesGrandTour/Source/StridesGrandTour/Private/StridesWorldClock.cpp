@@ -83,6 +83,7 @@ void AStridesWorldClock::Apply(double GameTime)
 	const FVector ToLight = StridesUnits::WebToUE(X, Y, Z).GetSafeNormal();
 	if (bNight) MoonDir = ToLight;
 	const double Day01 = Smooth(-3, 12, Pos.alt);
+	Daylight = Day01;
 	SunLux = bNight ? 0.35 * (1 - 0.6 * Cover) : 10.0 * Day01 * (1 - 0.55 * Cover) * (1 - 0.4 * Rain);
 	SkyIntensity = 0.3 + 1.2 * Smooth(-6, 10, Pos.alt) * (1 - 0.3 * Cover);
 	if (Sun)
@@ -131,6 +132,7 @@ void AStridesWorldClock::Apply(double GameTime)
 		const double Light = FMath::Max(SunLux * Grazing + 2.0 * SkyIntensity, .6);
 		Post->Settings.bOverride_AutoExposureBias = true;
 		Post->Settings.AutoExposureBias = (float)FMath::Clamp(-1.0 + .8 * FMath::Log2(13.0 / Light), -1.5, 2.5);
+		ExposureBias = Post->Settings.AutoExposureBias;
 	}
 	// Marée (weather.js tideLevel, mètres autour du niveau moyen, zéro du jeu) : hauteur de la mer.
 	SeaLevel = C::tideLevel(GameTime / 3600);

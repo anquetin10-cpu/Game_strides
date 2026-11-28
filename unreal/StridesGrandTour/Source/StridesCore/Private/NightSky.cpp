@@ -61,6 +61,54 @@ void fogColor(double night, const double day[3], double out[3]) {
   for (int i = 0; i < 3; ++i) out[i] = day[i] + (nightHor[i] - day[i]) * k;
 }
 
+double exposureCompensation(double biasEv) { return std::pow(2.0, -biasEv); }
+
+double starEmissive(double bright, double night, double biasEv) {
+  return bright * std::clamp(night, 0.0, 1.0) * kStarGain * exposureCompensation(biasEv);
+}
+
+void moonEmissive(double night, double biasEv, double out[3]) {
+  static const double c[3] = {0.75, 0.78, 0.85};
+  const double k = 1.6 * std::clamp(night, 0.0, 1.0) * exposureCompensation(biasEv);
+  for (int i = 0; i < 3; ++i) out[i] = c[i] * k;
+}
+
+void cloudCoverRange(double cover, double& lo, double& hi) {
+  lo = 1.0 - cover;
+  hi = 1.15 - cover * 0.6;
+}
+
+double cloudCoverage(double cover, double fbm) {
+  double lo, hi;
+  cloudCoverRange(cover, lo, hi);
+  if (hi <= lo) return fbm >= hi ? 1.0 : 0.0;
+  const double t = std::clamp((fbm - lo) / (hi - lo), 0.0, 1.0);
+  return t * t * (3 - 2 * t);
+}
+
+void cloudWindStep(double dt, double windX, double windZ, double& ox, double& oz) {
+  ox -= dt * 0.00042 * windX * 0.9;
+  oz -= dt * 0.00042 * windZ * 0.9;
+}
+
+void cloudColor(double daylight, double night, double out[3]) {
+  static const double day[3] = {0.86, 0.88, 0.92}, dark[3] = {0.02, 0.025, 0.04};
+  const double d = std::clamp(daylight, 0.0, 1.0), n = std::clamp(night, 0.0, 1.0);
+  for (int i = 0; i < 3; ++i) {
+    const double lit = day[i] * (0.35 + 0.65 * d) * (1 - 0.8 * n);
+    out[i] = lit + (dark[i] - lit) * n;
+  }
+}
+
+double lampPoolOpacity(double night) { return night > 0.05 ? std::clamp(night, 0.0, 1.0) : 0.0; }
+
+void lampPoolColor(double biasEv, double out[3]) {
+  // sRGB (255, 222, 170) → linéaire ≈ (1 ; 0,73 ; 0,40).
+  static const double c[3] = {1.0, 0.7305, 0.402};
+  const double k = 0.55 * exposureCompensation(biasEv);
+  for (int i = 0; i < 3; ++i) out[i] = c[i] * k;
+}
+
 std::vector<RainDrop> rainDrops(int count, uint32_t seed) {
   std::vector<RainDrop> out;
   out.reserve((size_t)count);

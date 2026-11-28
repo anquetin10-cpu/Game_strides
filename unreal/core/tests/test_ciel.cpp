@@ -55,6 +55,38 @@ int main() {
     S::fogColor(S::nightFactor(std::sin(-10 * 3.14159265358979 / 180)), day, o);
     CHECK(o[0] * 25 < day[0] && o[1] * 25 < day[1] && o[2] * 25 < day[2], "nuit pleine encore claire %.4f %.4f %.4f", o[0], o[1], o[2]);
   }
+  // Jalon J5 (correction) : lumières du ciel en valeur d'écran (compensées de l'exposition du portage).
+  {
+    CHECK(std::fabs(S::exposureCompensation(2) - 0.25) < 1e-12 && std::fabs(S::exposureCompensation(-1) - 2) < 1e-12, "compensation d'exposition");
+    // Étoile la plus vive (0,85), nuit pleine : valeur d'écran 0,85 × 3 = 2,55 (blanche après la courbe de ton), quel que
+    // soit le biais ; la plus faible (0,25) : 0,75 (visible). Le jour (night 0) : éteinte.
+    for (double bias : {-1.0, 0.0, 2.0, 2.5}) {
+      CHECK(std::fabs(S::starEmissive(0.85, 1, bias) / S::exposureCompensation(bias) - 2.55) < 1e-9, "étoile vive, biais %g", bias);
+      CHECK(S::starEmissive(0.25, 1, bias) / S::exposureCompensation(bias) >= 0.75 - 1e-9, "étoile faible, biais %g", bias);
+    }
+    CHECK(S::starEmissive(0.85, 0, 2) == 0, "étoile de jour");
+    double m[3];
+    S::moonEmissive(1, 0, m);
+    CHECK(std::fabs(m[0] - 1.2) < 1e-12 && std::fabs(m[2] - 1.36) < 1e-12, "lune %.3f %.3f %.3f", m[0], m[1], m[2]);
+    // Nuages (sky.js) : smoothstep(1 − cover ; 1,15 − 0,6 cover ; n) ; ciel découvert (0) : rien ; couvert (1) : presque tout.
+    double lo, hi;
+    S::cloudCoverRange(0.42, lo, hi);
+    CHECK(std::fabs(lo - 0.58) < 1e-12 && std::fabs(hi - 0.898) < 1e-12, "seuils de couverture %.3f %.3f", lo, hi);
+    CHECK(S::cloudCoverage(0, 0.84) == 0 && S::cloudCoverage(1, 0.6) == 1 && S::cloudCoverage(0.42, 0.58) == 0, "couverture");
+    CHECK(std::fabs(S::cloudCoverage(0.42, (lo + hi) / 2) - 0.5) < 1e-12, "couverture à mi-seuil");
+    double ox = 0, oz = 0;
+    S::cloudWindStep(10, 3.8, 1.4, ox, oz);
+    CHECK(std::fabs(ox + 10 * 0.00042 * 3.8 * 0.9) < 1e-15 && std::fabs(oz + 10 * 0.00042 * 1.4 * 0.9) < 1e-15, "vent des nuages");
+    double cd[3], cn[3];
+    S::cloudColor(1, 0, cd);
+    S::cloudColor(0, 1, cn);
+    CHECK(cd[0] > 0.8 && cd[2] > cd[0] && cn[0] < 0.03 && cn[2] < 0.05, "nuages : jour %.2f, nuit %.3f", cd[0], cn[0]);
+    // Lampadaires (world.js) : éteints jusqu'à night 0,05, puis opacité = night.
+    CHECK(S::lampPoolOpacity(0.05) == 0 && S::lampPoolOpacity(0.06) == 0.06 && S::lampPoolOpacity(1) == 1, "flaques : opacité");
+    double lp[3];
+    S::lampPoolColor(2, lp);
+    CHECK(std::fabs(lp[0] - 0.55 * 0.25) < 1e-12 && lp[1] < lp[0] && lp[2] < lp[1], "flaques : couleur chaude compensée");
+  }
   const auto drops = S::rainDrops(3000);
   int outside = 0;
   for (const auto& d : drops) {

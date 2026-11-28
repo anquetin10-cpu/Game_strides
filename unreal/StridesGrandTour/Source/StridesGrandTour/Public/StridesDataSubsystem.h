@@ -223,6 +223,10 @@ public:
 	const strides::StoryData* Story() const { return bStory ? &StoryDef : nullptr; }
 	// Véhicules garés du web (vide si world_parked.json absent).
 	TArray<FStridesParked> Parked;
+	// Jalon J5 (correction) : flaques de lumière des lampadaires (world_lamps.json : centre x, y, z du web, en m ; disques
+	// de LampPoolSize m de côté).
+	TArray<FVector> LampPools;
+	double LampPoolSize = 11.0;
 	// Jalon J3b : véhicules conduisibles du web (Content/Data/vehicles.json, scripts/unreal/export-vehicules.mjs ;
 	// lecture du cœur, celle du ctest « vehicules ») ; nul si absent ou illisible.
 	const strides::VehicleData* Vehicles() const { return bVehicles ? &VehiclesDef : nullptr; }

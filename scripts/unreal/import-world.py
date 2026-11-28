@@ -674,6 +674,12 @@ def import_glb(path, dest, import_materials):
     for p in eal.list_assets(dest, True, False):
         a = eal.load_asset(p)
         if isinstance(a, unreal.StaticMesh):
+            # Jalon J5 (correction) : « build_nanite » ci-dessus ne coupe pas Nanite dans UE 5.8 ; le projet l'interdit
+            # (r.Nanite.ProjectEnabled=False) et le moteur dessinerait le maillage de repli, réduit à ~11 % des triangles.
+            ns = a.get_editor_property("nanite_settings")
+            if ns.get_editor_property("enabled"):
+                ns.set_editor_property("enabled", False)
+                a.set_editor_property("nanite_settings", ns)
             meshes[a.get_name()] = a
     log("import", path.name, "->", dest, len(meshes), "maillages")
     return meshes

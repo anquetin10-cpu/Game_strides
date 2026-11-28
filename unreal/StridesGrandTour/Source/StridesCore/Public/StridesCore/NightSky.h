@@ -25,6 +25,31 @@ STRIDESCORE_API double nightFactor(double sunY);
 // de nuit clair et des étoiles grises (P2 de J3b).
 STRIDESCORE_API void fogColor(double night, const double day[3], double out[3]);
 
+// Jalon J5 (correction après contrôle) : lumières du ciel en valeur d'ÉCRAN (après exposition), pour que les étoiles, la
+// lune, les nuages et les flaques des lampadaires gardent le même éclat quel que soit le relèvement d'exposition du portage
+// (StridesWorldClock : biais de −1,5 à +2,5 IL). Émissif à poser = valeur d'écran × exposureCompensation(biais).
+STRIDESCORE_API double exposureCompensation(double biasEv);  // 2^(−biais)
+// Étoile : éclat du web (0,25 à 0,85, ajouté tel quel au ciel par sky.js) × night × kStarGain. Gain du portage : l'étoile la
+// plus vive (0,85) sort blanche après la courbe de ton d'Unreal, la plus faible (0,25) reste visible.
+constexpr double kStarGain = 3.0;
+STRIDESCORE_API double starEmissive(double bright, double night, double biasEv);
+// Lune de sky.js : (0,75 ; 0,78 ; 0,85) × 1,6 × night (disque).
+STRIDESCORE_API void moonEmissive(double night, double biasEv, double out[3]);
+// Nuages de sky.js : couverture = smoothstep(1 − cover ; 1,15 − 0,6 × cover ; fbm).
+STRIDESCORE_API void cloudCoverRange(double cover, double& lo, double& hi);
+STRIDESCORE_API double cloudCoverage(double cover, double fbm);
+// sky.js update : cloudWind −= dt × 0,00042 × vent × 0,9 (vent du web par défaut (3,8 ; 1,4) m/s ; le décalage recule
+// pour que les nuages avancent dans le sens du vent). ox, oz : décalage en unités de p du web.
+STRIDESCORE_API void cloudWindStep(double dt, double windX, double windZ, double& ox, double& oz);
+// Couleur d'écran des nuages (portage simplifié de sky.js cloudCol : lumière d'ambiance et soleil ; l'éclairage par le
+// dessus « lit » est pris à sa moyenne) : blanc bleuté le jour (× 0,35 + 0,65 × jour), sombre la nuit (× (1 − 0,8 night)
+// comme le terme solaire du web, vers la couleur d'horizon de nuit).
+STRIDESCORE_API void cloudColor(double daylight, double night, double out[3]);
+// Flaques de lumière des lampadaires (world.js update) : visibles si night > 0,05, opacité = night ; couleur du centre du
+// dégradé du web (255, 222, 170) en linéaire × 0,55 (portage : flaque additive, à confirmer à l'œil).
+STRIDESCORE_API double lampPoolOpacity(double night);
+STRIDESCORE_API void lampPoolColor(double biasEv, double out[3]);
+
 struct RainDrop {
   float x, y, z, seed;
 };

@@ -33,6 +33,9 @@ public:
 	double SunAltitude = 0, SunLux = 0, SeaLevel = 0, SkyIntensity = 0, Cover = 0, Rain = 0;
 	// J5 : nuit du web (sky.js nightFactor) et couleur du brouillard appliquée (linéaire).
 	double NightK = 0;
+	// Jalon J5 (correction) : jour 0..1 (Smooth(−3 ; 12 ; hauteur du soleil)) et biais d'exposition posé (IL), lus par le
+	// ciel (étoiles, nuages, flaques des lampadaires compensés de l'exposition).
+	double Daylight = 0, ExposureBias = -1;
 	double FogRgb[3] = {.45, .58, .75};
 	bool bNight = false;
 	// Jalon J3b : direction de la lune (unitaire, repère Unreal), posée la nuit ; lue par le ciel de nuit.

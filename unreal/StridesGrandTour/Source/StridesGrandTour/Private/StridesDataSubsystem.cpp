@@ -289,6 +289,21 @@ void UStridesDataSubsystem::Initialize(FSubsystemCollectionBase& Collection)
 		}
 		else LoadLog.Add(TEXT("world_parked.json : absent, aucune voiture garée"));
 	}
+	// Jalon J5 (correction) : flaques de lumière des lampadaires du web (world.js _lampPools, export-lampes.mjs).
+	{
+		TSharedPtr<FJsonObject> P;
+		if (LoadJson(TEXT("world_lamps.json"), P))
+		{
+			LampPoolSize = P->GetNumberField(TEXT("size"));
+			for (const TSharedPtr<FJsonValue>& V : P->GetArrayField(TEXT("pools")))
+			{
+				const TArray<TSharedPtr<FJsonValue>>& A = V->AsArray();
+				LampPools.Add(FVector(A[0]->AsNumber(), A[1]->AsNumber(), A[2]->AsNumber()));
+			}
+			LoadLog.Add(FString::Printf(TEXT("world_lamps.json : %d flaques de lumière"), LampPools.Num()));
+		}
+		else LoadLog.Add(TEXT("world_lamps.json : absent, aucune flaque de lumière"));
+	}
 	// Jalon J3b : véhicules conduisibles (TruckSim du web) et camion de l'écurie.
 	{
 		FString Text;
