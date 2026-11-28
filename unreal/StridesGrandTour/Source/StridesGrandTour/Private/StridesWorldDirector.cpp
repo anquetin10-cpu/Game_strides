@@ -15,6 +15,7 @@
 #include "StridesCore/SaveGame.h"
 #include "StridesSaveSubsystem.h"
 #include "StridesScenery.h"
+#include "StridesMemoryProbe.h"
 #include "StridesPlayerController.h"
 #include "EngineUtils.h"
 #include "StridesUnits.h"
@@ -41,6 +42,8 @@ void AStridesWorldDirector::BuildWorld()
 {
 	const UStridesDataSubsystem* Data = GetGameInstance()->GetSubsystem<UStridesDataSubsystem>();
 	if (!Data) return;
+	LLM_SCOPE_BYTAG(Strides_Monde);
+	StridesMemoryProbe::Mark(TEXT("monde_debut"));
 	// Décor complet exporté du jeu web (relief, routes, mer, architecture, haies, arbres), habillé de matériaux photo.
 	Scenery = GetWorld()->SpawnActor<AStridesScenery>();
 	Scenery->Build(*Data);
@@ -88,6 +91,7 @@ void AStridesWorldDirector::BuildWorld()
 		PoleBeacon->SetActorEnableCollision(false);
 		PoleBeacon->GetStaticMeshComponent()->SetCastShadow(false);
 	}
+	StridesMemoryProbe::Mark(TEXT("monde_fin"));
 }
 
 void AStridesWorldDirector::Tick(float DeltaSeconds)

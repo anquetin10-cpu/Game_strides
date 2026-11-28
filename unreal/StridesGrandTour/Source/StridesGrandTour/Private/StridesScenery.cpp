@@ -10,6 +10,7 @@
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "StridesDataSubsystem.h"
+#include "StridesMemoryProbe.h"
 #include "StridesUnits.h"
 
 namespace
@@ -47,6 +48,7 @@ AStridesScenery::AStridesScenery()
 
 void AStridesScenery::Build(const UStridesDataSubsystem& Data)
 {
+	LLM_SCOPE_BYTAG(Strides_Monde);
 	const TSharedPtr<FJsonObject> Manifest = ReadJson(TEXT("world_assets.json"));
 	if (!Data.HasTerrain() || !Manifest)
 	{
@@ -105,6 +107,12 @@ void AStridesScenery::BuildTerrain(const UStridesDataSubsystem& D, UMaterialInte
 	const int32 Q = 50;  // quadrilatères par côté de tuile (100 m)
 	const int32 Tiles = (N - 1) / Q;
 	int32 Section = 0;
+	// Lot M1 : repères de la sonde mémoire et interrupteur de DIAGNOSTIC de la collision (StridesMemoryProbe.h) ; sans
+	// option, mode Normal : construction inchangée.
+	LLM_SCOPE_BYTAG(Strides_Terrain);
+	const EStridesTerrainCollisionDiag Diag = StridesMemoryProbe::TerrainCollisionDiag();
+	TArray<int32> DeferredCollision;
+	StridesMemoryProbe::Mark(TEXT("terrain_debut"));
 	auto Uv1 = [&](double X, double Z) { return FVector2D((X - O.X) / Size, (Z - O.Y) / Size); };
 	// Tuiles du carré du monde : relief exact, collisions (cavalier à pied, caméra).
 	for (int32 Ty = 0; Ty < Tiles; Ty++)
@@ -130,8 +138,9 @@ void AStridesScenery::BuildTerrain(const UStridesDataSubsystem& D, UMaterialInte
 					const int32 A = J * (Q + 1) + I, B = A + 1, C = A + Q + 1, Dd = C + 1;
 					T.Append({A, C, B, B, C, Dd});
 				}
-			Terrain->CreateMeshSection(Section, V, T, Nrm, UV0, UV1, UV0, UV0, TArray<FColor>(), Tan, true);
-			Terrain->SetMaterial(Section++, Material);
+			AddTerrainSection(Terrain, Section, V, T, Nrm, UV0, UV1, Tan, true, Diag, DeferredCollision);
+			Terrain->SetMaterial(Section, Material);
+			StridesMemoryProbe::Mark(TEXT("terrain_tuile"), Section++);
 			TerrainTriangles += T.Num() / 3;
 		}
 	// Au-delà du carré : collines prolongées jusqu'à l'horizon au sud, à l'est et à l'ouest, fond marin au nord.
@@ -204,12 +213,40 @@ void AStridesScenery::BuildTerrain(const UStridesDataSubsystem& D, UMaterialInte
 				}
 				K++;
 			}
-		Terrain->CreateMeshSection(Section, V, T, Nrm, UV0, UV1, UV0, UV0, TArray<FColor>(), Tan, false);
+		AddTerrainSection(Terrain, Section, V, T, Nrm, UV0, UV1, Tan, false, Diag, DeferredCollision);
 		Terrain->SetMaterial(Section++, Material);
 		TerrainTriangles += T.Num() / 3;
 	}
+	StridesMemoryProbe::Mark(TEXT("terrain_lointain"));
+	FinishTerrainCollision(Terrain, Diag, DeferredCollision);
+	StridesMemoryProbe::Mark(TEXT("terrain_fin"));
+#if STRIDES_MEMORY_PROBE
+	if (Diag != EStridesTerrainCollisionDiag::Normal)
+		UE_LOG(LogTemp, Warning, TEXT("Strides scenery: DIAGNOSTIC collision du relief « %s » (-StridesTerrainCollision, outil de mesure)"), StridesMemoryProbe::TerrainCollisionDiagName(Diag));
+#endif
 	Terrain->SetCollisionProfileName(UCollisionProfile::BlockAll_ProfileName);
 	Terrain->SetCastShadow(true);
+}
+
+void AStridesScenery::AddTerrainSection(UProceduralMeshComponent* C, int32 Section, const TArray<FVector>& V, const TArray<int32>& T,
+	const TArray<FVector>& Nrm, const TArray<FVector2D>& UV0, const TArray<FVector2D>& UV1, const TArray<FProcMeshTangent>& Tan,
+	bool bCollide, EStridesTerrainCollisionDiag Mode, TArray<int32>& Deferred)
+{
+	// Normal : la section porte sa collision dès sa création (comportement du jeu). Off et Deferred : diagnostic.
+	const bool bNow = bCollide && Mode == EStridesTerrainCollisionDiag::Normal;
+	C->CreateMeshSection(Section, V, T, Nrm, UV0, UV1, UV0, UV0, TArray<FColor>(), Tan, bNow);
+	if (bCollide && Mode == EStridesTerrainCollisionDiag::Deferred) Deferred.Add(Section);
+}
+
+void AStridesScenery::FinishTerrainCollision(UProceduralMeshComponent* C, EStridesTerrainCollisionDiag Mode, const TArray<int32>& Deferred)
+{
+	if (Mode != EStridesTerrainCollisionDiag::Deferred || Deferred.IsEmpty()) return;
+	LLM_SCOPE_BYTAG(Strides_Collision);
+	for (const int32 S : Deferred)
+		if (FProcMeshSection* P = C->GetProcMeshSection(S)) P->bEnableCollision = true;
+	// Aucune enveloppe convexe sur le relief : ClearCollisionConvexMeshes ne fait que relancer UpdateCollision, une seule
+	// cuisson de toutes les sections à collision.
+	C->ClearCollisionConvexMeshes();
 }
 
 void AStridesScenery::BuildRoads(const UStridesDataSubsystem& D, UMaterialInterface* Material)

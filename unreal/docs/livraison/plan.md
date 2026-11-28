@@ -1139,3 +1139,16 @@ chute d'images au redimensionnement, voiture en marche arrière, mer Static).
 Seuils iPhone 13 : zéro crash ou fermeture mémoire sur 30 min batterie ; 30 i/s, p95 ≤ 33,3 ms ; pic
 phys_footprint ≤ 1,5 Gio et marge ≥ 400 Mo ; zone libérée ≤ 20 Mo retenus ; scénario J4 vert. Objectifs :
 mémoire stable ≤ 1,3 Gio, p99 ≤ 50 ms.
+
+### Lot M1 — instrumentation mémoire (28/11/2026, rapport `memoire-semaine1.md`)
+
+Sonde `StridesMemoryProbe` (hors Shipping, inerte en Shipping), réglages `Content/Data/mesure/memoire.json`,
+interrupteurs de diagnostic `-StridesTerrainCollision=off|deferred` (défaut inchangé), analyse
+`scripts/unreal/memoire/analyse.py`, banc `mesure-paquet.sh` / `campagne.sh`. Aucun comportement du jeu changé.
+- Mesuré [P] (paquet Development Mac, 12 passes de 10 min sans entrée) : plateau 6 306 Mo ; collision coupée 2 946 Mo ;
+  cuisson unique 3 025 Mo. **Cause confirmée** : cuisson du relief tuile par tuile, ~3,3 Go retenus jusqu'à la fin du
+  monde (rétention, ni pic transitoire ni fragmentation) et 29,5 s de chargement. Croissance lente ~11 Mo/min dans toutes
+  les configurations (surtout malloc du système) : cause à confirmer. Tas graphiques propres au Mac : 1 029 Mo.
+- Tests [M] : `Strides.Mesure.MemoryProbe`, `Strides.Mesure.TerrainCollisionDiag`.
+- Non fait : correctif (lot suivant) ; budget triangles de `claude/wip-j5-ciel` (à confirmer en semaine 2) ; iPhone (M2).
+- Banc : `-NSAppSleepDisabled YES` ajouté à l'éditeur de la matrice (App Nap bloquait l'éditeur `-nullrhi` sous charge).

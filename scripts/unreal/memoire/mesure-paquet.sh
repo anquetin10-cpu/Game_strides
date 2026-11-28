@@ -1,0 +1,67 @@
+#!/bin/zsh
+# Lot M1 : une passe de mesure mémoire du paquet Mac, SANS AUCUNE ENTRÉE (le jeu reste sur l'écran d'ouverture).
+# Usage : zsh scripts/unreal/memoire/mesure-paquet.sh <StridesGrandTour.app> <dossier des mesures> <passe> <secondes> [options du jeu…]
+#   ex. : … base-r1 600            … llm-r1 600 -llm            … coll-off-r1 600 -StridesTerrainCollision=off
+# Écrit dans <dossier des mesures>/<passe>/ : CSV de la sonde (memoire-*.csv), journal du jeu (jeu.log), relevés du
+# système (footprint-<t>s.txt à 30, 60, 120, 300 et 590 s ; vmmap-300s.txt), une capture de la SEULE fenêtre du jeu à
+# 90 s (capture-90s.png, si macOS le permet), banc.log. Le jeu est quitté à la fin par SIGTERM (puis SIGKILL après 30 s).
+# Le paquet Mac est sous App Sandbox (conteneur com.strides.equestriantour) : il ne peut écrire que dans son conteneur
+# (constaté le 28/11 : ni -abslog ni CSV hors du conteneur). Il écrit donc dans un dossier léger du conteneur
+# (…/Containers/com.strides.equestriantour/Data/Library/Application Support/Epic/StridesGrandTour/Saved/MesureM1/<passe>,
+# quelques Mo) que le banc déplace dans <dossier des mesures>/<passe> à la fin. La capture passe par le python du banc
+# de partie (job launchd, seul autorisé à capturer l'écran, comme scripts/unreal/partie-manuelle/jouer-sur.sh).
+# Règles du poste partagé : aucune entrée n'est envoyée ; un seul paquet à la fois (refus si un autre jeu ou un éditeur
+# tourne) ; pause si moins de 8 Go libres sur le disque interne ou externe.
+set -u
+APP=${1:?app}; OUT=${2:?dossier}; LAB=${3:?passe}; DUR=${4:?secondes}; shift 4
+BIN=$APP/Contents/MacOS/StridesGrandTour
+D=$OUT/$LAB; mkdir -p $D
+B=$D/banc.log
+S=${0:A:h}
+log() { print -r -- "$(date '+%H:%M:%S') $*" | tee -a $B; }
+for v in /Users/julien $OUT; do
+  libre=$(df -g $v | awk 'NR==2{print $4}')
+  (( libre < 8 )) && { log "PAUSE : moins de 8 Go libres sur $v ($libre Go)"; exit 3; }
+done
+pgrep -f "MacOS/UnrealEditor /" >/dev/null && { log "REFUS : un éditeur tourne"; exit 4; }
+pgrep -f "MacOS/StridesGrandTour" >/dev/null && { log "REFUS : un paquet du jeu tourne déjà"; exit 4; }
+log "swap : $(sysctl -n vm.swapusage)"
+log "lancement $LAB ($DUR s) : $BIN $*"
+# Pas de -NSAppSleepDisabled YES ici : le jeu prendrait « YES » pour la carte à ouvrir (constaté). La priorité des fils
+# est relevée à chaque relevé footprint (prio-<t>s.txt) : une majorité de fils à 4 signale l'App Nap (mesure faussée).
+I="$HOME/Library/Containers/com.strides.equestriantour/Data/Library/Application Support/Epic/StridesGrandTour/Saved/MesureM1/$LAB"; mkdir -p "$I"
+"$BIN" -windowed -ResX=1280 -ResY=720 "-abslog=$I/jeu.log" "-StridesMemProbeDir=$I" "$@" </dev/null >/dev/null 2>&1 &
+PID=$!
+log "pid $PID"
+t=0
+while (( t < DUR )); do
+  /bin/sleep 5; (( t += 5 ))
+  if ! kill -0 $PID 2>/dev/null; then log "le jeu s'est arrêté seul à $t s"; break; fi
+  case $t in
+    30|60|120|300|590) footprint $PID > $D/footprint-${t}s.txt 2>&1
+      ps -M -p $PID | awk 'NR>1{for(i=1;i<=NF;i++) if($i ~ /^[0-9]+T?$/ && $(i-1) ~ /^[RSUTI]/){print $i; break}}' | sort | uniq -c > $D/prio-${t}s.txt ;;
+  esac
+  (( t == 300 )) && vmmap --summary $PID > $D/vmmap-300s.txt 2>&1
+  if (( t == 90 )); then
+    W=$(swift $S/../partie-manuelle/wins.swift StridesGrandTour 2>/dev/null | awk '$3==0{print $1; exit}')
+    PY=/Users/julien/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/bin/python3.11
+    if [[ -n $W && -x $PY ]]; then
+      launchctl remove com.tom.m1-capture 2>/dev/null
+      launchctl submit -l com.tom.m1-capture -- $PY -I -c "import subprocess; subprocess.run(['/usr/sbin/screencapture','-x','-o','-l','$W','-t','jpg','$D/capture-90s.jpg'])"
+      /bin/sleep 4; launchctl remove com.tom.m1-capture 2>/dev/null
+      [[ -s $D/capture-90s.jpg ]] && log "capture de la fenêtre $W" || log "capture impossible"
+    fi
+  fi
+done
+if kill -0 $PID 2>/dev/null; then
+  kill -TERM $PID
+  for i in {1..30}; do kill -0 $PID 2>/dev/null || break; /bin/sleep 1; done
+  kill -0 $PID 2>/dev/null && { log "SIGKILL"; kill -KILL $PID; }
+fi
+wait $PID 2>/dev/null
+rc=$?
+/bin/sleep 1
+for f in "$I"/*(N); do mv "$f" $D/; done; rmdir "$I" 2>/dev/null
+log "fin $LAB, code $rc ; fichiers : $(ls $D | tr '\n' ' ')"
+pgrep -fl CrashReportClient >/dev/null && log "ATTENTION : CrashReportClient présent"
+exit 0

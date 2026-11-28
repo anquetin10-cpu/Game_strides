@@ -24,6 +24,7 @@
 #include "StridesShots.h"
 #include "StridesUnits.h"
 #include "StridesWorldDirector.h"
+#include "StridesMemoryProbe.h"
 #include "EngineUtils.h"
 
 AStridesGameMode::AStridesGameMode()
@@ -88,7 +89,12 @@ void AStridesGameMode::StartPlay()
 	PP.ColorContrast = FVector4(1.06f, 1.06f, 1.06f, 1.f);
 	// Le jeu commence à l'Écurie du Val, comme la version Strides complète. Le parcours reste au Pôle.
 	AStridesCourse* Course = WorldDirector->PoleCourse;
-	AStridesHorse* Horse = W->SpawnActor<AStridesHorse>();
+	AStridesHorse* Horse = nullptr;
+	{
+		LLM_SCOPE_BYTAG(Strides_Cheval);
+		Horse = W->SpawnActor<AStridesHorse>();
+	}
+	StridesMemoryProbe::Mark(TEXT("cheval_pose"));
 	Horse->Course = Course;
 	// Épreuve du Pôle (tranche T10) : rien n'est lancé au démarrage, comme le jeu web. Le poteau « Chrono » de l'activité
 	// cso_train (AStridesActivityPost, Content/Data/cso_activity.json) propose son action à cheval à moins de 6 m du départ,
@@ -120,6 +126,7 @@ void AStridesGameMode::StartPlay()
 	const FVector Spawn = Data ? Data->WorldSpawn : FVector(-104.f, 168.f, .35f);
 	Horse->PlaceAt(Spawn.X, Spawn.Y, Spawn.Z);
 	Super::StartPlay();
+	StridesMemoryProbe::Mark(TEXT("jeu_debut"));
 	// Cavalier à pied, 2 m à gauche du cheval (côté montoir).
 	if (APlayerController* PC = UGameplayStatics::GetPlayerController(W, 0))
 		if (APawn* Pawn = PC->GetPawn())

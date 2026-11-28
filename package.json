@@ -15,6 +15,8 @@
     "build:artifact": "vite build --mode single && node scripts/make-artifact.mjs",
     "unreal:shipping-outils": "python3 scripts/unreal/check-shipping-tools.py",
     "unreal:matrice": "zsh scripts/unreal/matrice.sh",
+    "unreal:memoire-analyse": "python3 scripts/unreal/memoire/analyse.py",
+    "unreal:memoire-autotest": "python3 scripts/unreal/memoire/analyse.py --autotest",
     "unreal:oracles-epreuves": "node --import ./scripts/unreal/node-web/register.mjs scripts/unreal/export-epreuves.mjs --check",
     "unreal:oracles-defis": "node --import ./scripts/unreal/node-web/register.mjs scripts/unreal/export-defis.mjs --check",
     "unreal:oracles-missions": "node --import ./scripts/unreal/node-web/register.mjs scripts/unreal/export-missions.mjs --check",

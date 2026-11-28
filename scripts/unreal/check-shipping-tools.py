@@ -22,6 +22,8 @@ CHAINES = [
     '\0SAUVER\0', '\0CHARGER\0', '\0MISSION\0',
     # Jalon J5 : mode de capture « nuit » et relevé des appels de dessin du moteur de rendu (outils hors Shipping).
     'Strides shot nuit', 'dessins du rendu',
+    # Lot M1 : sonde mémoire (-StridesMemProbe, -StridesMemProbeDir) et interrupteur de diagnostic du relief, hors Shipping.
+    'StridesMemProbe', 'StridesTerrainCollision=', 'strides-memoire v1', 'Strides sonde m',
 ]
 
 

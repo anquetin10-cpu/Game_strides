@@ -5,9 +5,12 @@
 #pragma once
 #include "CoreMinimal.h"
 #include "GameFramework/Actor.h"
+#include "StridesMemoryProbe.h"
 #include "StridesScenery.generated.h"
 
 class UStridesDataSubsystem;
+class UProceduralMeshComponent;
+struct FProcMeshTangent;
 
 UCLASS()
 class STRIDESGRANDTOUR_API AStridesScenery : public AActor
@@ -24,6 +27,13 @@ public:
 	UPROPERTY(BlueprintReadOnly, Category = "Strides|World") int32 HedgeMeshes = 0;
 	// Mer (jalon J3-C : hauteur suivant la marée du web, AStridesWorldClock).
 	UPROPERTY() TObjectPtr<class UStaticMeshComponent> SeaMesh;
+
+	// Lot M1 : création d'une section du relief selon l'interrupteur de diagnostic de la collision (Normal = comportement
+	// du jeu), et fin de construction (Deferred : une seule cuisson). Publiques pour Strides.Mesure.TerrainCollisionDiag.
+	static void AddTerrainSection(UProceduralMeshComponent* C, int32 Section, const TArray<FVector>& V, const TArray<int32>& T,
+		const TArray<FVector>& Nrm, const TArray<FVector2D>& UV0, const TArray<FVector2D>& UV1, const TArray<FProcMeshTangent>& Tan,
+		bool bCollide, EStridesTerrainCollisionDiag Mode, TArray<int32>& Deferred);
+	static void FinishTerrainCollision(UProceduralMeshComponent* C, EStridesTerrainCollisionDiag Mode, const TArray<int32>& Deferred);
 
 private:
 	void BuildTerrain(const UStridesDataSubsystem& Data, class UMaterialInterface* Material);
