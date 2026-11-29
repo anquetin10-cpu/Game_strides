@@ -1230,8 +1230,9 @@ non touchée (md5 `8d46a855…` identique).
 - (a) Plantage au lancement : **0 sur 60** lancements [P] (20 sans `-llm`, 20 avec, 20 relances rapides). Cause lue dans
   le rapport du 28/11 : course du moteur entre le vidage du traceur LLM au démarrage (sans `-llm`) et une allocation du
   fil principal Cocoa. Development seulement (Shipping : 0 symbole LLM). Proposé : P2, LLM retiré du Development de jeu.
-- (b) ~1,9 i/s : **non reproduit** par redimensionnement [P] ; corrélé à une reconfiguration de l'écran HDMI 1 s avant
-  (`pmset`), récurrente toutes les 4 h ; cause à confirmer.
+- (b) ~1,9 i/s : **reproduit sans aucune action** [P] pendant la reconfiguration périodique de l'écran HDMI (09:46, `pmset`) :
+  fenêtre plein écran ramenée à 1920 × 1050, surface Metal restée à 1 080, 37 → 2,0 i/s durable ; temps perdu hors jeu,
+  rendu et GPU (attente de présentation, mécanisme exact à confirmer). Redimensionner la fenêtre ne le reproduit pas.
 - (c) Voiture qui avance seule : mécanisme **confirmé** [M] (frein moteur signé par le rapport, pas par la vitesse ; même
   règle dans le web ; R sans touche jusqu'à 121 km/h) ; déclencheur de l'incident non confirmé (aucun choc au journal).
   Correction = écart au web, à valider.

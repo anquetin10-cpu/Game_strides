@@ -19,7 +19,7 @@ contenu cuit inchangé ; seul le code des relevés diffère de `e92a1a5b`), hors
 | P1 | Reproduit | Cause | Preuve | Correction proposée (semaine 2) |
 |---|---|---|---|---|
 | (a) Plantage au lancement (`FMallocBinned3` → `FLLMTracker::PopTag`) | **non** en 60 lancements (20 sans `-llm`, 20 avec, 20 relances rapides sans `-llm`) [P] | **Confirmée par les piles du rapport du 28/11** : course entre le fil de jeu qui **vide le traceur LLM** (`FLLMGlobals::ProcessCommandLineInner` → `Clear`, car `-llm` est absent) et le fil principal Cocoa qui alloue sous une portée LLM pendant `_handleAEOpenEvent`. Moteur, pas code Strides | rapport `.ips` analysé, [P] 0 plantage sur 60 | Ne plus compiler le traceur LLM dans le paquet de jeu Development hors mesure (ou le garder actif dès le départ, `-llm`, pour les paquets de mesure) ; P1 rétrogradé en P2 (rare, Development seulement) |
-| (b) ~1,9 i/s après `Viewport Size Mismatch 1920 × 1050` | **non** par redimensionnement (2 essais [P]) | **Non confirmée.** Corrélation forte : reconfiguration de l'écran HDMI 1 s avant (journal `pmset`), fenêtre ramenée à la zone utile de l'écran (1 050 px) alors que la surface Metal reste à 1 080 | [P] 2 essais sans chute ; journal du 28/11 et `pmset` relus | Réaligner viewport et surface à chaque changement d'écran (réappliquer la résolution), à confirmer d'abord |
+| (b) ~1,9 i/s après `Viewport Size Mismatch 1920 × 1050` | **oui, sans aucune action** [P] : jeu plein écran pendant la reconfiguration d'écran prévue de 09:46 ; 2 essais de redimensionnement sans effet | **Déclencheur confirmé** : reconfiguration de l'écran HDMI (WindowServer, toutes les 4 h par paires) ; la fenêtre plein écran est ramenée à la zone utile (1920 × 1050) et la surface Metal reste à 1 080. **Temps perdu hors jeu, rendu et GPU** (1,2 / 34 / 35 ms pour 533 ms par image) : attente de présentation, mécanisme exact à confirmer | [P] 37 → **2,0 i/s** de 09:46:02 jusqu'à l'arrêt (5 min 40 s) ; `pmset`, journal, captures | Réaligner viewport et surface à chaque changement d'écran (réappliquer le mode de fenêtre et la résolution) |
 | (c) Voiture qui avance seule après un passage en R | **oui** : cœur, web et moteur | **Confirmée** (mécanisme) : le frein moteur est signé par le **rapport** et non par le **sens de la vitesse** ; une vitesse de sens contraire au rapport (≥ 3 m/s) est accélérée sans touche, jusqu'à 70 à 121 km/h en R. **Même règle dans le jeu web** (`truckPhysics.js:386-388`). Déclencheur de l'incident du 28/11 : **non confirmé** (aucun choc au journal) | [M] ctest `vehicules_sens` (portage = web à 5e-7 près, défaut compris) ; [M] `Strides.Mesure.VehicleSens` (clavier du jeu, route de l'incident : 3,5 → 11,35 m/s en 20 s en R) | Frein moteur opposé au sens de la vitesse, et seulement quand rapport et sens concordent (écart au web, à valider par Julien) |
 | (d) Mer `Static` déplacée par la marée | **oui** | **Confirmée** : le moteur refuse de déplacer un composant `Static` d'un acteur commencé ; **la marée ne bouge pas la mer** | [P] paquet : mer relue à 0,0 cm pour une marée demandée de +111 à −375 cm, 9 004 avertissements en 3 min 53 s, presque tous sur le même composant ; [M] `Strides.Mesure.SeaMobility` | Mer (et étang) `Movable` à la création, ou mobilité changée avant BeginPlay |
 
@@ -77,16 +77,13 @@ d'images du journal (`scripts/unreal/mesure/images-journal.py`) : 32 à 36 i/s j
 La fenêtre de jeu plein écran (1920 × 1080) a donc été réajustée à la zone utile, alors que la surface Metal
 (drawable) est restée à 1 080.
 
-**Déclencheur : corrélation forte, non confirmée par une reproduction.** `pmset -g log` (lecture seule) montre à
+**Déclencheur (relu dans `pmset`, puis reproduit, voir plus bas).** `pmset -g log` (lecture seule) montre à
 **13:43:25 heure de Paris** (12:43:25 UTC), **1 s avant** le premier mismatch : `WindowServer … Created PreventSystemSleep
 "com.apple.WindowServer.PUIDS"` et, à la même seconde, `coreaudiod` qui relâche tous ses contextes audio, dont la sortie
 de l'écran HDMI (contexte `506C5396-…`) : signature d'une **reconfiguration de l'écran HDMI** (réveil ou renégociation du
 téléviseur), sans action de l'agent. Ces événements reviennent **par paires toutes les 4 h, à 30 min d'écart**
 (28/11 : 05:42, 06:12, 09:42, 10:12, 13:43, 14:13, 17:43, 18:13, 21:44, 22:14 ; 29/11 : 01:44, 02:15, 05:45, 06:15),
-ce qui est cohérent avec « 3e occurrence de la journée » relevé le 28/11. Hypothèse de cause à confirmer : à la
-reconfiguration de l'écran, la fenêtre plein écran est ramenée à la zone utile sans que la couche Metal soit
-redimensionnée ; chaque image présente alors une surface de taille différente du viewport et la boucle tombe à ~2 i/s
-(attente de drawable ou chemin lent de présentation : **non mesuré**).
+ce qui est cohérent avec « 3e occurrence de la journée » relevé le 28/11. 
 
 **Essais de reproduction [P] (paquet Development du lot, aucune entrée, sonde M1 : temps d'image par seconde).**
 
@@ -96,21 +93,41 @@ redimensionnée ; chaque image présente alors une surface de taille différente
 | Fenêtré 1920 × 1080 (`-windowed`) | redimensionnée par l'API : 1809 × 1050 (rapport d'aspect gardé) | 1809 × 1018 | non | 33 à 34 → 35 à 38 |
 
 Un redimensionnement de fenêtre « ordinaire » ne reproduit donc **pas** le P1 : la surface Metal suit le viewport.
-Le seul déclencheur compatible relevé est la reconfiguration de l'écran.
+Le seul déclencheur compatible relevé est la reconfiguration de l'écran : il a été attendu et reproduit.
 
-**Essai pendant une reconfiguration naturelle de l'écran : à faire** (les prochaines sont attendues vers 09:46 et 10:16 le 29/11, d'après la période relevée) : jeu plein écran lancé par `open`, sans entrée, pendant l'événement.
+**Reproduction naturelle [P] (29/11, 09:43:15 à 09:51:48, `scripts/unreal/mesure/ecran-naturel.sh`).** Paquet
+Development du lot lancé par `open` (plein écran par défaut, comme le joueur), à l'écran titre, **aucune entrée et aucune
+action sur la fenêtre** ; captures de la seule fenêtre du jeu toutes les 30 s.
+
+- `pmset` : `WindowServer … PUIDS` créé à **09:46:01** et 09:46:04 (heure prévue d'après la période relevée).
+- Journal du jeu : premier `Viewport Size Mismatch: Drawable W:1920 H:1080, Viewport W:1920 H:1050` à **09:46:02.549**
+  (318 lignes jusqu'à 09:46:06.159), puis `Strides mesure fenêtre : viewport 1920 x 1050` à 09:46:06.216.
+- Sonde M1 (moyennes par 15 s) : **35 à 37 i/s** avant (image 27 à 29 ms ; jeu 0,5, rendu 28, GPU 28 ms) ; transition
+  (image max 1 292 ms) ; puis **2,0 à 2,4 i/s** jusqu'à l'arrêt, 5 min 40 s plus tard : image **533 ms** en moyenne,
+  max ~1 040 ms, alors que jeu = 1,1 à 2,7 ms, rendu = 31 à 37 ms, GPU = 32 à 38 ms. **Le temps perdu n'est ni dans le
+  jeu, ni dans le rendu, ni dans le GPU** : il est dans l'attente de présentation. Le plafond régulier d'environ 1 s
+  évoque le délai d'attente d'une surface (`nextDrawable` de la couche Metal, 1 s) une image sur deux : **mécanisme
+  probable, non prouvé** (à confirmer par une trace Metal ou Instruments en semaine 2).
+- Captures : avant (t = 120 s, fenêtre plein écran) et après (t = 180 s : la fenêtre a pris un cadre titré de
+  1920 × 1050) : `preuves/m4-20261129/b-ecran-0946-avant-t120.jpg`, `b-ecran-0946-apres-t180.jpg` ; relevé complet
+  `b-reproduction-naturelle-0946.txt`.
+
+**Conclusion (b).** Reproduit sans aucune action de l'agent ; le déclencheur est la reconfiguration de l'écran HDMI du
+Mac mini (périodique ici, toutes les 4 h par paires) ; la fenêtre plein écran est ramenée à la zone utile sans que la
+surface Metal suive, et la présentation bloque ~0,5 s par image. Le jeu ne s'en remet pas seul. Les sessions longues
+de l'agent ou de Julien sur ce poste en seront affectées tant que ce n'est pas corrigé.
 
 **Instrumentation ajoutée (hors Shipping).** `StridesMemoryProbe` : à chaque redimensionnement du viewport
 (`FViewport::ViewportResizedEvent`), repère `viewport` dans le CSV (index = largeur × 10 000 + hauteur) et ligne
 `Strides mesure fenêtre : viewport L x H` au journal ; avec les colonnes déjà présentes (temps d'image, jeu, rendu, GPU),
 la prochaine occurrence dira si la chute est côté GPU, rendu ou attente de présentation.
 
-**Correction proposée (semaine 2, après confirmation de la cause).** (1) Sur notification de changement des
+**Correction proposée (semaine 2).** (1) Sur notification de changement des
 paramètres d'écran (`NSApplicationDidChangeScreenParametersNotification`, ou à la détection d'un viewport différent
 de la surface pendant plus d'une image), réappliquer le mode de fenêtre et la résolution (`UGameUserSettings::
 ApplyResolutionSettings`) pour réaligner viewport et surface ; (2) si le moteur ne le permet pas, lancer le jeu Mac en
-fenêtré sans bord de la taille de la zone utile, ce qui supprime l'écart de 30 px ; (3) test : le banc `redim.sh` en
-plein écran pendant une reconfiguration d'écran, avant et après, et la sonde M1. Hors iPhone (pas de fenêtre ni d'écran
+fenêtré sans bord de la taille de la zone utile, ce qui supprime l'écart de 30 px ; (3) test : le banc `ecran-naturel.sh` pendant une reconfiguration d'écran (heures prévisibles), avant et
+après, avec la sonde M1 (critère : retour à plus de 30 i/s en moins de 2 s, viewport = surface). Hors iPhone (pas de fenêtre ni d'écran
 externe sur iOS) : P1 du Mac seulement.
 
 ## (c) Voiture qui avance seule après un passage en R
@@ -193,7 +210,9 @@ avant / après à deux heures de marée.
 - Tests : `Private/Tests/StridesMesureM4Tests.cpp` (`Strides.Mesure.SeaMobility`, `Strides.Mesure.VehicleSens`),
   `unreal/core/tests/test_vehicule_sens.cpp` (ctest `vehicules_sens`), oracle `vehicule_sens.json`.
 - Bancs : `scripts/unreal/mesure/lancements.sh` (N lancements par `open`, sans entrée), `redim.sh` + `ax-taille.py`
-  (redimensionnement de la seule fenêtre du jeu), `images-par-phase.py` (temps d'image autour des repères),
+  (redimensionnement de la seule fenêtre du jeu), `ecran-naturel.sh` (jeu plein écran sans action pendant une
+  reconfiguration d'écran), `images-par-phase.py` (temps d'image de la sonde), `images-journal.py` (images/s d'un journal),
+  `piles-ips.py` (piles d'un rapport de plantage),
   `vehicule-sens.mjs` (oracle web).
 - Preuves légères : `unreal/docs/livraison/preuves/m4-20261129/` ; complètes : `.ue-cache/travail/livraison/m4/`.
 
