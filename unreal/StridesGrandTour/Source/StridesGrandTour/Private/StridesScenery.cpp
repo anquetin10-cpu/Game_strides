@@ -85,10 +85,10 @@ void AStridesScenery::Build(const UStridesDataSubsystem& Data)
 	UE_LOG(LogTemp, Display, TEXT("Strides scenery: %d triangles de relief, %d maillages d'architecture, %d haies, %d arbres"), TerrainTriangles, ArchitectureMeshes, HedgeMeshes, TreeInstances);
 }
 
-UStaticMeshComponent* AStridesScenery::AddMesh(UStaticMesh* Mesh, bool bCollide, bool bShadow)
+UStaticMeshComponent* AStridesScenery::AddMesh(UStaticMesh* Mesh, bool bCollide, bool bShadow, EComponentMobility::Type Mobility)
 {
 	UStaticMeshComponent* C = NewObject<UStaticMeshComponent>(this);
-	C->SetMobility(EComponentMobility::Static);
+	C->SetMobility(Mobility);
 	C->SetStaticMesh(Mesh);
 	C->SetupAttachment(GetRootComponent());
 	C->SetCastShadow(bShadow);
@@ -301,8 +301,10 @@ void AStridesScenery::BuildRoads(const UStridesDataSubsystem& D, UMaterialInterf
 void AStridesScenery::BuildWater(const UStridesDataSubsystem& D, UMaterialInterface* Material)
 {
 	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
-	// Mer au niveau moyen (0 m) jusqu'à l'horizon ; elle passe sous les terres (toutes au-dessus de 2,8 m).
-	UStaticMeshComponent* Sea = AddMesh(Plane, false, false);
+	// Mer au niveau moyen (0 m) jusqu'à l'horizon ; elle passe sous les terres (toutes au-dessus de 2,8 m). Movable : la
+	// marée la déplace à chaque image (AStridesWorldClock::Apply, comme water.js:182) ; Static, le moteur refusait le
+	// déplacement une fois la partie commencée (lot M4 (d), mesuré). Ni ombre ni collision : rien de statique perdu.
+	UStaticMeshComponent* Sea = AddMesh(Plane, false, false, EComponentMobility::Movable);
 	Sea->SetMaterial(0, Material);
 	Sea->SetRelativeLocation(StridesUnits::WebToUE(0, 0, -2600));
 	Sea->SetRelativeScale3D(FVector(10000, 10000, 1));

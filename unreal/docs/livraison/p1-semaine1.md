@@ -21,7 +21,7 @@ contenu cuit inchangé ; seul le code des relevés diffère de `e92a1a5b`), hors
 | (a) Plantage au lancement (`FMallocBinned3` → `FLLMTracker::PopTag`) | **non** en 60 lancements (20 sans `-llm`, 20 avec, 20 relances rapides sans `-llm`) [P] | **Confirmée par les piles du rapport du 28/11** : course entre le fil de jeu qui **vide le traceur LLM** (`FLLMGlobals::ProcessCommandLineInner` → `Clear`, car `-llm` est absent) et le fil principal Cocoa qui alloue sous une portée LLM pendant `_handleAEOpenEvent`. Moteur, pas code Strides | rapport `.ips` analysé, [P] 0 plantage sur 60 | Ne plus compiler le traceur LLM dans le paquet de jeu Development hors mesure (ou le garder actif dès le départ, `-llm`, pour les paquets de mesure) ; P1 rétrogradé en P2 (rare, Development seulement) |
 | (b) ~1,9 i/s après `Viewport Size Mismatch 1920 × 1050` | **oui, sans aucune action** [P] : jeu plein écran pendant la reconfiguration d'écran prévue de 09:46 ; 2 essais de redimensionnement sans effet | **Déclencheur confirmé** : reconfiguration de l'écran HDMI (WindowServer, toutes les 4 h par paires) ; la fenêtre plein écran est ramenée à la zone utile (1920 × 1050) et la surface Metal reste à 1 080. **Temps perdu hors jeu, rendu et GPU** (1,2 / 34 / 35 ms pour 533 ms par image) : attente de présentation, mécanisme exact à confirmer | [P] 37 → **2,0 i/s** de 09:46:02 jusqu'à l'arrêt (5 min 40 s) ; `pmset`, journal, captures | Réaligner viewport et surface à chaque changement d'écran (réappliquer le mode de fenêtre et la résolution) |
 | (c) Voiture qui avance seule après un passage en R | **oui** : cœur, web et moteur | **Confirmée** (mécanisme) : le frein moteur est signé par le **rapport** et non par le **sens de la vitesse** ; une vitesse de sens contraire au rapport (≥ 3 m/s) est accélérée sans touche, jusqu'à 70 à 121 km/h en R. **Même règle dans le jeu web** (`truckPhysics.js:386-388`). Déclencheur de l'incident du 28/11 : **non confirmé** (aucun choc au journal) | [M] ctest `vehicules_sens` (portage = web à 5e-7 près, défaut compris) ; [M] `Strides.Mesure.VehicleSens` (clavier du jeu, route de l'incident : 3,5 → 11,35 m/s en 20 s en R) | Frein moteur opposé au sens de la vitesse, et seulement quand rapport et sens concordent (écart au web, à valider par Julien) |
-| (d) Mer `Static` déplacée par la marée | **oui** | **Confirmée** : le moteur refuse de déplacer un composant `Static` d'un acteur commencé ; **la marée ne bouge pas la mer** | [P] paquet : mer relue à 0,0 cm pour une marée demandée de +111 à −375 cm, 9 004 avertissements en 3 min 53 s, presque tous sur le même composant ; [M] `Strides.Mesure.SeaMobility` | Mer (et étang) `Movable` à la création, ou mobilité changée avant BeginPlay |
+| (d) Mer `Static` déplacée par la marée | **oui** | **Confirmée** : le moteur refuse de déplacer un composant `Static` d'un acteur commencé ; **la marée ne bouge pas la mer** | [P] paquet : mer relue à 0,0 cm pour une marée demandée de +111 à −375 cm, 9 004 avertissements en 3 min 53 s, presque tous sur le même composant ; [M] `Strides.Mesure.SeaMobility` | Mer (et étang) `Movable` à la création, ou mobilité changée avant BeginPlay. **Corrigé à la correction finale 2** (mer `Movable`, [M] et [P], voir (d)) |
 
 ## (a) Plantage au lancement
 
@@ -201,6 +201,16 @@ mer du test par `AStridesScenery::BuildWater` lui-même. Effet visible pour le j
 ±3,7 m ; vérifier l'estran (sable mouillé à altitude fixe de 1,6 m, `M_WorldTerrain`) et la règle d'eau du cheval
 (absente, `PARITE.md` `cheval.eau`) : marée basse = plage plus large, marée haute = eau sur le sable mouillé. Captures
 avant / après à deux heures de marée.
+
+**Corrigé à la correction finale 2 (29/11, cause confirmée ci-dessus, conforme au web `water.js:182`).**
+`AStridesScenery::BuildWater` crée la mer `Movable` (`AddMesh` prend la mobilité, `Static` par défaut pour tout le reste ;
+l'étang reste fixe, comme au web). [M] `Strides.Mesure.SeaMobility` construit désormais la mer par `BuildWater` lui-même :
+mer du jeu `Movable`, marée 3,33 m puis −3,75 m relue à l'identique ; le témoin `Static` garde le mécanisme de l'ancien
+défaut. [P] paquet Development `builds/cf2`, partie du 29/11 : 32 relevés `Strides mesure marée` de 23,08 h à 29,09 h de
+jeu, mer relue = mer demandée de −362,8 à +328,6 cm, écart 0,0 cm, mobilité `Movable` ; 1 seul avertissement de
+mobilité, au démarrage, sur un autre composant (comme au lot M4), contre 9 004 avant
+(`preuves/cf2-20261129/maree-paquet.txt`). Restent **à confirmer** : l'aspect de l'estran à marée haute et basse
+(captures non faites) et le coût GPU (non mesuré) ; le comportement est celui du web dans les deux cas.
 
 ## Fichiers du lot
 

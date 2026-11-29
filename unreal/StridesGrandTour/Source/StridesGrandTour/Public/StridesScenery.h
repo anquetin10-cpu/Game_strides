@@ -34,13 +34,15 @@ public:
 		const TArray<FVector>& Nrm, const TArray<FVector2D>& UV0, const TArray<FVector2D>& UV1, const TArray<FProcMeshTangent>& Tan,
 		bool bCollide, EStridesTerrainCollisionDiag Mode, TArray<int32>& Deferred);
 	static void FinishTerrainCollision(UProceduralMeshComponent* C, EStridesTerrainCollisionDiag Mode, const TArray<int32>& Deferred);
+	// Mer et étang. Correction finale 2 (P1 « mer Static », lot M4 (d)) : la mer est créée Movable pour suivre la marée
+	// comme au web (water.js:182, sea.position.y = tideLevel) ; publique pour Strides.Mesure.SeaMobility.
+	void BuildWater(const UStridesDataSubsystem& Data, class UMaterialInterface* Material);
 
 private:
 	void BuildTerrain(const UStridesDataSubsystem& Data, class UMaterialInterface* Material);
 	void BuildRoads(const UStridesDataSubsystem& Data, class UMaterialInterface* Material);
-	void BuildWater(const UStridesDataSubsystem& Data, class UMaterialInterface* Material);
 	void BuildTrees(const UStridesDataSubsystem& Data, const TArray<FString>& Meshes);
-	class UStaticMeshComponent* AddMesh(class UStaticMesh* Mesh, bool bCollide, bool bShadow);
+	class UStaticMeshComponent* AddMesh(class UStaticMesh* Mesh, bool bCollide, bool bShadow, EComponentMobility::Type Mobility = EComponentMobility::Static);
 
 	UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Terrain;
 	UPROPERTY() TObjectPtr<class UProceduralMeshComponent> Roads;

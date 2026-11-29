@@ -1,0 +1,51 @@
+# Paquets iOS non signés, correction finale 2 (29/11/2026), sorties .ue-cache/travail/livraison/builds/ios-cf2
+## Development
+dim. 29 nov. 2026 14:16:20 CET
+1/4 UBT Development (sans finalisation Xcode)
+Compiling with IOS SDK 26.5, minimum Target OS version 16.0
+2/4 cuisson (-cook) et mise en scène
+3/4 .app non signé
+  .ue-cache/travail/livraison/builds/ios-cf2/Development/xcode/IOS/StridesGrandTour.app
+4/4 contrôles
+.ue-cache/travail/livraison/builds/ios-cf2/Development/xcode/IOS/StridesGrandTour.app: code object is not signed at all
+519M	.ue-cache/travail/livraison/builds/ios-cf2/Development/xcode/IOS/StridesGrandTour.app
+133M	.ue-cache/travail/livraison/builds/ios-cf2/Development/xcode/IOS/StridesGrandTour.app/cookeddata
+  "CFBundleDisplayName" => "Equestrian Tour"
+  "CFBundleIdentifier" => "com.strides.equestriantour"
+  "CFBundleShortVersionString" => "1.0.0"
+  "CFBundleVersion" => "58902052.0.11"
+  "ITSAppUsesNonExemptEncryption" => false
+  "MinimumOSVersion" => "16.0"
+  "UIInterfaceOrientation" => "UIInterfaceOrientationLandscapeLeft"
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationLandscapeLeft"
+    1 => "UIInterfaceOrientationLandscapeRight"
+32 chaîne(s) d'outils trouvée(s) dans le Shipping sur 33
+chaînes pixelstreaming dans l'exécutable : 0
+rc=0
+dim. 29 nov. 2026 14:36:53 CET
+## Shipping
+dim. 29 nov. 2026 14:37:03 CET
+1/4 UBT Shipping (sans finalisation Xcode)
+Compiling with IOS SDK 26.5, minimum Target OS version 16.0
+2/4 cuisson (-skipcook) et mise en scène
+3/4 .app non signé
+  .ue-cache/travail/livraison/builds/ios-cf2/Shipping/xcode/IOS/StridesGrandTour-IOS-Shipping.app
+4/4 contrôles
+.ue-cache/travail/livraison/builds/ios-cf2/Shipping/xcode/IOS/StridesGrandTour-IOS-Shipping.app: code object is not signed at all
+375M	.ue-cache/travail/livraison/builds/ios-cf2/Shipping/xcode/IOS/StridesGrandTour-IOS-Shipping.app
+133M	.ue-cache/travail/livraison/builds/ios-cf2/Shipping/xcode/IOS/StridesGrandTour-IOS-Shipping.app/cookeddata
+  "CFBundleDisplayName" => "Equestrian Tour"
+  "CFBundleIdentifier" => "com.strides.equestriantour"
+  "CFBundleShortVersionString" => "1.0.0"
+  "CFBundleVersion" => "58902052.0.12"
+  "ITSAppUsesNonExemptEncryption" => false
+  "MinimumOSVersion" => "16.0"
+  "UIInterfaceOrientation" => "UIInterfaceOrientationLandscapeLeft"
+  "UISupportedInterfaceOrientations" => [
+    0 => "UIInterfaceOrientationLandscapeLeft"
+    1 => "UIInterfaceOrientationLandscapeRight"
+0 chaîne(s) d'outils trouvée(s) dans le Shipping sur 33
+chaînes pixelstreaming dans l'exécutable : 0
+rc=0
+dim. 29 nov. 2026 14:48:25 CET

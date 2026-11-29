@@ -1280,3 +1280,61 @@ Preuves légères : `preuves/cf1-20261129/` ; complètes : `.ue-cache/travail/li
   M4 (a) plantage LLM non reproduit (0 sur 60).
 - Matrice verte (paquets et éditeur de ce commit) : oracles à jour, ctest 23/23, Automation Strides 84/84, Shipping Mac
   0 chaîne d'outils sur 33 (`StridesAnimLog=` compris). Une attente « Waiting for ZenServer », franchie (0 blocage).
+
+### Correction finale 2 de la semaine 1 (29/11/2026, base `398509da`, après 2e contrôle adverse final)
+
+Preuves légères : `preuves/cf2-20261129/` ; complètes : `.ue-cache/travail/livraison/cf2/` (paquets Mac `builds/cf2`,
+iOS `builds/ios-cf2`). Reprise d'une première tentative coupée par la limite d'usage avant tout commit : son diff
+(mer `Movable`, banc mémoire, script iOS, pilote `cf2`) a été relu, terminé, compilé et testé, rien n'a été jeté.
+- **Mer `Movable` (P1 (d), cause confirmée au lot M4, conforme au web `water.js:182`) : corrigé.** `BuildWater` crée la
+  mer `Movable` ; [M] `Strides.Mesure.SeaMobility` construit la mer par `BuildWater` (suit la marée) ; [P] paquet
+  Development : 32 relevés, mer relue = demandée de −362,8 à +328,6 cm, 1 avertissement de mobilité au démarrage (autre
+  composant) au lieu de 9 004 (`p1-semaine1.md` (d)). Estran à marée haute et coût GPU : **à confirmer**.
+- **Banc mémoire** (`mesure-paquet.sh`) : plantage = processus exactement nommé `CrashReportClient` (`pgrep -x`) **et**
+  nouveau rapport `.ips` du jeu daté de la passe ; un code de sortie anormal sans rapport est signalé à part. La fausse
+  alerte du contrôle (motif `-f` trouvé dans les arguments d'un autre processus) n'est plus possible par construction ;
+  non reproduite à 14:18 (aucun processus ne portait le motif à cet instant). `vmmap` aussi à 120 et 590 s, `heap` en
+  option (`STRIDES_HEAP=1`) pour attribuer plus tard la croissance lente.
+- **Paquets iOS reconstruits** sur le code de ce commit (collision du relief cuite une fois, M3, M4, mer) :
+  Development 531 144 Ko, Shipping 383 588 Ko (du -sk), non signés ; Shipping iOS **0 chaîne d'outils sur 33**, témoin
+  Development reconstruit **32 sur 33** dont les 7 chaînes M3/M4 (« Démo parcours » absente des deux). `ios.md` mis à
+  jour (§ 3 bis, commandes sur `ios-cf2`, passe B : `deferred` est le défaut, l'ancien mode s'appelle `pertile`). La
+  décision M2 « paquet prêt » vaut de nouveau, pour `builds/ios-cf2`.
+- **Fiabilité de l'arrivée par entrées injectées par l'agent, mesurée** (paquet Development `builds/cf2`,
+  CGEventPostToPid au seul pid du jeu, garde avant chaque rafale, aucune console, ni F8, ni autopilote, ni scénario ;
+  sauvegarde de l'étape P le temps des parties, celle de Julien remise après chaque série, md5 `8d46a855…` contrôlé).
+  Le contrôle avait raison : 1 arrivée sur 7 avant cette correction. Causes mesurées, **toutes dans le pilote** :
+  (1) arrêt détecté par la vitesse instantanée, que les impulsions de cadence faisaient osciller contre la barre :
+  aucune relance après un refus compté (~100 s immobile) ; remplacé par l'avance (< 0,8 m en 2 s) et une reprise comme
+  le demande le jeu (demi-tour, retour par le côté, représentation ; au A d'un double si le refus est au B) ;
+  (2) la sauvegarde de départ place le cheval contre la barre avant de l'oxer 6B : le trajet direct vers le poteau y
+  restait coincé 120 s et la présentation échouait, la course partait alors **hors épreuve** (cf1 partie 4, contrôle
+  partie 1, cf2 partie 1 : 10 sauts sans chrono ni bilan) ; dégagement en trois points et **épreuve lancée exigée au
+  journal** avant de courir (`plan-cf2.txt`, `require_log`) ; (3) sous la charge du poste (~25), la garde bloquante
+  retardait l'appel : garde dans un fil à part (v3), même règle (aucun événement si la dernière garde a plus de 0,8 s).
+  Résultats (`preuves/cf2-20261129/resume-parties.txt`, `serie.log`) : pilote v2 (correctifs 1 et 2) **2 arrivées sur 5**
+  (parties 3 à 7) ; pilote v3 (correctifs 1 à 3) **4 arrivées sur 5** (parties 8 à 12), dont **deux arrivées après un refus compté
+  et une reprise** (parties 9 et 10 : la relance fonctionne ; vidéo `paquet-dev-partie9-refus-au-3-reprise-36s.mp4`)
+  et une 8e place à 4 points en 59,38 s (partie 12). Total avec le pilote v3 : 4 sur 5 ; avec v2 et v3 : 6 sur 10.
+  Éliminations restantes : appel trop près juste après une image longue du jeu (0,10 à 0,34 s sous la charge du poste)
+  puis 2e refus. Ces images longues pénalisent aussi un joueur humain sur ce poste chargé (non mesuré sur un poste
+  libre : **à confirmer**). Échecs du pilote non comptés comme parties : cf2 partie 1 (hors épreuve, avant le
+  correctif 2), deux lancements à chemin relatif (aucune entrée envoyée), partie 2 (motif de journal mal écrit, aucun
+  saut). Une version v4 (relance franche de la cadence après reprise, appel avancé contre les images longues) est écrite
+  mais **non mesurée** : gardée hors dépôt (`cf2/outils/pilote-cf2-v4-non-mesure.py`).
+  **Limite qui demeure** : le pilote ne regarde pas l'écran pour décider ; il lit la position dans la télémétrie de
+  développement `-StridesAnimLog` (absente du Shipping) et le journal du jeu (départ, refus) ; les captures et vidéos
+  de la seule fenêtre du jeu servent de preuve. Jeu à la main par Julien : **à confirmer**.
+- **Non tranché ici, décision de Julien** (comportement du web conservé, non compté comme corrigeable) : option n° 46
+  (refus non compté : le cheval reste contre l'obstacle, P1 rejoué en cf1) ; voiture en R (frein moteur signé par le
+  rapport, même règle au web `truckPhysics.js:386-388`).
+- **Restent ouverts (semaine 2, sans correction à l'aveugle)** : chute à ~2 i/s après reconfiguration HDMI (cause exacte
+  non confirmée) ; croissance lente ~8 à 12 Mo/min (cause non identifiée, banc prêt : `vmmap` 120/300/590 s, `heap`) ;
+  M3 mur 5 et oxer 1 non reproduits ; M4 (a) plantage LLM non reproduit (0 sur 60) ; estran à marée haute.
+- Matrice (éditeur et paquets de ce commit) : oracles du web à jour, autotest de l'analyse mémoire, ctest 23/23,
+  Automation `Strides` **84/84**, EXIT CODE 0 (`cf2/matrice/journaux/matrice-automation-2.log`), Shipping Mac 0 chaîne
+  d'outils sur 33 (`StridesAnimLog=` compris), Shipping iOS 0 sur 33. **Première passe Automation plantée dans le
+  moteur** (éditeur `-nullrhi`, après `Strides.Challenge.Pole`, nettoyage du monde : `pthread_rwlock_init failed with
+  error: 16` dans `MassEntity` / `TedsCore`, code de l'éditeur, aucun décor ni mer dans ce test) ; repassée telle quelle,
+  verte ; non reproduite, à surveiller. Une attente « Waiting for ZenServer » par lancement d'éditeur, franchie
+  (0 blocage, aucun processus arrêté pour Zen).

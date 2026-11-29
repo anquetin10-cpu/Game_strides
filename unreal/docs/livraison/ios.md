@@ -4,6 +4,11 @@
 aucun profil, aucun appareil, aucun envoi : rien n'a été signé ni installé. Relevé brut versionné :
 `preuves/m2-20261129/releve-ios.txt` ; journaux complets hors dépôt : `.ue-cache/journaux/m2-ios-*.log`.
 
+**Correction finale 2 (29/11, 14:16 à 14:48) : paquets reconstruits sur `398509da` + la correction finale 2** (mer
+`Movable`, M3, M4, cuisson unique de la collision du relief), sorties `builds/ios-cf2/` ; **c'est ce paquet qu'il faut
+installer sur l'iPhone** (section 3 bis). Les chiffres du lot M2 ci-dessous restent comme historique ; `builds/ios-m2`
+est périmé et ne doit plus servir. Relevé brut : `preuves/cf2-20261129/releve-ios.txt`.
+
 Niveaux de preuve : [C] compilé, [M] tests moteur, [P] paquet joué par l'agent, [H] validé par un humain.
 **Ce lot ne contient aucun [P] ni [H] sur iOS** : le jeu n'a tourné sur aucun appareil ni simulateur.
 
@@ -38,7 +43,8 @@ Contournement sans rien signer, scripté dans `scripts/unreal/ios/paquet-sans-si
    d'Unreal recopie l'exécutable, `uecommandline.txt` et `cookeddata/` dans le `.app` ;
 4. contrôles : `codesign`, Info.plist, chaînes d'outils, Pixel Streaming.
 
-Sorties (hors dépôt) : `.ue-cache/travail/livraison/builds/ios-m2/{Development,Shipping}/xcode/IOS/*.app`.
+Sorties (hors dépôt) : `.ue-cache/travail/livraison/builds/${STRIDES_IOS_OUT:-ios-m2}/{Development,Shipping}/xcode/IOS/*.app`
+(correction finale 2 : `STRIDES_IOS_OUT=ios-cf2 STRIDES_IOS_LOG=cf2`, l'ancien paquet M2 est gardé tel quel).
 
 ## 3. Paquets obtenus [C]
 
@@ -56,8 +62,8 @@ Correction finale 1 : la taille du premier relevé ne se retrouve pas (−8 520 
 (même nombre d'octets), `cookeddata/` (127 952 et 127 756 Ko, identiques) et le reste du contenu sont inchangés et que
 le `.app` n'a pas été modifié depuis (dates 01:09 et 01:22). L'écart vient donc de la mesure elle-même (allocation sur le
 disque au moment du relevé, cause exacte **à confirmer**) ; le chiffre retenu est celui remesuré. Ce paquet date du lot
-M2 : il ne contient ni M3, ni M4, ni la cuisson unique de la collision du relief (correction finale 1). **À reconstruire
-avant la première mesure sur iPhone.**
+M2 : il ne contient ni M3, ni M4, ni la cuisson unique de la collision du relief (correction finale 1). **Reconstruit à
+la correction finale 2 : voir la section 3 bis.**
 
 L'exécutable du `.app` contient encore ses symboles : l'archive de distribution les retire (dSYM à part). La taille
 téléchargée sur l'App Store n'est pas mesurée ici (à confirmer à l'archive signée).
@@ -90,6 +96,34 @@ le témoin Development iOS (sonde mémoire, F8/captures, démonstration automati
 
 Matrice de fin de lot (`scripts/unreal/matrice.sh`, binaires iOS en argument) : oracles du web à jour, autotest de
 l'analyse mémoire, ctest 21/21, Automation Strides 79/79 [M], Shipping iOS 0 chaîne d'outils sur 26 : verte.
+
+## 3 bis. Paquets reconstruits à la correction finale 2 [C] (à installer sur l'iPhone)
+
+Code : `398509da` (correction finale 1) + mer `Movable` de la correction finale 2 (même code que le commit de la
+correction finale 2). Contrôlé dans l'exécutable Development : chaîne `pertile` présente (interrupteur de la correction
+finale 1 : la collision du relief est cuite une seule fois par défaut), chaînes des relevés M3/M4 présentes.
+
+| | Development (sonde M1 incluse) | Shipping |
+|---|---|---|
+| `.app` | `builds/ios-cf2/Development/xcode/IOS/StridesGrandTour.app` | `builds/ios-cf2/Shipping/xcode/IOS/StridesGrandTour-IOS-Shipping.app` |
+| taille (du -sk / du -sAk) | 531 144 Ko / 513 851 Ko (26 fichiers) | 383 588 Ko / 359 650 Ko (23 fichiers) |
+| exécutable arm64, minOS 16.0 | 394 380 808 octets | 236 675 824 octets |
+| `cookeddata/` (du -sk) | 136 348 Ko | 136 184 Ko |
+| signature | « code object is not signed at all » | idem |
+| CFBundleVersion | 58902052.0.11 | 58902052.0.12 (P3 inchangé : à fixer avant tout envoi) |
+| chaînes `pixelstreaming` | 0 | 0 |
+
+Cuisson iOS complète (le cuiseur a supprimé et refait la sortie `Saved/Cooked/IOS` du lot M2, comportement normal) :
+1 385 paquets, 1 342 cuits, 0 erreur, commandlet 64 s (caches chauds), pic 2 240 Mo ; Shipping mis en scène avec
+`--skipcook` sur la même cuisson. Une attente « Waiting for ZenServer », franchie (0 blocage). Identifiant, nom affiché,
+version 1.0.0, orientation paysage seule et `ITSAppUsesNonExemptEncryption = false` : inchangés.
+
+**Outils absents du Shipping iOS, refait contre le témoin Development reconstruit** (`check-shipping-tools.py <Shipping>
+<Development>`, relevé `preuves/cf2-20261129/check-shipping-ios.txt`) : **0 chaîne d'outils sur 33 dans le Shipping**,
+**32 présentes dans le témoin Development**, dont les 7 chaînes ajoutées aux lots M3 et M4 (`StridesScenario=`,
+`StridesScenarioRecord`, `Strides scénario`, `strides_scenario`, `Strides mesure mar`, `Strides mesure v`,
+`Strides mesure fen`), absentes des deux binaires du lot M2. La 33e, « Démo parcours », est absente des deux : ce
+témoin-là ne prouve toujours rien.
 
 ## 4. Simulateur iOS : impossible avec le moteur installé (prouvé)
 
@@ -128,7 +162,7 @@ pas de TestFlight ni d'App Store. Identifiant d'app proposé : `com.strides.eque
 ```sh
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 R=/Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal
-O=$R/.ue-cache/travail/livraison/builds/ios-m2/Development
+O=$R/.ue-cache/travail/livraison/builds/ios-cf2/Development
 xcrun devicectl list devices                              # identifiant de l'iPhone (UDID) -> $DEV
 security find-identity -v -p codesigning                  # « Apple Development: … » ; équipe -> $TEAM
 # Signature : même projet généré, signature automatique de l'équipe personnelle, identifiant .dev.
@@ -166,8 +200,11 @@ de ce réglage de compilation) ; l'option `-csvCaptureFrames` du profileur CSV ;
 - Passe A « tel quel », 10 min : lancement, écran titre puis monde sans entrée pendant 10 min (comme au lot M1), sonde
   à 1 s, profileur CSV image par image (18 000 images à 30 i/s), Instruments en parallèle sur une seconde passe si la
   sonde et Instruments ensemble faussent les temps.
-- Passe B, 10 min : `-StridesTerrainCollision=deferred` (interrupteur de diagnostic du lot M1, hors Shipping), pour
-  chiffrer sur l'appareil le gain du correctif P0 de la collision du relief.
+- Passe B, 10 min, **facultative** : depuis la correction finale 1, la collision du relief est cuite une seule fois
+  **par défaut** (`-StridesTerrainCollision=deferred` donne désormais le comportement normal : A et B seraient
+  identiques). L'ancien comportement s'obtient par `-StridesTerrainCollision=pertile` (hors Shipping) ; ne le lancer que
+  pour chiffrer sur l'appareil le gain du correctif, avec un risque élevé de fermeture mémoire. Borne basse possible :
+  `-StridesTerrainCollision=off` (relief sans collision, diagnostic seulement).
 - Deux répétitions par passe. Fermeture par le système (jetsam) : relevé `xcrun devicectl device copy from
   --domain-type systemCrashLogs` (fichiers `JetsamEvent-*.ips`) et heure de la fermeture.
 - Chiffres à produire : pic et plateau de `phys_footprint_mb`, `ios_available_mb` minimal (marge restante donnée par
@@ -185,12 +222,15 @@ Seuils iPhone 13 du plan (stratégie du 28/11, aussi dans `Content/Data/mesure/m
 | Zone libérée | ≤ 20 Mo retenus | — |
 | Scénario J4 | vert | — |
 
-Attendu, à confirmer par la mesure : avec la collision du relief actuelle (≈ 3,3 Go retenus sur Mac, P0 du lot M1),
-la passe A risque une fermeture mémoire au chargement ; c'est une mesure utile en soi (heure, empreinte au moment de la
-fermeture). La passe B dit si le correctif suffit à passer sous 1,5 Gio. La session de 30 min sur batterie vient après,
-quand le plateau sera sous le seuil.
+Attendu, à confirmer par la mesure : le P0 de la collision du relief est corrigé (sur Mac, pic 3 040 Mo au lieu de
+6 381, plateau 2 983 au lieu de 6 306, `memoire-semaine1.md` §6), mais le plateau Mac reste deux fois au-dessus du
+seuil iPhone (1,5 Gio), dont ~1 Go réservé par le pilote Metal propre au Mac. Une fermeture mémoire sur iPhone 13 reste
+donc possible ; ce serait une mesure utile en soi (heure, empreinte au moment de la fermeture). La croissance lente
+(~8 à 12 Mo/min sur Mac, cause non identifiée) est à relever sur la pente du plateau. La session de 30 min sur batterie
+vient après, quand le plateau sera sous le seuil.
 
 ## 8. Reste hors de ce lot
 
 Signature, installation, mesure sur appareil (actions de Julien en section 5) ; archive de distribution, TestFlight et
-App Store (interdits sans décision explicite de Julien) ; correctif de la collision du relief (lot suivant).
+App Store (interdits sans décision explicite de Julien). Le correctif de la collision du relief est fait (correction
+finale 1) et inclus dans `builds/ios-cf2`.

@@ -1,9 +1,9 @@
 // Lot M4 (semaine 1, « mesurer avant de corriger ») : reproduction dans le moteur de deux P1, SANS correction.
 // Ces tests caractérisent l'état actuel du jeu ; la correction de la semaine 2 devra inverser leurs attentes
 // (rapport unreal/docs/livraison/p1-semaine1.md).
-//  - Strides.Mesure.SeaMobility : la mer du décor est créée Static (AStridesScenery::AddMesh) sous une racine Static ;
-//    la marée (AStridesWorldClock::Apply) la déplace à chaque image. Dans un monde de JEU, le moteur refuse le
-//    déplacement : hauteur relue inchangée. Témoin : la même mer Movable suit la marée du web.
+//  - Strides.Mesure.SeaMobility : la marée (AStridesWorldClock::Apply) déplace la mer à chaque image. Correction finale 2 :
+//    la mer du JEU est construite par AStridesScenery::BuildWater lui-même (Movable) et doit suivre la marée du web dans un
+//    monde de jeu commencé. Témoin conservé : une mer Static (l'ancienne construction) que le moteur refuse de déplacer.
 //  - Strides.Mesure.VehicleSens : P3008 conduite au clavier (FeedKey, chemin du jeu) ; marche arrière tenue jusqu'à
 //    ~50 km/h, choc arrière (impact(-0,25), celui que la collision du monde applique au-delà de 2,5 m/s), puis AUCUNE
 //    touche : la voiture repart vers l'avant, rapport R affiché, et accélère seule (frein moteur signé par le rapport ;
@@ -23,6 +23,7 @@
 #include "StridesHorse.h"
 #include "StridesPlayerController.h"
 #include "StridesRider.h"
+#include "StridesScenery.h"
 #include "StridesUnits.h"
 #include "StridesVehicle.h"
 #include "StridesWorldClock.h"
@@ -79,8 +80,8 @@ bool FStridesMesureSeaMobilityTest::RunTest(const FString&)
 	Clock->Sky = W.World->SpawnActor<ASkyLight>();
 	Clock->Fog = W.World->SpawnActor<AExponentialHeightFog>();
 	UStaticMesh* Plane = LoadObject<UStaticMesh>(nullptr, TEXT("/Engine/BasicShapes/Plane.Plane"));
-	// Mer construite comme AStridesScenery : racine Static, plan Static attaché (AddMesh), position relative de BuildWater.
-	const auto MakeSea = [&](EComponentMobility::Type Mob) -> UStaticMeshComponent*
+	// Témoin : mer Static sous une racine Static (construction d'avant la correction finale 2).
+	const auto MakeStaticSea = [&]() -> UStaticMeshComponent*
 	{
 		AActor* Holder = W.World->SpawnActor<AActor>();
 		USceneComponent* Root = NewObject<USceneComponent>(Holder);
@@ -88,17 +89,25 @@ bool FStridesMesureSeaMobilityTest::RunTest(const FString&)
 		Holder->SetRootComponent(Root);
 		Root->RegisterComponent();
 		UStaticMeshComponent* Sea = NewObject<UStaticMeshComponent>(Holder);
-		Sea->SetMobility(Mob);
+		Sea->SetMobility(EComponentMobility::Static);
 		Sea->SetStaticMesh(Plane);
 		Sea->SetupAttachment(Root);
 		Sea->RegisterComponent();
 		Sea->SetRelativeLocation(StridesUnits::WebToUE(0, 0, -2600));
 		return Sea;
 	};
+	// Mer du jeu : construite par le décor lui-même (AStridesScenery::BuildWater, chemin du paquet).
+	const UStridesDataSubsystem* Data = W.GI->GetSubsystem<UStridesDataSubsystem>();
+	if (!TestNotNull(TEXT("données du web"), Data)) return false;
+	AStridesScenery* Scenery = W.World->SpawnActor<AStridesScenery>();
+	if (!TestNotNull(TEXT("décor"), Scenery)) return false;
+	Scenery->BuildWater(*Data, nullptr);
+	if (!TestNotNull(TEXT("mer du décor"), Scenery->SeaMesh.Get())) return false;
+	TestTrue(TEXT("mer du décor Movable"), Scenery->SeaMesh->Mobility == EComponentMobility::Movable);
 	double Z[2][2] = {};
 	for (int32 M = 0; M < 2; ++M)
 	{
-		UStaticMeshComponent* Sea = MakeSea(M == 0 ? EComponentMobility::Static : EComponentMobility::Movable);
+		UStaticMeshComponent* Sea = M == 0 ? MakeStaticSea() : Scenery->SeaMesh.Get();
 		Clock->Sea = Sea;
 		const double Z0 = Sea->GetRelativeLocation().Z;
 		// Jour 0 : pleine mer vers 4,2 h, basse mer vers 10,4 h (weather.js tideLevel).
@@ -106,16 +115,16 @@ bool FStridesMesureSeaMobilityTest::RunTest(const FString&)
 		Z[M][0] = Sea->GetRelativeLocation().Z;
 		Clock->Apply(10.4 * 3600);
 		Z[M][1] = Sea->GetRelativeLocation().Z;
-		AddInfo(FString::Printf(TEXT("mer %s : départ %.1f cm ; marée %.2f m → relue %.1f cm ; marée %.2f m → relue %.1f cm"), M == 0 ? TEXT("Static") : TEXT("Movable"), Z0,
+		AddInfo(FString::Printf(TEXT("mer %s : départ %.1f cm ; marée %.2f m → relue %.1f cm ; marée %.2f m → relue %.1f cm"), M == 0 ? TEXT("témoin Static") : TEXT("du jeu (BuildWater)"), Z0,
 			C::tideLevel(4.2), Z[M][0], C::tideLevel(10.4), Z[M][1]));
 		if (M == 0)
 		{
-			// État actuel mesuré (P1 de la semaine 1) : le déplacement est refusé, la mer reste au niveau 0.
-			TestTrue(TEXT("mer Static : la marée ne la déplace pas (état actuel, à inverser avec la correction)"), FMath::IsNearlyEqual(Z[M][0], Z0, 0.01) && FMath::IsNearlyEqual(Z[M][1], Z0, 0.01));
+			// Mécanisme de l'ancien P1 : le moteur refuse de déplacer un composant Static d'un acteur commencé.
+			TestTrue(TEXT("témoin Static : le moteur refuse le déplacement"), FMath::IsNearlyEqual(Z[M][0], Z0, 0.01) && FMath::IsNearlyEqual(Z[M][1], Z0, 0.01));
 		}
 		else
 		{
-			TestTrue(TEXT("témoin Movable : la mer suit la marée du web"), FMath::IsNearlyEqual(Z[M][0], C::tideLevel(4.2) * 100.0, 0.01) && FMath::IsNearlyEqual(Z[M][1], C::tideLevel(10.4) * 100.0, 0.01));
+			TestTrue(TEXT("mer du jeu : elle suit la marée du web"), FMath::IsNearlyEqual(Z[M][0], C::tideLevel(4.2) * 100.0, 0.01) && FMath::IsNearlyEqual(Z[M][1], C::tideLevel(10.4) * 100.0, 0.01));
 		}
 	}
 	return true;

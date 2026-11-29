@@ -3,7 +3,7 @@
 # Usage : zsh scripts/unreal/memoire/mesure-paquet.sh <StridesGrandTour.app> <dossier des mesures> <passe> <secondes> [options du jeu…]
 #   ex. : … base-r1 600            … llm-r1 600 -llm            … coll-off-r1 600 -StridesTerrainCollision=off
 # Écrit dans <dossier des mesures>/<passe>/ : CSV de la sonde (memoire-*.csv), journal du jeu (jeu.log), relevés du
-# système (footprint-<t>s.txt à 30, 60, 120, 300 et 590 s ; vmmap-300s.txt), une capture de la SEULE fenêtre du jeu à
+# système (footprint-<t>s.txt à 30, 60, 120, 300 et 590 s ; vmmap-<t>s.txt à 120, 300 et 590 s), une capture de la SEULE fenêtre du jeu à
 # 90 s (capture-90s.png, si macOS le permet), banc.log. Le jeu est quitté à la fin par SIGTERM (puis SIGKILL après 30 s).
 # Le paquet Mac est sous App Sandbox (conteneur com.strides.equestriantour) : il ne peut écrire que dans son conteneur
 # (constaté le 28/11 : ni -abslog ni CSV hors du conteneur). Il écrit donc dans un dossier léger du conteneur
@@ -26,6 +26,8 @@ done
 pgrep -f "MacOS/UnrealEditor /" >/dev/null && { log "REFUS : un éditeur tourne"; exit 4; }
 pgrep -f "MacOS/StridesGrandTour" >/dev/null && { log "REFUS : un paquet du jeu tourne déjà"; exit 4; }
 log "swap : $(sysctl -n vm.swapusage)"
+# Repère de date pour les rapports de plantage de CETTE passe (voir la fin).
+MARK=$D/.debut-passe; : > $MARK
 log "lancement $LAB ($DUR s) : $BIN $*"
 # Pas de -NSAppSleepDisabled YES ici : le jeu prendrait « YES » pour la carte à ouvrir (constaté). La priorité des fils
 # est relevée à chaque relevé footprint (prio-<t>s.txt) : une majorité de fils à 4 signale l'App Nap (mesure faussée).
@@ -41,7 +43,10 @@ while (( t < DUR )); do
     30|60|120|300|590) footprint $PID > $D/footprint-${t}s.txt 2>&1
       ps -M -p $PID | awk 'NR>1{for(i=1;i<=NF;i++) if($i ~ /^[0-9]+T?$/ && $(i-1) ~ /^[RSUTI]/){print $i; break}}' | sort | uniq -c > $D/prio-${t}s.txt ;;
   esac
-  (( t == 300 )) && vmmap --summary $PID > $D/vmmap-300s.txt 2>&1
+  # Correction finale 2 : vmmap aussi à 120 et 590 s pour attribuer la croissance lente (régions qui grossissent).
+  (( t == 120 || t == 300 || t == 590 )) && vmmap --summary $PID > $D/vmmap-${t}s.txt 2>&1
+  # STRIDES_HEAP=1 : inventaire du tas système (heap, classes et tailles) à 120 et 590 s, pour attribuer MALLOC_SMALL.
+  [[ ${STRIDES_HEAP:-0} == 1 ]] && (( t == 120 || t == 590 )) && heap --sortBySize $PID > $D/heap-${t}s.txt 2>&1
   if (( t == 90 )); then
     W=$(swift $S/../partie-manuelle/wins.swift StridesGrandTour 2>/dev/null | awk '$3==0{print $1; exit}')
     PY=/Users/julien/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/bin/python3.11
@@ -63,5 +68,10 @@ rc=$?
 /bin/sleep 1
 for f in "$I"/*(N); do mv "$f" $D/; done; rmdir "$I" 2>/dev/null
 log "fin $LAB, code $rc ; fichiers : $(ls $D | tr '\n' ' ')"
-pgrep -fl CrashReportClient >/dev/null && log "ATTENTION : CrashReportClient présent"
+# Plantage : nom de processus exact (correction finale 2 : « pgrep -f » trouvait aussi « CrashReports » dans les arguments
+# d'autres processus, fausse alerte) ET nouveau rapport .ips du jeu daté de cette passe.
+pgrep -x CrashReportClient >/dev/null && log "ATTENTION : processus CrashReportClient présent"
+ips=$(find ~/Library/Logs/DiagnosticReports -maxdepth 1 -name 'StridesGrandTour*' -newer $MARK 2>/dev/null | tr '\n' ' ')
+[[ -n $ips ]] && log "ATTENTION : rapport de plantage du jeu pendant la passe : $ips"
+[[ $rc -ne 0 && $rc -ne 143 && -z $ips ]] && log "note : code $rc sans rapport de plantage"
 exit 0

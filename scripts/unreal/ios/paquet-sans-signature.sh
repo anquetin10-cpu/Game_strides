@@ -13,7 +13,7 @@
 #   4. contrôles : codesign (non signé), Info.plist, outils de dev (check-shipping-tools.py), Pixel Streaming.
 #
 # Usage : scripts/unreal/ios/paquet-sans-signature.sh [Development|Shipping] [--skipcook]
-# Sorties : .ue-cache/travail/livraison/builds/ios-m2/<config>/ ; journaux : .ue-cache/journaux/m2-ios-*.log
+# Sorties : .ue-cache/travail/livraison/builds/${STRIDES_IOS_OUT:-ios-m2}/<config>/ ; journaux : .ue-cache/journaux/${STRIDES_IOS_LOG:-m2}-ios-*.log
 # Une seule compilation ou cuisson à la fois sur le poste (règle du 28/11) : ne pas lancer pendant un autre UBT/éditeur.
 set -euo pipefail
 CONF="${1:-Development}"
@@ -21,7 +21,8 @@ COOK="-cook"; [[ "${2:-}" == "--skipcook" ]] && COOK="-skipcook"
 R="$(cd "$(dirname "$0")/../../.." && pwd -P)"
 E=/Volumes/Stockage-Qualification/Mac-Mini-Migration/Applications/UE_5.8
 P="$R/unreal/StridesGrandTour/StridesGrandTour.uproject"
-O="$R/.ue-cache/travail/livraison/builds/ios-m2/$CONF"
+# Dossier de sortie : builds/${STRIDES_IOS_OUT:-ios-m2}/<config> (correction finale 2 : ios-cf2, l'ancien paquet M2 est gardé).
+O="$R/.ue-cache/travail/livraison/builds/${STRIDES_IOS_OUT:-ios-m2}/$CONF"
 J="$R/.ue-cache/journaux"
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 mkdir -p "$O" "$J"
@@ -33,19 +34,19 @@ pgrep -f "MacOS/UnrealEditor( |-Cmd|$)|UnrealEditor-Cmd |UnrealBuildTool.dll" >/
 
 echo "1/4 UBT $CONF (sans finalisation Xcode)"
 UE_BUILD_FROM_XCODE=1 "$E/Engine/Build/BatchFiles/Mac/Build.sh" StridesGrandTour IOS "$CONF" -project="$P" -WaitMutex \
-  > "$J/m2-ios-$CONF-ubt.log" 2>&1
-rg -m1 "Compiling with IOS SDK" "$J/m2-ios-$CONF-ubt.log" || true
+  > "$J/${STRIDES_IOS_LOG:-m2}-ios-$CONF-ubt.log" 2>&1
+rg -m1 "Compiling with IOS SDK" "$J/${STRIDES_IOS_LOG:-m2}-ios-$CONF-ubt.log" || true
 
 echo "2/4 cuisson ($COOK) et mise en scène"
 "$E/Engine/Build/BatchFiles/RunUAT.sh" BuildCookRun -project="$P" -platform=IOS -clientconfig="$CONF" -skipbuild $COOK \
-  -stage -pak -stagingdirectory="$O/staged" -unattended -utf8output -nop4 > "$J/m2-ios-$CONF-stage.log" 2>&1
+  -stage -pak -stagingdirectory="$O/staged" -unattended -utf8output -nop4 > "$J/${STRIDES_IOS_LOG:-m2}-ios-$CONF-stage.log" 2>&1
 
 echo "3/4 .app non signé"
 UBT_NO_POST_DEPLOY=true xcodebuild build \
   -workspace "$R/unreal/StridesGrandTour/Intermediate/ProjectFiles/StridesGrandTour_IOS_StridesGrandTour.xcworkspace" \
   -scheme StridesGrandTour -configuration "$CONF" -destination generic/platform=iOS SYMROOT="$O/xcode" EFFECTIVE_PLATFORM_NAME=IOS \
   UE_OVERRIDE_STAGE_DIR="$O/staged/IOS" CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" DEVELOPMENT_TEAM="" \
-  -hideShellScriptEnvironment > "$J/m2-ios-$CONF-xcode.log" 2>&1
+  -hideShellScriptEnvironment > "$J/${STRIDES_IOS_LOG:-m2}-ios-$CONF-xcode.log" 2>&1
 APP=$(find "$O/xcode" -maxdepth 2 -name "*.app" -type d | head -1)
 echo "  $APP"
 
