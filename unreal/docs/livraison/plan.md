@@ -1152,3 +1152,18 @@ interrupteurs de diagnostic `-StridesTerrainCollision=off|deferred` (défaut inc
 - Tests [M] : `Strides.Mesure.MemoryProbe`, `Strides.Mesure.TerrainCollisionDiag`.
 - Non fait : correctif (lot suivant) ; budget triangles de `claude/wip-j5-ciel` (à confirmer en semaine 2) ; iPhone (M2).
 - Banc : `-NSAppSleepDisabled YES` ajouté à l'éditeur de la matrice (App Nap bloquait l'éditeur `-nullrhi` sous charge).
+
+### Lot M2 — baseline iPhone, partie sans appareil ni compte (29/11/2026, rapport `ios.md`)
+
+- [C] Xcode 26.6 / SDK iOS 26.5 acceptés par UE 5.8.4 (plage 15.2 à 27.9 d'`Apple_SDK.json`, compilation et édition de
+  liens arm64 Development et Shipping). `BuildCookRun -package` échoue sans équipe (« requires a development team ») :
+  contournement non signé scripté `scripts/unreal/ios/paquet-sans-signature.sh` (UBT `UE_BUILD_FROM_XCODE=1`, cuisson
+  et mise en scène, `xcodebuild CODE_SIGNING_ALLOWED=NO`).
+- [C] `.app` non signés hors dépôt (`.ue-cache/travail/livraison/builds/ios-m2/`) : Development 522 268 Ko (sonde M1
+  incluse), Shipping 375 128 Ko ; Info.plist paysage seul, `Equestrian Tour`, 1.0.0, `ITSAppUsesNonExemptEncryption`
+  false ; Shipping iOS : 0 chaîne d'outils sur 26 (`check-shipping-tools.py` accepte un `.app`), 0 Pixel Streaming.
+- Matrice verte (ctest 21/21, Automation Strides 79/79, Shipping iOS 0/26).
+- Simulateur iOS : impossible avec le moteur installé (objets moteur précompilés pour l'appareil seulement ; échec
+  d'édition de liens prouvé).
+- Non fait, exige Julien : signature (équipe personnelle gratuite), installation sur l'iPhone 13, mesure baseline 10 min
+  (protocole et commandes exactes dans `ios.md`). Aucun [P] ni [H] iOS.

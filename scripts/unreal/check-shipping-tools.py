@@ -1,13 +1,18 @@
 #!/usr/bin/env python3
 """Contrôle J1-F : les outils de développement sont absents du binaire Shipping.
 
-Usage : python3 scripts/unreal/check-shipping-tools.py <binaire StridesGrandTour-Mac-Shipping> [<binaire Development>]
+Usage : python3 scripts/unreal/check-shipping-tools.py <binaire ou .app Shipping> [<binaire ou .app Development>]
+
+Mac ou iOS (lot M2) : chaque argument est soit l'exécutable Mach-O, soit un dossier .app (Mac : Contents/Info.plist ;
+iOS : Info.plist à la racine), dont l'exécutable est lu dans CFBundleExecutable.
 
 Cherche, dans le binaire, les chaînes des outils de capture, de démonstration et des options -Strides* de débogage,
 encodées comme le moteur les range (TCHAR : UTF-16LE ou UTF-32LE selon la version du moteur) et en UTF-8. Sortie 0 si aucune n'est trouvée dans le
 Shipping. Le binaire Development, s'il est donné, sert de témoin : les mêmes chaînes doivent y être (sinon la recherche
 ne prouve rien).
 """
+import os
+import plistlib
 import sys
 
 CHAINES = [
@@ -32,12 +37,24 @@ def trouve(data, s):
 
 
 
+def executable(path):
+    """Exécutable Mach-O d'un argument : le fichier lui-même, ou celui d'un .app Mac ou iOS (CFBundleExecutable)."""
+    if not os.path.isdir(path):
+        return path
+    for plist, base in (('Contents/Info.plist', 'Contents/MacOS'), ('Info.plist', '')):
+        f = os.path.join(path, plist)
+        if os.path.isfile(f):
+            with open(f, 'rb') as h:
+                return os.path.join(path, base, plistlib.load(h)['CFBundleExecutable'])
+    raise SystemExit(f'{path} : aucun Info.plist (ni Contents/Info.plist ni Info.plist)')
+
+
 def main():
     if len(sys.argv) < 2:
         print(__doc__)
         return 2
-    ship = open(sys.argv[1], 'rb').read()
-    dev = open(sys.argv[2], 'rb').read() if len(sys.argv) > 2 else None
+    ship = open(executable(sys.argv[1]), 'rb').read()
+    dev = open(executable(sys.argv[2]), 'rb').read() if len(sys.argv) > 2 else None
     mauvais = 0
     for s in CHAINES:
         t = trouve(ship, s)

@@ -2,6 +2,10 @@
 
 État vérifié le 18 novembre 2026. Aucun envoi à Apple n'a été effectué.
 
+Mise à jour du 29/11/2026 : état iOS actuel, paquets non signés de 6776770f et actions minimales de Julien dans
+`livraison/ios.md` (lot M2). Le Shipping de l'archive du 18/11 décrite ci-dessous contient encore 4 chaînes d'outils de
+développement (contrôle `check-shipping-tools.py`) : il ne doit plus servir.
+
 ## Identité de l'application
 
 - Nom affiché : `Equestrian Tour`
