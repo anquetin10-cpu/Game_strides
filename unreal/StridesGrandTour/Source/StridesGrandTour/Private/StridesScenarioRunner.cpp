@@ -143,6 +143,12 @@ void AStridesScenarioRunner::Tick(float DeltaSeconds)
 	Super::Tick(DeltaSeconds);
 	LastWorldDt = DeltaSeconds;
 	if (bConfigured && !bDone && Frame > 1 && FMath::Abs(DeltaSeconds - S.dt) > 1e-5) BadDtFrames++;
+	if (bDone && bRestart)
+	{
+		// Lot S1 : exécution suivante du rejeu en boucle, même scénario, même sortie, numéro suivant.
+		bRestart = false;
+		Configure(Original, OutDir, RunNo + 1, false);
+	}
 	if (!bConfigured)
 	{
 		FString Id;
@@ -160,6 +166,9 @@ void AStridesScenarioRunner::Tick(float DeltaSeconds)
 		int32 Run = 1;
 		FParse::Value(FCommandLine::Get(), TEXT("StridesScenarioRun="), Run);
 		bQuit = FParse::Param(FCommandLine::Get(), TEXT("StridesScenarioQuit"));
+		if (!FParse::Value(FCommandLine::Get(), TEXT("StridesScenarioLoop="), LoopsLeft))
+			LoopsLeft = FParse::Param(FCommandLine::Get(), TEXT("StridesScenarioLoop")) ? -1 : 0;
+		Original = Loaded;
 		Configure(Loaded, Out, Run, FParse::Param(FCommandLine::Get(), TEXT("StridesScenarioRecord")));
 	}
 	StepFrame();
@@ -457,6 +466,14 @@ void AStridesScenarioRunner::Finish(const TCHAR* Why)
 		UE_LOG(LogTemp, Display, TEXT("Strides scénario : pas fixe tenu sur toutes les images (%.6f s)"), S.dt);
 	}
 	FApp::SetUseFixedTimeStep(false);
+	if (LoopsLeft != 0 && !bRecord)
+	{
+		if (LoopsLeft > 0) LoopsLeft--;
+		bRestart = true;
+		UE_LOG(LogTemp, Display, TEXT("Strides scénario : rejeu en boucle, exécution %d à suivre (%s)"), RunNo + 1,
+			LoopsLeft < 0 ? TEXT("sans fin") : *FString::Printf(TEXT("%d restante(s) ensuite"), LoopsLeft));
+		return;
+	}
 	if (bQuit) FPlatformMisc::RequestExit(false, TEXT("StridesScenarioQuit"));
 }
 #endif  // STRIDES_SCENARIO

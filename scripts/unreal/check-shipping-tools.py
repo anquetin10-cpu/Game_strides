@@ -33,6 +33,9 @@ CHAINES = [
     'StridesScenario=', 'StridesScenarioRecord', 'Strides scénario', 'strides_scenario',
     # Lot M4 : relevés de mesure des P1 (marée, véhicule au volant, redimensionnement de la fenêtre), hors Shipping.
     'Strides mesure mar', 'Strides mesure v', 'Strides mesure fen',
+    # Semaine 2, lot S1 : rejeu en boucle des scénarios (mesure mémoire en jeu) ; la sonde, inerte sans -StridesMemProbe,
+    # est déjà cherchée plus haut (« StridesMemProbe », « strides-memoire v1 », « Strides sonde m »).
+    'StridesScenarioLoop', 'rejeu en boucle',
 ]
 
 

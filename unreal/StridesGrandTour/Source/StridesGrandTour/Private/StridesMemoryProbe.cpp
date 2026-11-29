@@ -270,12 +270,22 @@ EStridesTerrainCollisionDiag TerrainCollisionDiag()
 
 void SetTerrainCollisionDiagForTest(TOptional<EStridesTerrainCollisionDiag> Mode) { P().TerrainDiagForTest = Mode; }
 
+bool ShouldStart(const TCHAR* CommandLine)
+{
+	// Semaine 2, lot S1 (consigne du directeur technique) : la sonde est INERTE par défaut, même en Development ; elle ne
+	// démarre que sur le drapeau explicite -StridesMemProbe (ou -StridesMemProbe=1). -StridesMemProbe=0 la coupe ;
+	// -StridesMemProbeDir= seul ne la démarre pas.
+	if (!CommandLine) return false;
+	bool bOn = FParse::Param(CommandLine, TEXT("StridesMemProbe"));
+	int32 V = 0;
+	if (FParse::Value(CommandLine, TEXT("StridesMemProbe="), V)) bOn = V != 0;
+	return bOn;
+}
+
 void Startup()
 {
 	if (GIsEditor || IsRunningCommandlet()) return;
-	int32 On = 1;
-	FParse::Value(FCommandLine::Get(), TEXT("StridesMemProbe="), On);
-	if (!On) return;
+	if (!ShouldStart(FCommandLine::Get())) return;
 	FString Dir;
 	if (!FParse::Value(FCommandLine::Get(), TEXT("StridesMemProbeDir="), Dir)) Dir = FPaths::ProjectSavedDir() / TEXT("Mesure");
 	FProbe& Pr = P();

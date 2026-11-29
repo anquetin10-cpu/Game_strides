@@ -1,0 +1,15 @@
+   COUNT      BYTES       AVG   CLASS_NAME                                        TYPE    BINARY
+   =====      =====       ===   ==========                                        ====    ======
+   22121  100916747    4562.0   non-object                                                
+  172755   17972480     104.0   CFData                                            ObjC    CoreFoundation
+  189417   17231584      91.0   CFString                                          ObjC    CoreFoundation
+     107    5259264   49152.0   MTLResourceList                                   ObjC    Metal
+    7579    3395392     448.0   AGXG14GFamilyBuffer                               ObjC    AGXMetalG14G
+     869    3114496    3584.0   AGXG14GFamilyRenderPipeline                       ObjC    AGXMetalG14G
+     717    2936832    4096.0   @autoreleasepool content                          C       libobjc.A.dylib
+   12318    2759232     224.0   CAMetalDrawable                                   ObjC    QuartzCore
+    2532    1620480     640.0   AGX::G14::Texture                                 C++     AGXMetalG14G
+    2532    1620480     640.0   AGXG14GFamilyTexture                              ObjC    AGXMetalG14G
+    3544    1587712     448.0   _MTLFunctionInternal                              ObjC    Metal
+   25833    1239984      48.0   NSMutableArray                                    ObjC    CoreFoundation
+   12317     591216      48.0   IOSurfaceSharedEvent                              ObjC    IOSurface

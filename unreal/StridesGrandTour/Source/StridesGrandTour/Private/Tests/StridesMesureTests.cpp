@@ -26,6 +26,13 @@ bool FStridesMesureProbeTest::RunTest(const FString&)
 	const TArray<FString> Tags = StridesMemoryProbe::EngineLlmTags();
 	TestTrue(TEXT("étiquettes LLM du moteur lues (ChaosTrimesh, LoadMapMisc)"), Tags.Contains(TEXT("ChaosTrimesh")) && Tags.Contains(TEXT("LoadMapMisc")));
 	TestFalse(TEXT("sonde inactive dans l'éditeur sans test"), StridesMemoryProbe::IsActive());
+	// Semaine 2, lot S1 : sonde inerte par défaut, démarrée seulement par le drapeau -StridesMemProbe.
+	TestFalse(TEXT("sans drapeau : pas de sonde"), StridesMemoryProbe::ShouldStart(TEXT("-windowed -ResX=1280")));
+	TestFalse(TEXT("dossier seul : pas de sonde"), StridesMemoryProbe::ShouldStart(TEXT("-StridesMemProbeDir=/tmp/x")));
+	TestFalse(TEXT("=0 : pas de sonde"), StridesMemoryProbe::ShouldStart(TEXT("-StridesMemProbe=0 -StridesMemProbeDir=/tmp/x")));
+	TestFalse(TEXT("ligne vide : pas de sonde"), StridesMemoryProbe::ShouldStart(TEXT("")));
+	TestTrue(TEXT("drapeau : sonde"), StridesMemoryProbe::ShouldStart(TEXT("-windowed -StridesMemProbe")));
+	TestTrue(TEXT("=1 : sonde"), StridesMemoryProbe::ShouldStart(TEXT("-StridesMemProbeDir=/tmp/x -StridesMemProbe=1")));
 	const FString Dir = FPaths::AutomationTransientDir() / TEXT("StridesMesure");
 	if (!TestTrue(TEXT("sonde démarrée pour le test"), StridesMemoryProbe::StartForTest(Dir))) return false;
 	const FString Path = StridesMemoryProbe::CsvPath();

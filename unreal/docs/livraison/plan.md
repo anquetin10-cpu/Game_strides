@@ -1338,3 +1338,32 @@ iOS `builds/ios-cf2`). Reprise d'une première tentative coupée par la limite d
   error: 16` dans `MassEntity` / `TedsCore`, code de l'éditeur, aucun décor ni mer dans ce test) ; repassée telle quelle,
   verte ; non reproduite, à surveiller. Une attente « Waiting for ZenServer » par lancement d'éditeur, franchie
   (0 blocage, aucun processus arrêté pour Zen).
+
+## Semaine 2 (mandat du 29/11/2026, reprise depuis `80ba6365`)
+
+Cadre : pas de blocage sur l'iPhone (tests physiques reportés par Julien), ni sur une partie jouée par Julien. Mesurer
+avant de corriger ; ne corriger que les causes prouvées ; matrice complète verte avant tout commit de code.
+
+**Décisions de gameplay reportées (comportement du web conservé, non comptées comme défauts à corriger dans ce lot)** :
+- choix n° 46 — refus non compté en épreuve : le cheval garde sa cadence et peut rester contre l'obstacle, comme au web
+  (`courses.js:243-245`) ; l'option « tout refus remet la cadence à 0 » reste écrite mais **non appliquée**
+  (`bApplyAnyRefusal = false`) ;
+- voiture en R — frein moteur signé par le rapport, qui pousse à reculer, comme au web (`truckPhysics.js:386-388`).
+Ces deux points attendent la décision de Julien ; ce report n'est pas une autorisation de les corriger.
+
+### Lot S1 — montée mémoire lente (29/11/2026, base `80ba6365`, rapport `memoire-semaine2.md` § S1)
+
+Preuves légères : `preuves/s1-20261129/` ; complètes : `.ue-cache/travail/livraison/s1/` (paquets `builds/s1`).
+- **Mesuré [P]** (paquet Development `builds/cf2` puis `builds/s1`, aucune entrée) : écran titre 2 × 50 min, avec sonde
+  10,1 Mo/min, **sans sonde 9,6 Mo/min** (la sonde n'y est pour rien) ; en jeu 30 min (scénario rejoué en boucle, 29
+  arrivées identiques) 12,6 Mo/min ; **Shipping 2,2 Mo/min** (20 min). Linéaire, aucun plateau, pas d'App Nap.
+- **Attribué** : ~78 % = objets Objective-C du **RHI Metal d'Unreal 5.8.4** jamais libérés (un `CAMetalDrawable` par
+  image, 14 à 19 `CFData`/`CFString` par image d'étiquettes Metal du Development autolibérées sur `FMetalThread` et les
+  fils de traduction RHI, bassins jamais vidés ; piles `MallocStackLogging`) ; ~19 % = allocateur du moteur (LLM :
+  `SceneRender` ~0,85 Mo/min, `Audio/AudioMisc` ~0,57 Mo/min, débogueur audio du Development) ; aucune pile ni étiquette
+  du jeu. `r.RHICmd.ParallelTranslate.Enable=0` ne l'arrête pas.
+- **Décision** : fuite réelle du moteur, pas du jeu, pas un cache, pas un artefact du Mac ni de la sonde : **aucun
+  correctif dans le jeu** (consigne). iPhone : à confirmer sur l'appareil.
+- **Changé** : sonde derrière le drapeau `-StridesMemProbe` (inerte par défaut, absente du Shipping) ; avertissement
+  `CrashReportClient` du banc limité aux processus liés au jeu ; rejeu en boucle des scénarios (`-StridesScenarioLoop`,
+  hors Shipping) ; `analyse.py --attribution`.

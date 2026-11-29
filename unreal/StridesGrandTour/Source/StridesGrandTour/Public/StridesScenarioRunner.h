@@ -15,6 +15,10 @@
 //   -StridesScenarioOut=<dossier> : sortie (absolu) ; sinon Saved/Scenarios (conteneur du paquet sous App Sandbox).
 //   -StridesScenarioRun=<n> : numéro d'exécution dans les noms de fichiers (défaut 1).
 //   -StridesScenarioQuit : quitte le jeu à la fin.
+//   -StridesScenarioLoop[=<n>] : semaine 2, lot S1 (mesure mémoire EN JEU sur 30 min) : à la fin d'une exécution, rejoue
+//     le même scénario dans le même processus (exécution n + 1, même pose de départ), n fois, ou sans fin sans valeur.
+//     Outil de mesure : les exécutions suivantes partent d'un monde déjà joué (record, crédits de l'emplacement
+//     strides_scenario) et ne sont pas des preuves de déterminisme ; -StridesScenarioQuit ne quitte qu'après la dernière.
 //   Pas fixe : le moteur ne l'applique qu'avec -UseFixedTimeStep -FPS=<1/dt> sur la ligne de commande (FApp réglé en
 //   cours de partie : constaté sans effet le 29/11) ; chaque image dont le pas diffère de dt est comptée et signalée.
 //   -StridesScenarioRecord : outil d'écriture des scénarios, PAS une preuve : un guide en boucle fermée (tracé du
@@ -81,6 +85,10 @@ private:
 	bool bConfigured = false;
 	bool bDone = false;
 	bool bQuit = false;
+	// Lot S1 : rejeu en boucle (-StridesScenarioLoop) : exécutions restantes (-1 : sans fin), scénario d'origine.
+	int32 LoopsLeft = 0;
+	bool bRestart = false;
+	strides::ScenarioScript Original;
 	int32 Frame = 0;
 	int32 StopFrame = -1;
 	int32 LastFenceLog = 0;

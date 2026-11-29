@@ -12,7 +12,7 @@ pgrep -f "StridesGrandTour.app/Contents/MacOS/StridesGrandTour" >/dev/null && { 
 pgrep -f "MacOS/UnrealEditor /" >/dev/null && { log "REFUS : un éditeur tourne"; exit 4; }
 I="$HOME/Library/Containers/com.strides.equestriantour/Data/Library/Application Support/Epic/StridesGrandTour/Saved/MesureM4/$LAB"; mkdir -p "$I"
 T0=$(date '+%Y-%m-%d %H:%M:%S')
-open -n "$APP" --args "-abslog=$I/jeu.log" "-StridesMemProbeDir=$I"
+open -n "$APP" --args "-abslog=$I/jeu.log" -StridesMemProbe=1 "-StridesMemProbeDir=$I"
 PID=""; for k in {1..40}; do PID=$(pgrep -nf "StridesGrandTour.app/Contents/MacOS/StridesGrandTour"); [[ -n $PID ]] && break; /bin/sleep 0.25; done
 [[ -z $PID ]] && { log "jeu non lancé"; exit 1; }
 log "pid $PID, swap $(sysctl -n vm.swapusage)"

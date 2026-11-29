@@ -4,6 +4,14 @@
 Usage :
   python3 scripts/unreal/memoire/analyse.py <dossier des mesures> [--sortie <dossier>] [--reglages <memoire.json>]
   python3 scripts/unreal/memoire/analyse.py --autotest
+  python3 scripts/unreal/memoire/analyse.py --attribution <dossier des mesures> [--sortie <dossier>] [--depuis <s>]
+
+Mode --attribution (semaine 2, lot S1, croissance lente) : lit les relevés du SYSTÈME de chaque passe (footprint-<t>s.txt,
+vmmap-<t>s.txt, heap-<t>s.txt du banc mesure-paquet.sh), donc aussi les passes SANS la sonde, et calcule la pente
+(régression linéaire, Mo/min, à partir de --depuis, défaut 300 s) de l'empreinte totale, de chaque catégorie footprint,
+de chaque région vmmap (sale + échangée) et de chaque classe du tas (heap). Écrit attribution.md, attribution.json et
+les courbes releves-empreinte-temps.png (empreinte du système, toutes passes) et releves-<passe>.png (catégories qui
+montent le plus).
 
 Le dossier des mesures contient un sous-dossier par passe (<configuration>-r<répétition>, ex. base-r1, llm-r2,
 coll-off-r1), chacun avec le CSV de la sonde (memoire-*.csv) et, si le banc les a pris, les relevés « footprint »
@@ -353,9 +361,149 @@ def autotest():
         return 0 if ok else 1
 
 
+UNITES = {'B': 1 / 2 ** 20, 'K': 1 / 1024, 'KB': 1 / 1024, 'M': 1, 'MB': 1, 'G': 1024, 'GB': 1024}
+
+
+def taille_mo(x):
+    m = re.fullmatch(r'([\d.]+)\s*([KMG]?B?|B)', x.strip())
+    if not m:
+        return None
+    return float(m.group(1)) * UNITES.get(m.group(2) or 'B', 1 / 2 ** 20)
+
+
+def lire_vmmap(dossier):
+    """vmmap --summary : par région (tableau « REGION TYPE »), sale + échangée (Mo), c.-à-d. sa part de l'empreinte."""
+    res = {}
+    for f in glob.glob(os.path.join(dossier, 'vmmap-*s.txt')):
+        t = int(re.search(r'vmmap-(\d+)s', f).group(1))
+        regions, dedans = {}, False
+        for ligne in open(f, encoding='utf-8', errors='replace'):
+            if ligne.startswith('REGION TYPE'):
+                dedans = True
+                continue
+            if dedans and ligne.startswith('TOTAL'):
+                break
+            m = re.match(r'^(\S.*?)\s+([\d.]+[KMG]?)\s+([\d.]+[KMG]?)\s+([\d.]+[KMG]?)\s+([\d.]+[KMG]?)\s+\S+\s+\S+\s+\S+\s+(\d+)', ligne) if dedans else None
+            if m and not m.group(1).startswith('='):
+                regions[m.group(1)] = round(taille_mo(m.group(4)) + taille_mo(m.group(5)), 2)
+        res[t] = regions
+    return res
+
+
+def lire_heap(dossier):
+    """heap --sortBySize : par classe (« CLASS_NAME  TYPE  BINARY »), octets en Mo et nombre d'objets."""
+    res = {}
+    for f in glob.glob(os.path.join(dossier, 'heap-*s.txt')):
+        t = int(re.search(r'heap-(\d+)s', f).group(1))
+        classes = {}
+        for ligne in open(f, encoding='utf-8', errors='replace'):
+            m = re.match(r'^\s*(\d+)\s+(\d+)\s+([\d.]+)\s+(.+?)\s*$', ligne)
+            if m:
+                cle = re.sub(r'\s+', ' ', m.group(4))
+                classes[cle] = (int(m.group(2)) / 2 ** 20, int(m.group(1)))
+        res[t] = classes
+    return res
+
+
+def pentes(series, depuis, arrondi=3):
+    """series : {t: {nom: Mo}} -> [(nom, pente Mo/min, premier, dernier)] triées par pente décroissante."""
+    ts = sorted(t for t in series if t >= depuis)
+    noms = set()
+    for t in ts:
+        noms |= set(series[t])
+    out = []
+    for n in noms:
+        pts = [(t, series[t].get(n, 0.0)) for t in ts]
+        p = pente_mo_par_min(pts)
+        if p is not None:
+            out.append((n, round(p, arrondi), round(pts[0][1], 2), round(pts[-1][1], 2)))
+    return sorted(out, key=lambda x: -x[1])
+
+
+def attribution(src, sortie, depuis):
+    os.makedirs(sortie, exist_ok=True)
+    resultat, courbes, md = {}, [], ['# Attribution de la croissance lente (généré par scripts/unreal/memoire/analyse.py --attribution)', '',
+                                     f'Pentes par régression linéaire sur les relevés du système à partir de {depuis} s (Mo/min). '
+                                     'Footprint : catégories de `footprint` ; vmmap : sale + échangée par région ; heap : octets par classe du malloc système.', '']
+    for d in sorted(glob.glob(os.path.join(src, '*'))):
+        if not os.path.isdir(d):
+            continue
+        fp = lire_footprint(d)
+        if len([t for t in fp if t >= depuis]) < 3:
+            continue
+        nom = os.path.basename(d)
+        tot = [(t, v['total_mo']) for t, v in sorted(fp.items()) if v['total_mo'] is not None]
+        p_tot = pente_mo_par_min([(t, v) for t, v in tot if t >= depuis])
+        cats = pentes({t: {k: x for k, x in v['categories_mo'].items() if k != 'TOTAL'} for t, v in fp.items()}, depuis)
+        vm = pentes(lire_vmmap(d), depuis)
+        hp_raw = lire_heap(d)
+        hp = pentes({t: {k: v[0] for k, v in c.items()} for t, c in hp_raw.items()}, depuis)
+        hp_n = pentes({t: {k: v[1] / 2 ** 20 for k, v in c.items()} for t, c in hp_raw.items()}, depuis, arrondi=12)
+        n_par_min = {k: round(p * 2 ** 20) for k, p, _, _ in hp_n}
+        duree = max(t for t, _ in tot)
+        resultat[nom] = {'duree_s': duree, 'empreinte_debut_mo': tot[0][1], 'empreinte_fin_mo': tot[-1][1],
+                         'pente_empreinte_mo_par_min': round(p_tot, 3) if p_tot is not None else None,
+                         'categories': cats[:12], 'regions_vmmap': vm[:12], 'classes_heap': hp[:15],
+                         'objets_heap_par_min': {k: n_par_min.get(k) for k, _, _, _ in hp[:15]}}
+        courbes.append((nom, tot))
+        md += [f'## {nom}', '', f'Durée {duree} s ; empreinte {tot[0][1]} → {tot[-1][1]} Mo ; pente après {depuis} s : '
+               f'**{round(p_tot, 2) if p_tot is not None else "?"} Mo/min**.', '',
+               '| footprint (catégorie) | pente (Mo/min) | début (Mo) | fin (Mo) |', '|---|---|---|---|']
+        md += [f'| {n} | {p} | {a} | {b} |' for n, p, a, b in cats[:8]]
+        if vm:
+            md += ['', '| vmmap (région) | pente (Mo/min) | début (Mo) | fin (Mo) |', '|---|---|---|---|']
+            md += [f'| {n} | {p} | {a} | {b} |' for n, p, a, b in vm[:8]]
+        if hp:
+            md += ['', '| heap (classe) | pente (Mo/min) | objets/min | début (Mo) | fin (Mo) |', '|---|---|---|---|---|']
+            md += [f'| {n} | {p} | {n_par_min.get(n)} | {a} | {b} |' for n, p, a, b in hp[:10]]
+        md.append('')
+        # Courbe des catégories qui montent le plus.
+        top = [n for n, _, _, _ in cats[:6]]
+        resultat[nom]['_courbe_cats'] = [(n, [(t, fp[t]['categories_mo'].get(n, 0.0)) for t in sorted(fp)]) for n in top]
+    if not resultat:
+        print('aucune passe avec au moins 3 relevés footprint après', depuis, 's dans', src)
+        return 1
+    figs = tracer_releves(courbes, {k: v.pop('_courbe_cats') for k, v in resultat.items()}, sortie)
+    open(os.path.join(sortie, 'attribution.md'), 'w').write('\n'.join(md) + '\n')
+    json.dump(resultat, open(os.path.join(sortie, 'attribution.json'), 'w'), ensure_ascii=False, indent=1)
+    for k, v in resultat.items():
+        print(f"{k:28} {v['duree_s']:6} s  {v['empreinte_debut_mo']} -> {v['empreinte_fin_mo']} Mo  pente {v['pente_empreinte_mo_par_min']} Mo/min ; "
+              f"1re catégorie : {v['categories'][0] if v['categories'] else None}")
+    print('figures :', ', '.join(os.path.basename(f) for f in figs))
+    return 0
+
+
+def tracer_releves(courbes, cats, sortie):
+    """Courbes des relevés du système (réutilise le tracé de tracer() par une passe factice)."""
+    faux = [{'dossier': n, 'courbe': pts, 'courbe_tuiles': []} for n, pts in courbes]
+    figs = []
+    tmp = os.path.join(sortie, '_tmp_tracer')
+    os.makedirs(tmp, exist_ok=True)
+    for f in tracer(faux, tmp):
+        if os.path.basename(f).startswith('empreinte-temps'):
+            dest = os.path.join(sortie, 'releves-' + os.path.basename(f))
+            os.replace(f, dest)
+            figs.append(dest)
+    for n, series in cats.items():
+        for f in tracer([{'dossier': f'{n} : {c}', 'courbe': pts, 'courbe_tuiles': []} for c, pts in series], tmp):
+            if os.path.basename(f).startswith('empreinte-temps'):
+                dest = os.path.join(sortie, f'releves-{n}' + os.path.splitext(f)[1])
+                os.replace(f, dest)
+                figs.append(dest)
+    for f in glob.glob(os.path.join(tmp, '*')):
+        os.remove(f)
+    os.rmdir(tmp)
+    return figs
+
+
 def main(argv):
     if '--autotest' in argv:
         return autotest()
+    if '--attribution' in argv:
+        src = argv[argv.index('--attribution') + 1]
+        sortie = argv[argv.index('--sortie') + 1] if '--sortie' in argv else src
+        depuis = int(argv[argv.index('--depuis') + 1]) if '--depuis' in argv else 300
+        return attribution(src, sortie, depuis)
     if len(argv) < 2:
         print(__doc__)
         return 2

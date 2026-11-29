@@ -1,0 +1,9 @@
+   COUNT      BYTES       AVG   CLASS_NAME                                        TYPE    BINARY
+   =====      =====       ===   ==========                                        ====    ======
+   22198   96143931    4331.2   non-object                                                
+   45220   10129280     224.0   CAMetalDrawable                                   ObjC    QuartzCore
+      94    4620288   49152.0   MTLResourceList                                   ObjC    Metal
+   91551    4394448      48.0   NSMutableArray                                    ObjC    CoreFoundation
+    7516    3367168     448.0   AGXG14GFamilyBuffer                               ObjC    AGXMetalG14G
+     865    3100160    3584.0   AGXG14GFamilyRenderPipeline                       ObjC    AGXMetalG14G
+   45219    2170512      48.0   IOSurfaceSharedEvent                              ObjC    IOSurface

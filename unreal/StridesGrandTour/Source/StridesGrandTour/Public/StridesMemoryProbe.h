@@ -12,11 +12,12 @@
 //   - nombre de ramasse-miettes (GC) depuis le lancement ; temps d'image (moyenne et maximum sur l'intervalle, temps
 //     du jeu, du rendu et du GPU de la dernière image).
 //
-// Compilée et active hors Shipping (Debug, Development, Test), jamais dans l'éditeur sauf par les tests. En Shipping
+// Compilée hors Shipping (Debug, Development, Test) et INERTE par défaut (semaine 2, lot S1, consigne du directeur
+// technique) : elle ne démarre que sur le drapeau -StridesMemProbe, jamais dans l'éditeur sauf par les tests. En Shipping
 // tout est inerte (fonctions vides en ligne, aucune chaîne d'option dans le binaire) : la mesure iPhone se fait avec un
-// paquet Development ou Test, la seule configuration où la sonde a un sens (choix du lot M1, voir le rapport).
+// paquet Development ou Test lancé avec -StridesMemProbe.
 // Options (hors Shipping) :
-//   -StridesMemProbe=0                désactive la sonde dans un paquet Development/Test ;
+//   -StridesMemProbe (ou =1)          démarre la sonde dans un paquet Development/Test ; =0 ou absent : aucune sonde ;
 //   -StridesMemProbeDir=<dossier>     dossier du CSV (défaut : <Saved>/Mesure) ;
 //   -StridesTerrainCollision=<mode>   DIAGNOSTIC seulement, pas un correctif : « off » (relief sans collision) ou
 //                                     « deferred » (collision du relief cuite une seule fois après la dernière tuile).
@@ -49,7 +50,8 @@ enum class EStridesTerrainCollisionDiag : uint8
 namespace StridesMemoryProbe
 {
 #if STRIDES_MEMORY_PROBE
-	// Démarrage et arrêt (module du jeu). Startup ne fait rien dans l'éditeur ni si -StridesMemProbe=0.
+	// Démarrage et arrêt (module du jeu). Startup ne fait rien dans l'éditeur ni sans le drapeau -StridesMemProbe.
+	STRIDESGRANDTOUR_API bool ShouldStart(const TCHAR* CommandLine);
 	STRIDESGRANDTOUR_API void Startup();
 	STRIDESGRANDTOUR_API void Shutdown();
 	// Repère de phase : écrit tout de suite une ligne (aussi pendant une construction synchrone, sans image).

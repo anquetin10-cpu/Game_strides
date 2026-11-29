@@ -19,7 +19,7 @@ log() { print -r -- "$(date '+%H:%M:%S') $*" | tee -a $B; }
 pgrep -f "StridesGrandTour.app/Contents/MacOS/StridesGrandTour" >/dev/null && { log "REFUS : un paquet du jeu tourne déjà"; exit 4; }
 pgrep -f "MacOS/UnrealEditor /" >/dev/null && { log "REFUS : un éditeur tourne"; exit 4; }
 I="$HOME/Library/Containers/com.strides.equestriantour/Data/Library/Application Support/Epic/StridesGrandTour/Saved/MesureM4/$LAB"; mkdir -p "$I"
-open -n "$APP" --args "-abslog=$I/jeu.log" "-StridesMemProbeDir=$I" "$@"
+open -n "$APP" --args "-abslog=$I/jeu.log" -StridesMemProbe=1 "-StridesMemProbeDir=$I" "$@"
 PID=""; for k in {1..40}; do PID=$(pgrep -nf "StridesGrandTour.app/Contents/MacOS/StridesGrandTour"); [[ -n $PID ]] && break; /bin/sleep 0.25; done
 [[ -z $PID ]] && { log "jeu non lancé"; exit 1; }
 log "pid $PID, swap $(sysctl -n vm.swapusage)"

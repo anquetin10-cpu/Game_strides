@@ -174,7 +174,7 @@ UBT_NO_POST_DEPLOY=true xcodebuild build \
 codesign -dv --verbose=2 $O/signe/IOS/StridesGrandTour.app   # vérifie équipe et profil
 xcrun devicectl device install app --device $DEV $O/signe/IOS/StridesGrandTour.app
 xcrun devicectl device process launch --device $DEV --terminate-existing com.strides.equestriantour.dev \
-  -csvCaptureFrames=18000 -csvGpuStats                       # sonde M1 active par défaut hors Shipping
+  -StridesMemProbe -csvCaptureFrames=18000 -csvGpuStats      # sonde M1 : drapeau obligatoire depuis le lot S1 (inerte sans)
 # 10 min plus tard : arrêt, puis récupération des CSV de la sonde et du profileur CSV d'Unreal.
 xcrun devicectl device copy from --device $DEV --domain-type appDataContainer \
   --domain-identifier com.strides.equestriantour.dev --source Documents --destination $R/.ue-cache/travail/livraison/preuves/m2-iphone/Documents

@@ -1,0 +1,45 @@
+Call graph:
+    413180 (43.6M) _malloc_zone_calloc_instrumented_or_legacy  (in libsystem_malloc.dylib)
+      413180 (43.6M) _malloc_type_zone_calloc_outlined  (in libsystem_malloc.dylib)
+        413180 (43.6M) _CFRuntimeCreateInstance  (in CoreFoundation)
+          413166 (43.6M) __CFStringCreateImmutableFunnel3  (in CoreFoundation)
+          + 198151 (18.1M) FMetalCommandEncoder::BeginBlitCommandEncoding(FMetalCounterSampler*)  (in StridesGrandTour) + 628  [0x10a83fd88]
+          + ! 198151 (18.1M) FMetalRHICommandContext::BeginBlitEncoder()  (in StridesGrandTour) + 488  [0x10a88af40]
+          + !   198137 (18.1M) FMetalRHICommandContext::CopyFromBufferToBuffer(TSharedPtr<FMetalBuffer, (ESPMode)1>, unsigned long, TSharedPtr<FMetalBuffer, (ESPMode)1>, unsigned long, unsigned long)  (in StridesGrandTour) + 56  [0x10a88cde
+          + !   : 141512 (13.0M) UE::Core::Private::Function::TFunctionRefCaller<FMetalRHIBuffer::UploadTransferBuffer(FRHICommandListBase&, TSharedPtr<FMetalBuffer, (ESPMode)1>&&, unsigned int)::$_0::operator()(FRHICommandListBase&)::'lamb
+          + !   : | 141512 (13.0M) FMetalRHIUploadContext::Finalize(TArray<FMetalPayload*, TSizedDefaultAllocator<32>>&)  (in StridesGrandTour) + 128  [0x10ee823c0]
+          + !   : |   141512 (13.0M) FMetalDynamicRHI::RHIFinalizeContexts(FDynamicRHI::FRHIFinalizeContextsArgs&&)  (in StridesGrandTour) + 172  [0x10a89df6c]
+          + !   : |     141512 (13.0M) FRHICommandListExecutor::FTranslateState::Translate_CloseChain()  (in StridesGrandTour) + 220  [0x1047b59d8]
+          + !   : |       141512 (13.0M) FRHICommandListExecutor::FTaskPipe::Execute(FRHICommandListExecutor::FTaskPipe::FTask*, TRefCountPtr<FBaseGraphTask> const&) const  (in StridesGrandTour) + 472  [0x1047b2fc4]
+          + !   : |         141512 (13.0M) TGraphTask<TFunctionGraphTaskImpl<void (ENamedThreads::Type, TRefCountPtr<FBaseGraphTask> const&), (ESubsequentsMode::Type)0>>::ExecuteTask()  (in StridesGrandTour) + 140  [0x103bbdaac]
+          + !   : |           141512 (13.0M) UE::Tasks::Private::FTaskBase::TryExecuteTask()  (in StridesGrandTour) + 196  [0x103546488]
+          + !   : |             141512 (13.0M) FNamedTaskThread::ProcessTasksNamedThread(int, bool)  (in StridesGrandTour) + 1112  [0x10354c9a8]
+          + !   : |               141512 (13.0M) FNamedTaskThread::ProcessTasksUntilQuit(int)  (in StridesGrandTour) + 108  [0x10354ba9c]
+          + !   : |                 141512 (13.0M) FRHIThread::Run()  (in StridesGrandTour) + 132  [0x10469fafc]
+          + !   : |                   141512 (13.0M) FRunnableThreadPThread::Run()  (in StridesGrandTour) + 152  [0x103795840]
+          + !   : |                     141512 (13.0M) FRunnableThreadPThread::_ThreadProc(void*)  (in StridesGrandTour) + 84  [0x1036fe08c]
+          + !   : |                       141512 (13.0M) _pthread_start  (in libsystem_pthread.dylib)
+          + !   : |                         141512 (13.0M) thread_start  (in libsystem_pthread.dylib)
+          + !   : 56620 (5.18M) FMetalRHICommandContext::RHICopyToStagingBuffer(FRHIBuffer*, FRHIStagingBuffer*, unsigned int, unsigned int)  (in StridesGrandTour) + 412  [0x10a8ab990]
+          + !   : | 56620 (5.18M) FRHICommand<FRHICommandCopyToStagingBuffer, FRHICommandCopyToStagingBufferString2190>::ExecuteAndDestruct(FRHICommandListBase&)  (in StridesGrandTour) + 188  [0x1045e6140]
+          + !   : |   56620 (5.18M) FRHICommandListBase::Execute()  (in StridesGrandTour) + 240  [0x1047b2590]
+          + !   : |     56620 (5.18M) FRHICommandListExecutor::FTranslateState::Translate_ExecuteCommandList(FRHICommandListBase*)  (in StridesGrandTour) + 344  [0x1047b556c]
+          + !   : |       56620 (5.18M) FRHICommandListExecutor::FTaskPipe::Execute(FRHICommandListExecutor::FTaskPipe::FTask*, TRefCountPtr<FBaseGraphTask> const&) const  (in StridesGrandTour) + 472  [0x1047b2fc4]
+          + !   : |         56620 (5.18M) TGraphTask<TFunctionGraphTaskImpl<void (ENamedThreads::Type, TRefCountPtr<FBaseGraphTask> const&), (ESubsequentsMode::Type)0>>::ExecuteTask()  (in StridesGrandTour) + 140  [0x103bbdaac]
+          + !   : |           56620 (5.18M) UE::Tasks::Private::FTaskBase::TryExecuteTask()  (in StridesGrandTour) + 196  [0x103546488]
+          + !   : |             56620 (5.18M) LowLevelTasks::TTaskDelegate<LowLevelTasks::FTask* (bool), 112u>::TTaskDelegateImpl<void LowLevelTasks::FTask::Init<UE::Tasks::Private::FTaskBase::Init(char16_t const*, LowLevelTasks::ETaskPrior
+          + !   : |               56620 (5.18M) LowLevelTasks::FTask::ExecuteTask()  (in StridesGrandTour) + 116  [0x10354870c]
+          + !   : |                 56620 (5.18M) LowLevelTasks::FScheduler::ExecuteTask(LowLevelTasks::FTask*)  (in StridesGrandTour) + 412  [0x10352d2d0]
+          + !   : |                   47019 (4.30M) LowLevelTasks::FScheduler::WorkerLoop(LowLevelTasks::Private::FWaitEvent*, LowLevelTasks::Private::TLocalQueueRegistry<1024u, 1024u>::TLocalQueue*, unsigned int, bool)  (in StridesGrandTou
+          + !   : |                   + 47019 (4.30M) LowLevelTasks::FScheduler::WorkerMain(LowLevelTasks::Private::FWaitEvent*, LowLevelTasks::Private::TLocalQueueRegistry<1024u, 1024u>::TLocalQueue*, unsigned int, bool)  (in StridesGrandT
+          + !   : |                   +   47019 (4.30M) FThreadImpl::Run()  (in StridesGrandTour) + 60  [0x1037c3340]
+          + !   : |                   +     47019 (4.30M) FRunnableThreadPThread::Run()  (in StridesGrandTour) + 152  [0x103795840]
+          + !   : |                   +       47019 (4.30M) FRunnableThreadPThread::_ThreadProc(void*)  (in StridesGrandTour) + 84  [0x1036fe08c]
+          + !   : |                   +         47019 (4.30M) _pthread_start  (in libsystem_pthread.dylib)
+          + !   : |                   +           47019 (4.30M) thread_start  (in libsystem_pthread.dylib)
+          + !   : |                   9601 (900K) LowLevelTasks::FScheduler::StandbyLoop(LowLevelTasks::Private::FWaitEvent*, LowLevelTasks::Private::TLocalQueueRegistry<1024u, 1024u>::TLocalQueue*, unsigned int, bool)  (in StridesGrandTour
+          + !   : |                     9601 (900K) LowLevelTasks::FScheduler::WorkerMain(LowLevelTasks::Private::FWaitEvent*, LowLevelTasks::Private::TLocalQueueRegistry<1024u, 1024u>::TLocalQueue*, unsigned int, bool)  (in StridesGrandTou
+          + !   : |                       9601 (900K) FThreadImpl::Run()  (in StridesGrandTour) + 60  [0x1037c3340]
+          + !   : |                         9601 (900K) FRunnableThreadPThread::Run()  (in StridesGrandTour) + 152  [0x103795840]
+          + !   : |                           9601 (900K) FRunnableThreadPThread::_ThreadProc(void*)  (in StridesGrandTour) + 84  [0x1036fe08c]
+          + !   : |                             9601 (900K) _pthread_start  (in libsystem_pthread.dylib)
