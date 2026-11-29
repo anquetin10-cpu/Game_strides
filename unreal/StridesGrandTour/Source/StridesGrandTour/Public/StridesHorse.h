@@ -116,6 +116,9 @@ public:
 	// Test Strides.Scenario.Jump.Fantome seulement (absent du Shipping) : faux = comportement du web (passage gardé), pour
 	// rejouer le défaut avant / après dans le même moteur.
 	bool bEntryPassResetForTest = true;
+	// Test Strides.Scenario.RefusAReboursCadence seulement (lot M3) : faux = comportement d'avant le correctif (refus non
+	// compté en épreuve : cadence gardée), pour rejouer le défaut avant / après dans le même moteur.
+	bool bAnyRefusalStopsForTest = true;
 #endif
 	bool IsDemoCourseActive() const { return bDemoCourse; }
 	void ToggleDemoCourse();

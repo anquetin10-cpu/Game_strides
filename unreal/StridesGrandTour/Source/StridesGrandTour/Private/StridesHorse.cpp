@@ -894,8 +894,18 @@ void AStridesHorse::TickCso(float Dt, bool bSimPaused)
 		// les commandes de concours partout (cadence retenue) : sans cela, un refus hors épreuve repart sans fin contre la
 		// barre (cadence non réglable pendant le refus, pas de demi-tour pendant le cabré : cheval « coincé », contrôle J1).
 		// Hors épreuve, un refus remet donc la cadence à 0, comme un refus compté en épreuve (courses.js).
+		// Lot M3 (cause mesurée par le scénario j4-p1-6b) : en épreuve aussi, un refus que le parcours ne compte pas (obstacle
+		// abordé à rebours, sens −1, ou autre que l'obstacle attendu : courses.js:243-245) gardait la cadence ; après chaque
+		// cabré de 1,1 s le cheval repartait contre l'obstacle et refusait de nouveau (un cabré toutes les 5 s, sans fin), le
+		// demi-tour ne se faisant que dans les courts instants entre deux cabrés. Même règle que le refus compté
+		// (courses.js:265, « le cheval reste arrêté : demi-tour au joystick, puis le cavalier reprend sa cadence ») : tout
+		// refus remet la cadence à 0 (choix n° 46 de plan.md, lot M3).
+		bool bApplyAnyRefusal = true;
+#if WITH_DEV_AUTOMATION_TESTS
+		bApplyAnyRefusal = bAnyRefusalStopsForTest;
+#endif
 		const bool bInCourse = Course->Run() && Course->Run()->course().active;
-		if (!bInCourse && Sim.hasCadence)
+		if ((!bInCourse || bApplyAnyRefusal) && Sim.hasCadence)
 		{
 			bool bRefused = false;
 			for (const strides::CsoHorseEvent E : Out.horse) bRefused |= E == strides::CsoHorseEvent::Refuse;

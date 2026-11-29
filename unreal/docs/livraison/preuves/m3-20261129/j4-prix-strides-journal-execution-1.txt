@@ -1,0 +1,27 @@
+[2026.11.29-02.13.24:275][  1]LogTemp: Display: Strides scénario : j4-prix-strides (exécution 1), graine 20261129, dt 0.033333 s, 172 entrées, arrêt « quit », sortie /Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/.ue-cache/travail/livraison/m3/dix
+[2026.11.29-02.13.24:276][  1]LogTemp: Display: Strides scénario : départ pole-post en (330.00 ; -187.00) cap 3.1416, cavalier en selle
+[2026.11.29-02.13.35:517][259]LogTemp: Display: Strides épreuve : obstacle:fault 1 (sens 1, marge -0.05 m, cause hindRail)
+[2026.11.29-02.13.35:538][260]LogTemp: Display: Strides scénario : image 258, obstacle:fault 1 1
+[2026.11.29-02.13.43:357][580]LogTemp: Display: Strides épreuve : obstacle:clear 2 (sens 1, marge 0.34 m)
+[2026.11.29-02.13.43:449][581]LogTemp: Display: Strides scénario : image 579, obstacle:clear 2 1
+[2026.11.29-02.13.45:891][679]LogTemp: Display: Strides épreuve : obstacle:clear 3 (sens 1, marge 0.30 m)
+[2026.11.29-02.13.45:917][680]LogTemp: Display: Strides scénario : image 678, obstacle:clear 3 1
+[2026.11.29-02.13.55:820][ 19]LogTemp: Display: Strides épreuve : obstacle:clear 4A (sens 1, marge 0.31 m)
+[2026.11.29-02.13.55:846][ 20]LogTemp: Display: Strides scénario : image 1018, obstacle:clear 4A 1
+[2026.11.29-02.13.57:507][ 72]LogTemp: Display: Strides épreuve : obstacle:fault 4B (sens 1, marge -0.08 m, cause hindRail)
+[2026.11.29-02.13.57:535][ 73]LogTemp: Display: Strides scénario : image 1071, obstacle:fault 4B 1
+[2026.11.29-02.14.00:033][155]LogTemp: Display: Strides épreuve : obstacle:clear 5 (sens 1, marge 0.29 m)
+[2026.11.29-02.14.00:072][156]LogTemp: Display: Strides scénario : image 1154, obstacle:clear 5 1
+[2026.11.29-02.14.11:820][562]LogTemp: Display: Strides épreuve : obstacle:clear 6A (sens 1, marge 0.29 m)
+[2026.11.29-02.14.11:834][563]LogTemp: Display: Strides scénario : image 1561, obstacle:clear 6A 1
+[2026.11.29-02.14.12:764][599]LogTemp: Display: Strides épreuve : obstacle:fault 6B (sens 1, marge -0.05 m, cause hindRail)
+[2026.11.29-02.14.12:789][600]LogTemp: Display: Strides scénario : image 1598, obstacle:fault 6B 1
+[2026.11.29-02.14.15:743][715]LogTemp: Display: Strides épreuve : obstacle:clear 7 (sens 1, marge 0.31 m)
+[2026.11.29-02.14.15:769][716]LogTemp: Display: Strides scénario : image 1714, obstacle:clear 7 1
+[2026.11.29-02.14.18:252][815]LogTemp: Display: Strides épreuve : obstacle:fault 8 (sens 1, marge -0.03 m, cause foreRail)
+[2026.11.29-02.14.18:273][816]LogTemp: Display: Strides scénario : image 1814, obstacle:fault 8 1
+[2026.11.29-02.14.21:127][927]LogTemp: Display: Strides épreuve : bilan « 15e place » (Résultats · Prix STRIDES)
+[2026.11.29-02.14.21:149][928]LogTemp: Display: Strides scénario : image 1926, carte de bilan ouverte
+[2026.11.29-02.14.24:225][ 50]LogTemp: Display: Strides scénario : FIN j4-prix-strides exécution 1 (condition d'arrêt atteinte) à l'image 2049 : étape done, départ 1, arrivée 1, éliminé 0, 16 point(s), 0 refus, chrono 55133 ms, bilan « 15e place », récompense « hors dotation », crédits 0, record 1, 0 épisode(s) contre un obstacle, position (388.5260 ; -195.7370)
+[2026.11.29-02.14.24:225][ 50]LogTemp: Display: Strides scénario : fichiers /Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/.ue-cache/travail/livraison/m3/dix/j4-prix-strides-1.csv ; /Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/.ue-cache/travail/livraison/m3/dix/j4-prix-strides-1.final.json
+[2026.11.29-02.14.24:225][ 50]LogTemp: Display: Strides scénario : pas fixe tenu sur toutes les images (0.033333 s)

@@ -1,0 +1,16 @@
+{"schema": "strides.scenario/1",
+ "id": "j4-p1-6b",
+ "doc": "Lot M3 : reproduction du P1 de l'étape P (« à l'entrée en piste, le cheval avance dans l'oxer 6B voisin du départ et y reste »). Départ du Prix STRIDES comme j4-prix-strides (E, présentation, Entrée en piste), puis cap vers l'arrière de l'oxer 6B à la cadence prise au clavier, touches relâchées : le cheval l'aborde à rebours (sens -1). Rien n'est touché pendant 30 s (mesure : reste-t-il contre l'obstacle ?), puis gauche tenue 10 s comme le ferait le joueur pour faire demi-tour (mesure : en sort-il ?), puis cadence réduite.",
+ "recordedBy": "écrit à la main (lot M3)",
+ "seed": 20261129, "dt": 0.033333333333333333, "maxFrames": 2100, "stop": "frames", "endWait": 0,
+ "start": {"kind": "pole-post", "x": 330, "z": -187, "h": 3.1415926535897931},
+ "tolerance": {"pos": 0.05, "heading": 0.01, "speed": 0.05},
+ "inputs": [
+  [5, "KeyE", 1], [6, "KeyE", 0],
+  [35, "Enter", 1], [36, "Enter", 0],
+  [36, "KeyA", 1], [39, "KeyW", 1], [100, "KeyW", 0], [140, "KeyA", 0],
+  [1000, "KeyA", 1], [1300, "KeyA", 0],
+  [1500, "KeyS", 1], [1650, "KeyS", 0],
+  [1650, "KeyA", 1], [1950, "KeyA", 0],
+  [1960, "KeyW", 1], [2020, "KeyW", 0]
+ ]}

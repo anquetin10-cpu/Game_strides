@@ -1,0 +1,21 @@
+{
+ "images": 1255,
+ "images_par_seconde": 35.7,
+ "duree_s": 34.92,
+ "pied": {
+  "images": 1255,
+  "marche_images": 763,
+  "opposition_pct": 96.1,
+  "opposition_detail": "662 / 689 images retenues, 74 au croisement",
+  "course_images": 0,
+  "course_correlation": null,
+  "pose_figee_max_s": 0.0,
+  "appuis": 85,
+  "glissement_max_cm": 4.11,
+  "glissement_p95_cm": 1.16,
+  "saut_os_au_dela_suspension_cm": 16.91,
+  "saut_os_t": 18.8092,
+  "opposition_pieds_pct": 91.1,
+  "vitesse_max_ms": 1.69
+ }
+}

@@ -1,0 +1,7 @@
+[2026.11.29-01.42.05:103][  1]LogTemp: Display: Strides scénario : j4-p1-6b (exécution 1), graine 20261129, dt 0.033333 s, 14 entrées, arrêt « frames », sortie /Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/.ue-cache/travail/livraison/m3/p1-b
+[2026.11.29-01.42.05:104][  1]LogTemp: Display: Strides scénario : départ pole-post en (330.00 ; -187.00) cap 3.1416, cavalier en selle
+[2026.11.29-01.42.13:330][237]LogTemp: Display: Strides épreuve : obstacle:refusal 6B (sens -1, marge 0.00 m)
+[2026.11.29-01.42.13:356][238]LogTemp: Display: Strides scénario : image 236, obstacle:refusal 6B -1
+[2026.11.29-01.42.17:675][384]LogTemp: Display: Strides scénario : cheval contre l'obstacle 6B depuis l'image 233 (5 s sans avancer de 1 m, cadence 2.46 m/s, distance 0.59 m, épaules dehors, nez dans l'obstacle)
+[2026.11.29-01.43.06:822][101]LogTemp: Display: Strides scénario : FIN j4-p1-6b exécution 1 (maxFrames atteint) à l'image 2100 : étape course, départ 1, arrivée 0, éliminé 0, 0 point(s), 0 refus, chrono 21367 ms, bilan «  », récompense «  », crédits 0, record 0, 1 épisode(s) contre un obstacle, position (340.0880 ; -188.9032)
+[2026.11.29-01.43.06:822][101]LogTemp: Display: Strides scénario : fichiers /Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/.ue-cache/travail/livraison/m3/p1-b/j4-p1-6b-1.csv ; /Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/.ue-cache/travail/livraison/m3/p1-b/j4-p1-6b-1.final.json

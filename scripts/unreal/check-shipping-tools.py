@@ -29,6 +29,8 @@ CHAINES = [
     'Strides shot nuit', 'dessins du rendu',
     # Lot M1 : sonde mémoire (-StridesMemProbe, -StridesMemProbeDir) et interrupteur de diagnostic du relief, hors Shipping.
     'StridesMemProbe', 'StridesTerrainCollision=', 'strides-memoire v1', 'Strides sonde m',
+    # Lot M3 : exécuteur de scénario déterministe (-StridesScenario, enregistrement par le guide), hors Shipping.
+    'StridesScenario=', 'StridesScenarioRecord', 'Strides scénario', 'strides_scenario',
 ]
 
 

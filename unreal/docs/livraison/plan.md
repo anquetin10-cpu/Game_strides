@@ -1093,6 +1093,12 @@ de l'`.ipa`) en J6, la partie en paquet de J4 / J3b et l'endurance de 60 min (pa
     ±0,02 ; trot assis tangage ±0,045 (−70 % au trot enlevé) ; galop tangage ±0,08, roulis ±0,02 ; effacé en équilibre et
     au saut. **Défaut `web`** tant que la vérification en paquet n'est pas faite et validée ; la phase de la bascule par
     rapport au dos du cheval est à confirmer à l'œil.
+46. **M3 — Tout refus remet la cadence à 0** (29/11, lot M3, écart au web signalé, cause mesurée par `j4-p1-6b`) : au web,
+    un refus que l'épreuve ne compte pas (obstacle abordé à rebours, ou autre que l'attendu, `courses.js:243-245`) garde la
+    cadence, et le cheval refuse en boucle contre l'obstacle (un cabré toutes les 5 s, sans fin sans touche). Le portage
+    applique à ces refus la règle du refus compté (`courses.js:265` : cadence à 0, « le cheval reste arrêté »), comme il le
+    faisait déjà hors épreuve depuis J1 (choix le plus simple, aucun changement des points ni des éliminations). À valider
+    par Julien ; réversible (une condition dans `AStridesHorse::TickCso`).
 
 ## Risques
 
@@ -1167,3 +1173,51 @@ interrupteurs de diagnostic `-StridesTerrainCollision=off|deferred` (défaut inc
   d'édition de liens prouvé).
 - Non fait, exige Julien : signature (équipe personnelle gratuite), installation sur l'iPhone 13, mesure baseline 10 min
   (protocole et commandes exactes dans `ios.md`). Aucun [P] ni [H] iOS.
+
+### Lot M3 — scénario J4 déterministe capable d'arriver (29/11/2026, base `c9d67736`, mode d'emploi `scenarios.md`)
+
+Exécuteur `AStridesScenarioRunner` (hors Shipping), format `StridesCore/Scenario` (JSON : graine, pas fixe, départ, entrées
+horodatées), scénarios `Content/Data/scenarios/j4-prix-strides.json` et `j4-p1-6b.json`, comparaison
+`scripts/unreal/scenario/compare.py`. Entrées passées à `AStridesPlayerController::FeedKey` (point d'entrée du clavier), avant
+les commandes de l'image ; une seule pose, au départ. Preuves légères : `preuves/m3-20261129/` ; complètes :
+`.ue-cache/travail/livraison/m3/` et `.ue-cache/travail/livraison/preuves/m3-20261129/`.
+
+- **Pas fixe** (mesuré) : réglé en cours de partie (`FApp::SetUseFixedTimeStep`), il reste sans effet (pas de 0,0218 à
+  0,0269 s) ; seule l'option `-UseFixedTimeStep -FPS=30` le tient (2 189 images sur 2 189 à 0,033333 s). L'exécuteur compte
+  les images hors pas et le dit.
+- **P1 « cheval dans l'obstacle » reproduit à l'identique** (`j4-p1-6b`, éditeur `-game`, avant correctif) : 6B abordé à
+  rebours à 2,46 m/s ; refus `6B (sens -1)` non compté par l'épreuve ; la cadence reste à 2,46 m/s ; le cheval repart contre
+  l'obstacle après chaque cabré : **19 cabrés**, 1 002 images à moins de 1 m du 6B (images 233 à 1 234), nez dans
+  l'obstacle sur 902 images, détecteur « contre l'obstacle » à l'image 233 ; sans touche, sans fin ; gauche tenue : sorti
+  après 7,7 s.
+- **Cause confirmée par la mesure et par le code** : `courses.js:243-245` ne compte pas un refus à rebours (sens −1) ou sur
+  un autre obstacle que l'attendu ; seule la branche du refus compté remet la cadence à 0 (`courses.js:265`) ; pendant le
+  refus et le cabré, la cadence ne se règle pas et le cheval ne tourne pas (`csoRide.js:75`, `horse.js:232`). Le cœur seul
+  donne la même boucle (ctest `scenario` : 12 cabrés en 20 s sans touche). Le web a donc la même règle : la boucle y est
+  attendue aussi (déduite du code et du cœur porté contre ses oracles, **non jouée dans le navigateur : à confirmer**).
+  Pas de faute de collision : le garde-fou du nez (`OVERRUN`) et les ailes sont conformes.
+- **Correctif (choix n° 46, signalé)** : tout refus remet la cadence à 0, en épreuve comme hors épreuve
+  (`AStridesHorse::TickCso`), comme le refus compté du web (« le cheval reste arrêté : demi-tour au joystick, puis le
+  cavalier reprend sa cadence »). Le portage le faisait déjà hors épreuve depuis J1. Rien d'autre ne change (refus compté,
+  points, élimination). Après : 1 cabré, cadence 0, aucun épisode contre l'obstacle ([M] `Strides.Scenario.RefusAReboursCadence` :
+  avant 23 cabrés et cadence 2,86 gardée ; après 1 cabré, demi-tour 2,30 rad, cheval dégagé).
+- **Arrivée [M]** : `j4-prix-strides` (entrées écrites par le guide `-StridesScenarioRecord`, rejouées sans lui) : départ,
+  8 obstacles (10 sauts), **arrivée**, bilan « 15e place », 16 points (4 barres), 0 refus, chrono 55,133 s, **récompense
+  « hors dotation »** (le Prix STRIDES n'a pas de dotation au web : `prizes` vide, `Ranking.cpp:143`), meilleur temps écrit,
+  2 049 images. **10 exécutions (10 processus) : identiques à l'égalité stricte, image par image** (écart 0 m, 0 rad).
+- **[P] paquet Development** (`builds/m3/staged-Development`, ce commit) : `j4-prix-strides` rejoué : même état final et
+  même journal image par image que l'éditeur ; vidéo `paquet-scenario-j4-arrivee-21s.mp4` (rejeu, aucune entrée injectée).
+  `j4-p1-6b` rejoué : 0 épisode contre l'obstacle.
+- **[P] entrées injectées par l'agent** (CGEventPostToPid au pid du jeu, garde avant chaque rafale, Alt seul modificateur,
+  position lue dans le relevé `-StridesAnimLog`, sauvegarde de l'étape P `avant-relance.sav` le temps des parties, celle de
+  Julien remise : md5 `8d46a855…`) : **marche au pas avec Alt** jouée (20,3 s à 1,69 m/s, vidéo 22 s ; opposition bras /
+  jambes 96,1 %, pose figée 0 s, glissement max 4,11 cm et p95 1,16 cm : **au-dessus du seuil de 2 cm**) ; **sauts montés**
+  joués (vidéo 21 s : 1 et 2 ; sur 9 parties, 1, 3, 4A, 5 franchis sans faute au moins une fois). **Arrivée par entrées
+  injectées : non obtenue** en 11 parties (meilleure : 5 obstacles, puis 2 refus comptés au 3 et au 6A = élimination). Le
+  pilote de l'agent lit un relevé mis à jour par blocs (~0,2 s, 1,5 m au galop) : appel du SAUT trop tôt ou trop tard.
+  Pendant ces parties, deux refus non comptés (`2 (sens -1)`, `8 (sens 1)`) n'ont plus bloqué le cheval ([P] du correctif).
+  Jeu à la main par Julien : **à confirmer**.
+- Matrice verte : oracles à jour, ctest 22/22 (nouveau : `scenario`), Automation Strides 82/82 (nouveaux :
+  `Strides.Scenario.RunnerFiles`, `RunnerReplay`, `RefusAReboursCadence`), Shipping de ce code : 0 chaîne d'outils sur 30
+  (dont `StridesScenario=`, `StridesScenarioRecord`, `Strides scénario`). Attentes « Waiting for ZenServer » : une par
+  lancement d'éditeur, toutes franchies (0 blocage, aucun processus arrêté).

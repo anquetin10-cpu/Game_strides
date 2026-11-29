@@ -22,6 +22,7 @@
 #include "StridesPlayerController.h"
 #include "StridesRider.h"
 #include "StridesShots.h"
+#include "StridesScenarioRunner.h"
 #include "StridesUnits.h"
 #include "StridesWorldDirector.h"
 #include "StridesMemoryProbe.h"
@@ -138,6 +139,22 @@ void AStridesGameMode::StartPlay()
 		// Outil de capture et de mesure : la partie du joueur n'est ni reprise ni réécrite par la sauvegarde automatique.
 		if (UStridesSaveSubsystem* Save = GetGameInstance() ? GetGameInstance()->GetSubsystem<UStridesSaveSubsystem>() : nullptr) Save->bAutoSave = false;
 	}
+	// Lot M3 : scénario déterministe (outil hors Shipping) : partie neuve dans l'emplacement du scénario (jamais celui de
+	// Julien), sauvegarde automatique coupée, réglages d'une sauvegarde neuve, sans écran titre ; l'exécuteur pose le départ.
+#if STRIDES_SCENARIO
+	else if (AStridesScenarioRunner::Requested())
+	{
+		if (UStridesSaveSubsystem* Save = GetGameInstance() ? GetGameInstance()->GetSubsystem<UStridesSaveSubsystem>() : nullptr)
+		{
+			Save->SlotName = TEXT("strides_scenario");
+			Save->bAutoSave = false;
+			Save->MutableSettings() = strides::SaveGame::fresh().settings;
+			if (Course) Course->JumpAid = UTF8_TO_TCHAR(strides::jumpAidOf(Save->GetSettings()).c_str());
+		}
+		W->SpawnActor<AStridesScenarioRunner>();
+		StartFromTitle(true, TEXT("Alex"), TEXT("f"));
+	}
+#endif
 	// Jalon J3 : reprise de la partie sauvegardée (position, cheval, crédits, réputation, missions terminées, mission à
 	// reprendre), comme « Continuer » au web ; jamais pendant les tests ni en mode de capture.
 	else if (UStridesSaveSubsystem* Save = GetGameInstance() ? GetGameInstance()->GetSubsystem<UStridesSaveSubsystem>() : nullptr)

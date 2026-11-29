@@ -1,0 +1,5 @@
+{"frames": 2049, "step": "done", "started": true, "finished": true, "eliminated": false,
+ "faults": 16, "refusals": 0, "timeFaults": 0, "next": 11, "attempt": 1, "timeMs": 55133,
+ "result": "15e place", "reward": "hors dotation", "credits": 0, "reputation": 0, "record": true, "stuckEpisodes": 0,
+ "events": "obstacle:fault 1 1 ; obstacle:clear 2 1 ; obstacle:clear 3 1 ; obstacle:clear 4A 1 ; obstacle:fault 4B 1 ; obstacle:clear 5 1 ; obstacle:clear 6A 1 ; obstacle:fault 6B 1 ; obstacle:clear 7 1 ; obstacle:fault 8 1",
+ "x": 388.52598412199995, "z": -195.73699699356632, "heading": 1.636943667769545, "speed": 0.22582164975305594}

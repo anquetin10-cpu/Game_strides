@@ -164,3 +164,10 @@ target_sources(strides_core PRIVATE ${CORE}/Private/HumanLocomotion.cpp)
 add_executable(strides_marche_tests tests/test_marche.cpp)
 target_link_libraries(strides_marche_tests strides_core)
 add_test(NAME marche COMMAND strides_marche_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/oracles ${CMAKE_CURRENT_SOURCE_DIR}/../StridesGrandTour/Content/Data)
+# Lot M3 (scénario J4 déterministe) : format des scénarios (StridesCore/Scenario : lecture, écriture stable, entrées par
+# image, état final à égalité stricte pour le cœur et à tolérance pour la physique, détecteur « cheval contre un obstacle ») ;
+# scénarios du jeu lus dans Content/Data/scenarios ; ctest « scenario » ; dans le moteur : Strides.Scenario.Runner*.
+target_sources(strides_core PRIVATE ${CORE}/Private/Scenario.cpp)
+add_executable(strides_scenario_tests tests/test_scenario.cpp)
+target_link_libraries(strides_scenario_tests strides_core)
+add_test(NAME scenario COMMAND strides_scenario_tests ${CMAKE_CURRENT_SOURCE_DIR}/../StridesGrandTour/Content/Data)

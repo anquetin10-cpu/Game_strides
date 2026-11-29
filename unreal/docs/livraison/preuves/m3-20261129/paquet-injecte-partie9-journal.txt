@@ -1,0 +1,13 @@
+[2026.11.29-04.08.27:533][644]LogTemp: Display: Strides épreuve : activité cso_train lancée (capacité : portée 1.55 m pour 1.15 m, dialogue 0)
+[2026.11.29-04.08.48:574][326]LogTemp: Display: Strides épreuve : obstacle:fault 1 (sens 1, marge -0.10 m, cause near)
+[2026.11.29-04.09.02:905][866]LogTemp: Display: Strides épreuve : obstacle:fault 2 (sens 1, marge -0.90 m, cause foreRail)
+[2026.11.29-04.09.07:187][ 27]LogTemp: Display: Strides épreuve : obstacle:refusal 3 (sens 1, marge 0.00 m)
+[2026.11.29-04.09.23:613][630]LogTemp: Display: Strides épreuve : obstacle:refusal 2 (sens -1, marge 0.00 m)
+[2026.11.29-04.09.34:926][979]LogTemp: Display: Strides épreuve : obstacle:fault 3 (sens 1, marge -0.08 m, cause far)
+[2026.11.29-04.09.48:975][446]LogTemp: Display: Strides épreuve : obstacle:clear 4A (sens 1, marge 0.29 m)
+[2026.11.29-04.09.51:005][514]LogTemp: Display: Strides épreuve : obstacle:fault 4B (sens 1, marge -0.05 m, cause foreRail)
+[2026.11.29-04.09.53:884][608]LogTemp: Display: Strides épreuve : obstacle:clear 5 (sens 1, marge 0.24 m)
+[2026.11.29-04.10.08:746][ 85]LogTemp: Display: Strides épreuve : obstacle:refusal 6A (sens 1, marge 0.00 m)
+[2026.11.29-04.10.08:746][ 85]LogTemp: Display: Strides épreuve : bilan « Éliminé » (Résultats · Prix STRIDES)
+[2026.11.29-04.11.07:030][129]LogTemp: Display: Strides entraînement : big ENTRAÎNEMENT À L’ABORD · Événement · Entraînement
+[2026.11.29-04.11.07:030][129]LogTemp: Display: Strides entraînement : activité cso_warmup lancée (paddock 240, -232)

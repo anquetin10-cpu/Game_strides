@@ -1,0 +1,15 @@
+05:07:38 walk fin : (338.2 ; -175.3) v 1.69
+05:07:51 walk fin : (323.9 ; -186.8) v 1.69
+05:08:24 ride fin : (327.6 ; -189.9) cap -0.23 v 0.18
+05:08:47 SAUT 1 programmé (s prédit -3.16 + 0.32 s, v 4.31)
+05:08:48 SAUT 1 (s prédit -0.15, âge 0.40 s, v 4.31)
+05:09:01 SAUT 2 programmé (s prédit -4.30 + 0.30 s, v 6.81)
+05:09:05 SAUT 3 programmé (s prédit -3.87 + 0.27 s, v 7.03)
+05:09:07 refus au 3 : volte
+05:09:34 SAUT 3 programmé (s prédit -3.21 + 0.31 s, v 4.03)
+05:09:48 SAUT 4A programmé (s prédit -3.45 + 0.23 s, v 6.15)
+05:09:50 SAUT 4B programmé (s prédit -3.84 + 0.27 s, v 6.28)
+05:09:53 SAUT 5 programmé (s prédit -3.76 + 0.29 s, v 6.55)
+05:09:55 SAUT 6A (s prédit 1.47, âge 0.05 s, v 6.55)
+05:10:08 refus au 6A : volte
+05:10:20 course fin : (308.2 ; -193.7) v 0.00, obstacle suivant 6
