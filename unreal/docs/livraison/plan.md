@@ -1367,3 +1367,15 @@ Preuves légères : `preuves/s1-20261129/` ; complètes : `.ue-cache/travail/liv
 - **Changé** : sonde derrière le drapeau `-StridesMemProbe` (inerte par défaut, absente du Shipping) ; avertissement
   `CrashReportClient` du banc limité aux processus liés au jeu ; rejeu en boucle des scénarios (`-StridesScenarioLoop`,
   hors Shipping) ; `analyse.py --attribution`.
+
+### Lot S2 — chute à ~2 i/s après reconfiguration HDMI (29-30/11/2026, base `0f3b38f7`, rapport `p1-semaine2.md` § S2)
+
+Preuves légères : `preuves/s2-20261129/` ; complètes : `.ue-cache/travail/livraison/s2/` (paquets `builds/s2`).
+- **Reproduit une 2e fois sans action [P]** (22:17:36, événement HDMI à l'heure prévue) : 34-37 → 1,7-2,0 i/s durable.
+- **Lieu du blocage prouvé [P]** (piles `sample`) : 96-97 % du temps dans `-[CAMetalLayer nextDrawable]` (attente bornée
+  d'un drawable libre), 0 avant l'événement. Pourquoi les drawables ne reviennent plus : **à confirmer**.
+- **Simulations [P] sans reproduction** : chemin CoreGraphics du moteur, cadre ramené à la zone utile, sortie du plein
+  écran natif : le drawable suit, aucune chute.
+- **Changé [C][M]** : diagnostic `-StridesDisplayDiag` (Mac hors Shipping, inerte par défaut, absent du Shipping) avec
+  chronométrage de `nextDrawable`, géométrie fenêtre/vue/couche/viewport et simulations `-StridesSimEcran`. Aucun
+  correctif du jeu tant que le mécanisme n'est pas prouvé.

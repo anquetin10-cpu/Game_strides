@@ -14,6 +14,7 @@
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "ProceduralMeshComponent.h"
+#include "StridesDisplayDiag.h"
 #include "StridesMemoryProbe.h"
 #include "StridesScenery.h"
 
@@ -143,4 +144,21 @@ bool FStridesMesureTerrainDiagTest::RunTest(const FString&)
 	return true;
 }
 
+#endif
+
+#if WITH_DEV_AUTOMATION_TESTS && STRIDES_DISPLAY_DIAG
+// Semaine 2, lot S2 : le diagnostic de présentation Metal (et sa simulation de changement d'écran) est inerte sans le
+// drapeau -StridesDisplayDiag, et ne démarre jamais dans l'éditeur.
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStridesMesureDisplayDiagTest, "Strides.Mesure.DisplayDiag", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
+bool FStridesMesureDisplayDiagTest::RunTest(const FString&)
+{
+	TestFalse(TEXT("inactif dans l'éditeur"), StridesDisplayDiag::IsActive());
+	TestFalse(TEXT("sans drapeau : rien"), StridesDisplayDiag::ShouldStart(TEXT("-windowed -StridesMemProbe")));
+	TestFalse(TEXT("simulation seule : rien"), StridesDisplayDiag::ShouldStart(TEXT("-StridesSimEcran=60")));
+	TestFalse(TEXT("=0 : rien"), StridesDisplayDiag::ShouldStart(TEXT("-StridesDisplayDiag=0 -StridesSimEcran=60")));
+	TestFalse(TEXT("ligne vide : rien"), StridesDisplayDiag::ShouldStart(TEXT("")));
+	TestTrue(TEXT("drapeau : actif"), StridesDisplayDiag::ShouldStart(TEXT("-StridesDisplayDiag -StridesSimEcran=60")));
+	TestTrue(TEXT("=1 : actif"), StridesDisplayDiag::ShouldStart(TEXT("-StridesDisplayDiag=1")));
+	return true;
+}
 #endif

@@ -36,6 +36,10 @@ CHAINES = [
     # Semaine 2, lot S1 : rejeu en boucle des scénarios (mesure mémoire en jeu) ; la sonde, inerte sans -StridesMemProbe,
     # est déjà cherchée plus haut (« StridesMemProbe », « strides-memoire v1 », « Strides sonde m »).
     'StridesScenarioLoop', 'rejeu en boucle',
+    # Semaine 2, lot S2 : diagnostic de la présentation Metal et simulation du changement d'écran, hors Shipping. Le nom
+    # nu « StridesDisplayDiag » n'est pas cherché : il figure en Shipping comme NOM DU FICHIER SOURCE (StridesDisplayDiag.mm,
+    # unité vide) dans la table de symboles de débogage, sans code ; on cherche l'option et le message d'activation.
+    'StridesDisplayDiag=', 'diagnostic actif (simulation', 'StridesSimEcran', 'Strides mesure écran', 'nextDrawable lent',
 ]
 
 

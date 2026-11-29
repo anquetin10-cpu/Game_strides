@@ -2,9 +2,10 @@
 # Lot M4 (mesure) : P1 « ~1,9 i/s après Viewport Size Mismatch ». Garde le paquet Mac en plein écran (lancé par open,
 # comme le joueur), SANS aucune entrée et sans toucher à la fenêtre, pendant <secondes>, pour qu'une reconfiguration
 # d'écran naturelle (relevée par pmset) survienne pendant la partie ; capture la seule fenêtre du jeu toutes les 30 s ;
-# relève ensuite les lignes pmset de la période. Usage : zsh ecran-naturel.sh <app> <dossier> <étiquette> <secondes>
+# relève ensuite les lignes pmset de la période. Usage : zsh ecran-naturel.sh <app> <dossier> <étiquette> <secondes> [options]
+# Lot S2 : les options suivantes sont passées au jeu (ex. -StridesDisplayDiag -StridesSimEcran=90, outils hors Shipping).
 set -u
-APP=${1:?app}; OUT=${2:?dossier}; LAB=${3:?étiquette}; DUR=${4:?secondes}
+APP=${1:?app}; OUT=${2:?dossier}; LAB=${3:?étiquette}; DUR=${4:?secondes}; shift 4
 D=$OUT/$LAB; mkdir -p $D; B=$D/banc.log; S=${0:A:h}
 PY=/Users/julien/.local/share/uv/python/cpython-3.11.16-macos-aarch64-none/bin/python3.11
 log() { print -r -- "$(date '+%H:%M:%S') $*" | tee -a $B; }
@@ -12,7 +13,7 @@ pgrep -f "StridesGrandTour.app/Contents/MacOS/StridesGrandTour" >/dev/null && { 
 pgrep -f "MacOS/UnrealEditor /" >/dev/null && { log "REFUS : un éditeur tourne"; exit 4; }
 I="$HOME/Library/Containers/com.strides.equestriantour/Data/Library/Application Support/Epic/StridesGrandTour/Saved/MesureM4/$LAB"; mkdir -p "$I"
 T0=$(date '+%Y-%m-%d %H:%M:%S')
-open -n "$APP" --args "-abslog=$I/jeu.log" -StridesMemProbe=1 "-StridesMemProbeDir=$I"
+open -n "$APP" --args "-abslog=$I/jeu.log" -StridesMemProbe=1 "-StridesMemProbeDir=$I" "$@"
 PID=""; for k in {1..40}; do PID=$(pgrep -nf "StridesGrandTour.app/Contents/MacOS/StridesGrandTour"); [[ -n $PID ]] && break; /bin/sleep 0.25; done
 [[ -z $PID ]] && { log "jeu non lancé"; exit 1; }
 log "pid $PID, swap $(sysctl -n vm.swapusage)"
