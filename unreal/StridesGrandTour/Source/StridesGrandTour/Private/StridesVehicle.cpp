@@ -279,6 +279,24 @@ void AStridesVehicle::StepSim(double Dt)
 	In.steer = FMath::Clamp(MoveInput.X * 1.2, -1.0, 1.0);
 	Sim.step(Dt, bDriving ? &In : nullptr);
 	bWasMoving = bMoving;
+#if !UE_BUILD_SHIPPING
+	// Lot M4 (mesure, sans correction) : P1 « voiture qui avance seule après un passage en R ». Au volant : relevé chaque
+	// seconde (entrée, gaz et frein du simulateur, rapport, vitesse, régime, pente) et, à chaque changement, l'état
+	// « vitesse de sens contraire au rapport engagé » (frein moteur signé par le rapport : poussée, voir ctest vehicules_sens).
+	if (bDriving)
+	{
+		const bool bContraire = Sim.engineOn && FMath::Abs(Sim.vx) > 0.5 && (Sim.gear < 0 ? Sim.vx > 0 : Sim.vx < 0);
+		MesureT += Dt;
+		if (bContraire != bMesureContraire || MesureT >= 1.0)
+		{
+			UE_LOG(LogTemp, Display, TEXT("Strides mesure véhicule%s : %s, entrée (%.2f ; %.2f), gaz %.2f, frein %.2f, rapport %s, vx %.2f m/s, régime %.0f, pente %.3f, contacts légers %d, chocs %d"),
+				bContraire != bMesureContraire ? (bContraire ? TEXT(" : SENS CONTRAIRE AU RAPPORT") : TEXT(" : sens rétabli")) : TEXT(""), *KindId, MoveInput.X, MoveInput.Y,
+				Sim.throttle, Sim.brake, UTF8_TO_TCHAR(Sim.gearLabel().c_str()), Sim.vx, Sim.rpm, Sim.slope, MesureContacts, BumpCount);
+			MesureT = 0;
+		}
+		bMesureContraire = bContraire;
+	}
+#endif
 	// Collisions (vehicle.js update) : trois cercles le long de l'axe contre les colliders du monde, sa propre boîte exclue.
 	double Bump = 0;
 	if (AStridesCourse* C = Course.Get(); C && FMath::Abs(Sim.vx) > 0.01)
@@ -310,7 +328,11 @@ void AStridesVehicle::StepSim(double Dt)
 		Sim.impact(-0.25);
 		UE_LOG(LogTemp, Display, TEXT("Strides véhicule : choc à %.1f m/s (%s)"), Bump, *KindId);
 	}
-	else if (Bump > 0) Sim.vx *= 0.9;
+	else if (Bump > 0)
+	{
+		Sim.vx *= 0.9;
+		++MesureContacts;  // lot M4 : contacts sous le seuil du choc (journal de mesure, hors Shipping)
+	}
 	// Phares (vehicle.js lightK : moteur tournant et night > 0,25).
 	bLights = Sim.engineOn && NightK > 0.25;
 	SyncCollider();

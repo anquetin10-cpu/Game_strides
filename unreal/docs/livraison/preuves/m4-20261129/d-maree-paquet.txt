@@ -1,0 +1,31 @@
+# Lot M4 (d) : paquet Development m4 (arbre du lot), scénario j4-prix-strides (slot strides_scenario), journal du jeu filtré.
+# Relevés de la marée toutes les 10 s (StridesWorldClock.cpp, hors Shipping) ; compte des avertissements Mobility par composant.
+[2026.11.29-05.28.06:322][  0]LogTemp: Display: Strides mesure marée : heure du jeu 7.000 h, marée 1.113 m, mer demandée 111.3 cm, mer relue 0.0 cm (monde 0.0 cm), écart -111.3 cm, mobilité Static, monde jeu
+[2026.11.29-05.28.16:325][373]LogTemp: Display: Strides mesure marée : heure du jeu 7.182 h, marée 0.802 m, mer demandée 80.2 cm, mer relue 0.0 cm (monde 0.0 cm), écart -80.2 cm, mobilité Static, monde jeu
+[2026.11.29-05.28.26:339][795]LogTemp: Display: Strides mesure marée : heure du jeu 7.383 h, marée 0.443 m, mer demandée 44.3 cm, mer relue 0.0 cm (monde 0.0 cm), écart -44.3 cm, mobilité Static, monde jeu
+[2026.11.29-05.28.36:346][ 71]LogTemp: Display: Strides mesure marée : heure du jeu 7.583 h, marée 0.069 m, mer demandée 6.9 cm, mer relue 0.0 cm (monde 0.0 cm), écart -6.9 cm, mobilité Static, monde jeu
+[2026.11.29-05.28.46:353][407]LogTemp: Display: Strides mesure marée : heure du jeu 7.783 h, marée -0.317 m, mer demandée -31.7 cm, mer relue 0.0 cm (monde 0.0 cm), écart 31.7 cm, mobilité Static, monde jeu
+[2026.11.29-05.28.56:365][823]LogTemp: Display: Strides mesure marée : heure du jeu 7.983 h, marée -0.708 m, mer demandée -70.8 cm, mer relue 0.0 cm (monde 0.0 cm), écart 70.8 cm, mobilité Static, monde jeu
+[2026.11.29-05.29.06:376][241]LogTemp: Display: Strides mesure marée : heure du jeu 8.183 h, marée -1.099 m, mer demandée -109.9 cm, mer relue 0.0 cm (monde 0.0 cm), écart 109.9 cm, mobilité Static, monde jeu
+[2026.11.29-05.29.16:392][650]LogTemp: Display: Strides mesure marée : heure du jeu 8.384 h, marée -1.485 m, mer demandée -148.5 cm, mer relue 0.0 cm (monde 0.0 cm), écart 148.5 cm, mobilité Static, monde jeu
+[2026.11.29-05.29.26:410][ 56]LogTemp: Display: Strides mesure marée : heure du jeu 8.584 h, marée -1.859 m, mer demandée -185.9 cm, mer relue 0.0 cm (monde 0.0 cm), écart 185.9 cm, mobilité Static, monde jeu
+[2026.11.29-05.29.36:462][376]LogTemp: Display: Strides mesure marée : heure du jeu 8.785 h, marée -2.217 m, mer demandée -221.7 cm, mer relue 0.0 cm (monde 0.0 cm), écart 221.7 cm, mobilité Static, monde jeu
+[2026.11.29-05.29.46:474][786]LogTemp: Display: Strides mesure marée : heure du jeu 8.985 h, marée -2.548 m, mer demandée -254.8 cm, mer relue 0.0 cm (monde 0.0 cm), écart 254.8 cm, mobilité Static, monde jeu
+[2026.11.29-05.29.56:481][189]LogTemp: Display: Strides mesure marée : heure du jeu 9.185 h, marée -2.849 m, mer demandée -284.9 cm, mer relue 0.0 cm (monde 0.0 cm), écart 284.9 cm, mobilité Static, monde jeu
+[2026.11.29-05.30.06:497][589]LogTemp: Display: Strides mesure marée : heure du jeu 9.386 h, marée -3.114 m, mer demandée -311.4 cm, mer relue 0.0 cm (monde 0.0 cm), écart 311.4 cm, mobilité Static, monde jeu
+[2026.11.29-05.30.16:497][995]LogTemp: Display: Strides mesure marée : heure du jeu 9.586 h, marée -3.337 m, mer demandée -333.7 cm, mer relue 0.0 cm (monde 0.0 cm), écart 333.7 cm, mobilité Static, monde jeu
+[2026.11.29-05.30.26:509][403]LogTemp: Display: Strides mesure marée : heure du jeu 9.786 h, marée -3.516 m, mer demandée -351.6 cm, mer relue 0.0 cm (monde 0.0 cm), écart 351.6 cm, mobilité Static, monde jeu
+[2026.11.29-05.30.36:512][722]LogTemp: Display: Strides mesure marée : heure du jeu 9.986 h, marée -3.645 m, mer demandée -364.5 cm, mer relue 0.0 cm (monde 0.0 cm), écart 364.5 cm, mobilité Static, monde jeu
+[2026.11.29-05.30.46:526][133]LogTemp: Display: Strides mesure marée : heure du jeu 10.186 h, marée -3.722 m, mer demandée -372.2 cm, mer relue 0.0 cm (monde 0.0 cm), écart 372.2 cm, mobilité Static, monde jeu
+[2026.11.29-05.30.56:529][537]LogTemp: Display: Strides mesure marée : heure du jeu 10.386 h, marée -3.746 m, mer demandée -374.6 cm, mer relue 0.0 cm (monde 0.0 cm), écart 374.6 cm, mobilité Static, monde jeu
+[2026.11.29-05.31.06:531][945]LogTemp: Display: Strides mesure marée : heure du jeu 10.586 h, marée -3.716 m, mer demandée -371.6 cm, mer relue 0.0 cm (monde 0.0 cm), écart 371.6 cm, mobilité Static, monde jeu
+[2026.11.29-05.31.16:553][351]LogTemp: Display: Strides mesure marée : heure du jeu 10.787 h, marée -3.632 m, mer demandée -363.2 cm, mer relue 0.0 cm (monde 0.0 cm), écart 363.2 cm, mobilité Static, monde jeu
+[2026.11.29-05.31.26:562][760]LogTemp: Display: Strides mesure marée : heure du jeu 10.987 h, marée -3.496 m, mer demandée -349.6 cm, mer relue 0.0 cm (monde 0.0 cm), écart 349.6 cm, mobilité Static, monde jeu
+[2026.11.29-05.31.36:573][ 72]LogTemp: Display: Strides mesure marée : heure du jeu 11.187 h, marée -3.311 m, mer demandée -331.1 cm, mer relue 0.0 cm (monde 0.0 cm), écart 331.1 cm, mobilité Static, monde jeu
+[2026.11.29-05.31.46:591][482]LogTemp: Display: Strides mesure marée : heure du jeu 11.388 h, marée -3.080 m, mer demandée -308.0 cm, mer relue 0.0 cm (monde 0.0 cm), écart 308.0 cm, mobilité Static, monde jeu
+[2026.11.29-05.31.56:601][884]LogTemp: Display: Strides mesure marée : heure du jeu 11.588 h, marée -2.809 m, mer demandée -280.9 cm, mer relue 0.0 cm (monde 0.0 cm), écart 280.9 cm, mobilité Static, monde jeu
+# Avertissements 'Mobility ... has to be Movable' : 9004 lignes
+   1 StaticMeshComponent_2147482376
+9003 StaticMeshComponent_2147482377
+[2026.11.29-05.28.06:041][  0]PIE: Warning: Mobility of /Engine/Maps/Entry.Entry:PersistentLevel.StridesScenery_2147482380 : StaticMeshComponent_2147482377 has to be 'Movable' if you'd like to move. 
+[2026.11.29-05.28.06:041][  0]PIE: Warning: Mobility of /Engine/Maps/Entry.Entry:PersistentLevel.StridesScenery_2147482380 : StaticMeshComponent_2147482376 has to be 'Movable' if you'd like to move. 

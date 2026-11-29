@@ -22,7 +22,8 @@
     "unreal:oracles-missions": "node --import ./scripts/unreal/node-web/register.mjs scripts/unreal/export-missions.mjs --check",
     "unreal:oracles-paris": "node --import ./scripts/unreal/node-web/register.mjs scripts/unreal/export-paris.mjs --check",
     "unreal:oracles-marche": "node scripts/unreal/export-human-locomotion.mjs --check",
-    "unreal:oracles": "npm run unreal:oracles-epreuves && npm run unreal:oracles-defis && npm run unreal:oracles-missions && npm run unreal:oracles-paris && npm run unreal:oracles-marche"
+    "unreal:oracles-vehicule-sens": "node scripts/unreal/mesure/vehicule-sens.mjs --check",
+    "unreal:oracles": "npm run unreal:oracles-epreuves && npm run unreal:oracles-defis && npm run unreal:oracles-missions && npm run unreal:oracles-paris && npm run unreal:oracles-marche && npm run unreal:oracles-vehicule-sens"
   },
   "dependencies": {
     "three": "^0.170.0"

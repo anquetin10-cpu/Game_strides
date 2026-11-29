@@ -31,6 +31,8 @@ CHAINES = [
     'StridesMemProbe', 'StridesTerrainCollision=', 'strides-memoire v1', 'Strides sonde m',
     # Lot M3 : exécuteur de scénario déterministe (-StridesScenario, enregistrement par le guide), hors Shipping.
     'StridesScenario=', 'StridesScenarioRecord', 'Strides scénario', 'strides_scenario',
+    # Lot M4 : relevés de mesure des P1 (marée, véhicule au volant, redimensionnement de la fenêtre), hors Shipping.
+    'Strides mesure mar', 'Strides mesure v', 'Strides mesure fen',
 ]
 
 

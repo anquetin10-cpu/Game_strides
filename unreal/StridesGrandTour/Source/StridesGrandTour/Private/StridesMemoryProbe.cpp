@@ -25,6 +25,7 @@ LLM_DEFINE_TAG(Strides_Cheval);
 #include "Serialization/JsonReader.h"
 #include "Serialization/JsonSerializer.h"
 #include "UObject/UObjectGlobals.h"
+#include "UnrealClient.h"
 #if PLATFORM_MAC || PLATFORM_IOS
 #include <mach/mach.h>
 #endif
@@ -48,7 +49,7 @@ namespace
 		TArray<FString> EngineTags;       // étiquettes LLM du moteur lues dans memoire.json
 		TArray<FString> AllocKeys;        // clés de GMalloc->GetAllocatorStats, figées au premier échantillon
 		FTSTicker::FDelegateHandle Ticker;
-		FDelegateHandle GcHandle, MapHandle, EngineHandle;
+		FDelegateHandle GcHandle, MapHandle, EngineHandle, ResizeHandle;
 		int64 GcCount = 0;
 		// Images de l'intervalle en cours.
 		double Accum = 0, FrameSum = 0, FrameMax = 0;
@@ -281,6 +282,16 @@ void Startup()
 	Sample(Pr, TEXT("demarrage"), -1, false);
 	Pr.EngineHandle = FCoreDelegates::GetOnPostEngineInit().AddLambda([] { Mark(TEXT("moteur_pret")); });
 	Pr.MapHandle = FCoreUObjectDelegates::PostLoadMapWithWorld.AddLambda([](UWorld*) { Mark(TEXT("carte_chargee")); });
+	// Lot M4 (mesure) : chaque redimensionnement de la fenêtre de jeu (P1 « ~1,9 i/s après 1920 × 1050 ») est repéré dans
+	// le CSV (phase « viewport », index = largeur × 10 000 + hauteur) et dans le journal, pour lire les temps d'image avant
+	// et après.
+	Pr.ResizeHandle = FViewport::ViewportResizedEvent.AddLambda([](FViewport* V, uint32)
+	{
+		if (!V) return;
+		const FIntPoint S = V->GetSizeXY();
+		UE_LOG(LogTemp, Display, TEXT("Strides mesure fenêtre : viewport %d x %d"), S.X, S.Y);
+		Mark(TEXT("viewport"), S.X * 10000 + S.Y);
+	});
 }
 
 bool StartForTest(const FString& Dir)
@@ -301,6 +312,7 @@ void Shutdown()
 	FCoreUObjectDelegates::GetPostGarbageCollect().Remove(Pr.GcHandle);
 	FCoreUObjectDelegates::PostLoadMapWithWorld.Remove(Pr.MapHandle);
 	FCoreDelegates::GetOnPostEngineInit().Remove(Pr.EngineHandle);
+	FViewport::ViewportResizedEvent.Remove(Pr.ResizeHandle);
 	Pr.Out.Reset();
 	Pr.bActive = false;
 }

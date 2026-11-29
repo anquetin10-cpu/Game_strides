@@ -1,0 +1,42 @@
+# Lot M4 (c) : ctest vehicules_sens (portage contre TruckSim du web)
+D-choc-puis-rien : fin -6.98 m/s, rapport D2 (web -6.98 m/s, D2)
+D-frein-R-W : fin 6.80 m/s, rapport D2 (web 6.80 m/s, D2)
+D-puis-rien : fin 14.26 m/s, rapport D6 (web 14.26 m/s, D6)
+R-choc-puis-rien : fin 11.85 m/s, rapport R (web 11.85 m/s, R)
+R-puis-rien : fin -2.21 m/s, rapport R (web -2.21 m/s, R)
+séquences : 1380 relevés, écart maximal au web 5.00e-07 m/s et 5.00e-07 tr/min
+balayage R, 1 m/s de sens contraire, aucune touche : 0.00 m/s à 30 s, max 3.6 km/h
+balayage R, 2 m/s de sens contraire, aucune touche : 0.00 m/s à 30 s, max 7.2 km/h
+balayage R, 3 m/s de sens contraire, aucune touche : 19.68 m/s à 30 s, max 70.9 km/h
+balayage R, 4 m/s de sens contraire, aucune touche : 22.56 m/s à 30 s, max 81.2 km/h
+balayage R, 6 m/s de sens contraire, aucune touche : 26.69 m/s à 30 s, max 96.1 km/h
+balayage R, 8 m/s de sens contraire, aucune touche : 29.59 m/s à 30 s, max 106.5 km/h
+balayage R, 12 m/s de sens contraire, aucune touche : 33.52 m/s à 30 s, max 120.7 km/h
+balayage D, 1 m/s de sens contraire, aucune touche : 0.00 m/s à 30 s, max 3.6 km/h
+balayage D, 2 m/s de sens contraire, aucune touche : 0.00 m/s à 30 s, max 7.2 km/h
+balayage D, 3 m/s de sens contraire, aucune touche : -7.03 m/s à 30 s, max 25.3 km/h
+balayage D, 4 m/s de sens contraire, aucune touche : -7.24 m/s à 30 s, max 26.0 km/h
+balayage D, 6 m/s de sens contraire, aucune touche : -7.75 m/s à 30 s, max 27.9 km/h
+balayage D, 8 m/s de sens contraire, aucune touche : -9.56 m/s à 30 s, max 34.4 km/h
+balayage D, 12 m/s de sens contraire, aucune touche : -11.84 m/s à 30 s, max 43.9 km/h
+1416 vérifications, 0 échec(s)
+# Web seul : node scripts/unreal/mesure/vehicule-sens.mjs
+R-choc-puis-rien : fin vx=11.85 m/s (42.7 km/h), rapport R, max 50.0 km/h
+D-choc-puis-rien : fin vx=-6.98 m/s (-25.1 km/h), rapport D2, max 70.7 km/h
+R-puis-rien : fin vx=-2.21 m/s (-8.0 km/h), rapport R, max 50.4 km/h
+D-puis-rien : fin vx=14.26 m/s (51.3 km/h), rapport D6, max 71.4 km/h
+D-frein-R-W : fin vx=6.80 m/s (24.5 km/h), rapport D2, max 70.8 km/h
+balayage R, roule vers l'avant 1 m/s : à 5 s 0.52, à 30 s 0.00 m/s, max 3.6 km/h, R
+balayage R, roule vers l'avant 2 m/s : à 5 s 1.49, à 30 s 0.00 m/s, max 7.2 km/h, R
+balayage R, roule vers l'avant 3 m/s : à 5 s 4.38, à 30 s 19.68 m/s, max 70.9 km/h, R
+balayage R, roule vers l'avant 4 m/s : à 5 s 5.69, à 30 s 22.56 m/s, max 81.2 km/h, R
+balayage R, roule vers l'avant 6 m/s : à 5 s 8.30, à 30 s 26.69 m/s, max 96.1 km/h, R
+balayage R, roule vers l'avant 8 m/s : à 5 s 10.90, à 30 s 29.59 m/s, max 106.5 km/h, R
+balayage R, roule vers l'avant 12 m/s : à 5 s 15.96, à 30 s 33.52 m/s, max 120.7 km/h, R
+balayage D, roule vers l'arrière 1 m/s : à 5 s -0.52, à 30 s 0.00 m/s, max 3.6 km/h, N
+balayage D, roule vers l'arrière 2 m/s : à 5 s -1.49, à 30 s 0.00 m/s, max 7.2 km/h, N
+balayage D, roule vers l'arrière 3 m/s : à 5 s -3.99, à 30 s -7.03 m/s, max 25.3 km/h, D2
+balayage D, roule vers l'arrière 4 m/s : à 5 s -4.83, à 30 s -7.24 m/s, max 26.0 km/h, D3
+balayage D, roule vers l'arrière 6 m/s : à 5 s -6.55, à 30 s -7.75 m/s, max 27.9 km/h, D3
+balayage D, roule vers l'arrière 8 m/s : à 5 s -8.28, à 30 s -9.56 m/s, max 34.4 km/h, D3
+balayage D, roule vers l'arrière 12 m/s : à 5 s -12.14, à 30 s -11.84 m/s, max 43.9 km/h, D4

@@ -128,6 +128,12 @@ target_sources(strides_core PRIVATE ${CORE}/Private/Vehicle.cpp)
 add_executable(strides_vehicules_tests tests/test_vehicules.cpp)
 target_link_libraries(strides_vehicules_tests strides_core)
 add_test(NAME vehicules COMMAND strides_vehicules_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/oracles ${CMAKE_CURRENT_SOURCE_DIR}/../StridesGrandTour/Content/Data)
+# Lot M4 (mesure, sans correction) : P1 « voiture qui avance seule après un passage en R » : frein moteur signé par le
+# rapport et non par le sens de la vitesse ; portage = web (tests/oracles/vehicule_sens.json, scripts/unreal/mesure/
+# vehicule-sens.mjs) ; ctest « vehicules_sens » (caractérise l'état actuel ; à inverser avec la correction).
+add_executable(strides_vehicule_sens_tests tests/test_vehicule_sens.cpp)
+target_link_libraries(strides_vehicule_sens_tests strides_core)
+add_test(NAME vehicules_sens COMMAND strides_vehicule_sens_tests ${CMAKE_CURRENT_SOURCE_DIR}/tests/oracles ${CMAKE_CURRENT_SOURCE_DIR}/../StridesGrandTour/Content/Data)
 # Jalon J3b : ciel de nuit et pluie du web (sky.js étoiles et nightFactor, rain.js) portés en C++ (StridesCore/NightSky) ;
 # ctest « ciel ».
 target_sources(strides_core PRIVATE ${CORE}/Private/NightSky.cpp)

@@ -1,0 +1,46 @@
+== /Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/.ue-cache/travail/livraison/preuves/p2-20261128/StridesGrandTour-2026-11-28-134543.ips 2026-11-28 13:45:43.00 +0100 EXC_BAD_ACCESS SIGSEGV KERN_INVALID_ADDRESS at 0x0000000000000003 faultThread 0
+termination Segmentation fault: 11 vmregion 0x3 is not in any region.  Bytes before following region: 4328865789 |       REGION TYPE                    START - END         [ VSIZE] PRT/MAX SHRMOD  REGION DETAIL |       UNUSED SPACE AT START | --->   | 
+thread None com.apple.main-thread
+   StridesGrandTour FGenericPlatformMisc::RaiseException(unsigned int) 144  
+   StridesGrandTour UE::LLMPrivate::FLLMTracker::PopTag(ELLMTagSet) 172  
+   StridesGrandTour FLLMScope::DestructInTheOpen() 84  
+   StridesGrandTour FMallocBinned3::PushNewPoolToFront(FMallocBinned3::FPoolTable&, unsigned int, unsigned int, unsigned int&) 460  
+   StridesGrandTour FMallocBinned3::Malloc(unsigned long, unsigned int) 492  
+   StridesGrandTour FMallocPoisonProxy::Malloc(unsigned long, unsigned int) 32  
+   StridesGrandTour operator new(unsigned long) 88  
+   LaunchServices asString(void const*) 132  
+   LaunchServices asString(void const*) 820  
+   LaunchServices copyApplicationInformationDictionaryGivenASNUsingLocalCache(__LSSharedMemoryPage const*, __LSASN const*) 1536  
+   LaunchServices _LSCopyApplicationInformation 916  
+   AppKit -[NSApplication _sendFinishLaunchingNotification] 216  
+   AppKit -[NSApplication(NSAppleEventHandling) _handleAEOpenEvent:] 488  
+   AppKit -[NSApplication(NSAppleEventHandling) _handleCoreEvent:withReplyEvent:] 488  
+   Foundation -[NSAppleEventManager dispatchRawAppleEvent:withRawReply:handlerRefCon:] 316  
+   Foundation _NSAppleEventManagerGenericHandler 80  
+   AE ?   
+   AE ?   
+   AE aeProcessAppleEvent 484  
+   HIToolbox AEProcessAppleEvent 68  
+   AppKit _DPSNextEvent 1284  
+   AppKit -[NSApplication(NSEventRouting) _nextEventMatchingEventMask:untilDate:inMode:dequeue:] 688  
+   AppKit -[NSApplication(NSEventRouting) nextEventMatchingMask:untilDate:inMode:dequeue:] 72  
+   AppKit -[NSApplication run] 368  
+   StridesGrandTour tchar_main(int, char16_t**) 176  
+   StridesGrandTour main 184  
+   dyld start 6992  
+lancement 2026-11-28 13:45:27.0546 +0100 plantage 2026-11-28 13:45:30.6581 +0100
+fil 8 GameThread :
+   __munmap
+   LLMFree(void*, unsigned long)
+   UE::LLMPrivate::FLLMAllocator::Free(void*, unsigned long)
+   LLMMap<PointerKey, unsigned int, UE::LLMPrivate::FLLMTracker::FLowLevelAllocInfo, unsigned int>::Clear()
+   UE::LLMPrivate::FLLMTracker::Clear()
+   UE::LLMPrivate::FLLMGlobals::Clear()
+   UE::LLMPrivate::FLLMGlobals::ProcessCommandLineInner(char16_t const*)
+   FEngineLoop::PreInitPreStartupScreen(char16_t const*)
+   GuardedMain(char16_t const*)
+   -[UEAppDelegate runGameThread:]
+   -[FCocoaGameThread main]
+   __NSThread__start__
+   _pthread_start
+   thread_start

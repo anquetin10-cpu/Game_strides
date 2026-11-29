@@ -139,5 +139,20 @@ void AStridesWorldClock::Apply(double GameTime)
 		FVector L = Sea->GetRelativeLocation();
 		L.Z = SeaLevel * StridesUnits::CmPerM;
 		Sea->SetRelativeLocation(L);
+#if !UE_BUILD_SHIPPING
+		// Lot M4 (mesure, sans correction) : la marée déplace-t-elle vraiment la mer ? Toutes les 10 s réelles : hauteur
+		// demandée contre hauteur relue sur le composant, mobilité et type de monde (hors Shipping).
+		static double TideLogT = -1e9;
+		const double Now = FPlatformTime::Seconds();
+		if (Now - TideLogT >= 10.0)
+		{
+			TideLogT = Now;
+			const UWorld* W = Sea->GetWorld();
+			UE_LOG(LogTemp, Display, TEXT("Strides mesure marée : heure du jeu %.3f h, marée %.3f m, mer demandée %.1f cm, mer relue %.1f cm (monde %.1f cm), écart %.1f cm, mobilité %s, monde %s"),
+				GameTime / 3600, SeaLevel, L.Z, Sea->GetRelativeLocation().Z, Sea->GetComponentLocation().Z, Sea->GetRelativeLocation().Z - L.Z,
+				Sea->Mobility == EComponentMobility::Static ? TEXT("Static") : Sea->Mobility == EComponentMobility::Stationary ? TEXT("Stationary") : TEXT("Movable"),
+				!W ? TEXT("aucun") : W->IsGameWorld() ? TEXT("jeu") : TEXT("éditeur"));
+		}
+#endif
 	}
 }

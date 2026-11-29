@@ -1221,3 +1221,20 @@ les commandes de l'image ; une seule pose, au départ. Preuves légères : `preu
   `Strides.Scenario.RunnerFiles`, `RunnerReplay`, `RefusAReboursCadence`), Shipping de ce code : 0 chaîne d'outils sur 30
   (dont `StridesScenario=`, `StridesScenarioRecord`, `Strides scénario`). Attentes « Waiting for ZenServer » : une par
   lancement d'éditeur, toutes franchies (0 blocage, aucun processus arrêté).
+
+### Lot M4 — mesure des autres P1, sans correction (29/11/2026, base `e92a1a5b`, rapport `p1-semaine1.md`)
+
+Instrumentation hors Shipping (marée, véhicule au volant, redimensionnement du viewport), tests qui caractérisent l'état
+actuel (à inverser par la correction), bancs `scripts/unreal/mesure/`. Aucune entrée injectée ; sauvegarde de Julien
+non touchée (md5 `8d46a855…` identique).
+- (a) Plantage au lancement : **0 sur 60** lancements [P] (20 sans `-llm`, 20 avec, 20 relances rapides). Cause lue dans
+  le rapport du 28/11 : course du moteur entre le vidage du traceur LLM au démarrage (sans `-llm`) et une allocation du
+  fil principal Cocoa. Development seulement (Shipping : 0 symbole LLM). Proposé : P2, LLM retiré du Development de jeu.
+- (b) ~1,9 i/s : **non reproduit** par redimensionnement [P] ; corrélé à une reconfiguration de l'écran HDMI 1 s avant
+  (`pmset`), récurrente toutes les 4 h ; cause à confirmer.
+- (c) Voiture qui avance seule : mécanisme **confirmé** [M] (frein moteur signé par le rapport, pas par la vitesse ; même
+  règle dans le web ; R sans touche jusqu'à 121 km/h) ; déclencheur de l'incident non confirmé (aucun choc au journal).
+  Correction = écart au web, à valider.
+- (d) Mer `Static` : **confirmé** [P] [M] : la marée ne bouge pas la mer (relue 0,0 cm pour +111 à −375 cm demandés).
+- Matrice verte : ctest 23/23 (nouveau : `vehicules_sens`), Automation Strides 84/84 (nouveaux : `Strides.Mesure.SeaMobility`,
+  `Strides.Mesure.VehicleSens`), Shipping 0 chaîne d'outils sur 33.

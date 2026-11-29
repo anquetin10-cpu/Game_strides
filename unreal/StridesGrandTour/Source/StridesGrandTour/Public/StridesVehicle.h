@@ -76,6 +76,10 @@ private:
 	int32 ParkedIdx = -1;
 	int32 ColliderIdx = -1;
 	FVector2D MoveInput = FVector2D::ZeroVector;
+	// Lot M4 (mesure) : relevé au volant hors Shipping (StepSim) ; aucun effet sur le jeu.
+	double MesureT = 0;
+	bool bMesureContraire = false;
+	int32 MesureContacts = 0;
 	bool bWasMoving = false, bLights = false;
 	double LastBump = -10, Time = 0;
 	class UStaticMeshComponent* Part(class UStaticMesh* Mesh, const FVector& Loc, const FVector& Size, const FLinearColor& Color, const FRotator& Rot = FRotator::ZeroRotator);
