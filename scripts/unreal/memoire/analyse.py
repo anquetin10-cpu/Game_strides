@@ -13,10 +13,16 @@ Les PNG demandent Pillow (présent dans /usr/bin/python3 de macOS) ; sans Pillow
 
 Classement (seuils dans Content/Data/mesure/memoire.json, section « classement ») :
   - pic transitoire : pic - plateau >= pic_transitoire_mo ;
-  - rétention : pente du plateau >= retention_mo_par_min (croissance sans fin pendant le jeu immobile) ;
+  - croissance lente : pente du plateau >= croissance_mo_par_min (la mémoire monte pendant le jeu immobile) ;
   - fragmentation : réservé - utilisé de l'allocateur >= fragmentation_part du plateau ;
-  - stable : aucun des trois.
-La part de la collision du relief se lit par différence entre configurations (base, coll-off, coll-deferred) ; le
+  - niveau stable : aucun des trois (plateau constant, quel que soit son niveau).
+Vocabulaire (correction finale 1 de la semaine 1) : ce classement porte sur la FORME de la courbe d'une passe. Il ne dit
+pas si la mémoire du plateau est utile. « Rétention » est réservé à une mémoire gardée sans utilité, établie par
+différence entre configurations (ex. les ~3,3 Go de la cuisson tuile par tuile du relief, qui forment un plateau
+constant : niveau stable au sens de ce classement, rétention au sens du rapport). Ancien nom de la classe « croissance
+lente » : « rétention » (lot M1) ; l'ancienne clé retention_mo_par_min reste lue si la nouvelle manque.
+La part de la collision du relief se lit par différence entre configurations (base, coll-off, coll-pertile ; avant la
+correction finale 1, coll-deferred) ; le
 coût du suivi LLM par différence base / llm ; les tas du pilote graphique (IOAccelerator) dans les relevés footprint.
 Aucun chiffre n'est inventé : une valeur absente est écrite null et « à confirmer » dans le classement.
 """
@@ -191,14 +197,15 @@ def classer(r, regl):
     ecart = r['pic_mo'] - r['plateau_median_mo']
     if ecart >= c['pic_transitoire_mo']:
         motifs.append(f"pic transitoire : pic {r['pic_mo']:.0f} Mo à {r['pic_t_s']:.0f} s ({r['pic_phase']}), plateau {r['plateau_median_mo']:.0f} Mo, écart {ecart:.0f} Mo")
-    if r['plateau_pente_mo_par_min'] is not None and r['plateau_pente_mo_par_min'] >= c['retention_mo_par_min']:
-        motifs.append(f"rétention : pente du plateau {r['plateau_pente_mo_par_min']:.1f} Mo/min")
+    seuil_pente = c.get('croissance_mo_par_min', c.get('retention_mo_par_min'))
+    if r['plateau_pente_mo_par_min'] is not None and r['plateau_pente_mo_par_min'] >= seuil_pente:
+        motifs.append(f"croissance lente : pente du plateau {r['plateau_pente_mo_par_min']:.1f} Mo/min")
     f = r['allocateur_reserve_moins_utilise_mo']
     if f is not None and f >= c['fragmentation_part'] * r['plateau_median_mo']:
         motifs.append(f"fragmentation : réservé - utilisé {f:.0f} Mo")
     if not motifs:
-        motifs.append(f"stable : plateau {r['plateau_median_mo']:.0f} Mo, écart au pic {ecart:.0f} Mo, pente {r['plateau_pente_mo_par_min']} Mo/min")
-        return {'classe': 'stable', 'motifs': motifs}
+        motifs.append(f"niveau stable : plateau {r['plateau_median_mo']:.0f} Mo, écart au pic {ecart:.0f} Mo, pente {r['plateau_pente_mo_par_min']} Mo/min")
+        return {'classe': 'niveau stable', 'motifs': motifs}
     return {'classe': ' + '.join(m.split(' :')[0] for m in motifs), 'motifs': motifs}
 
 
@@ -339,8 +346,8 @@ def autotest():
         c = analyser_passe(ecrire('stable-r1', lambda t: 1500 - 100 * (t < 4)), regl)
         ok = True
         ok &= a['classement']['classe'] == 'pic transitoire' and a['pic_mo'] == 1500 and a['relief']['hausse_mo'] == 1000
-        ok &= 'rétention' in b['classement']['classe'] and abs(b['plateau_pente_mo_par_min'] - 6.0) < 0.01
-        ok &= c['classement']['classe'] == 'stable'
+        ok &= 'croissance lente' in b['classement']['classe'] and abs(b['plateau_pente_mo_par_min'] - 6.0) < 0.01
+        ok &= c['classement']['classe'] == 'niveau stable'
         ok &= a['relief']['tuiles'] == 10 and a['arret_propre']
         print('autotest', 'OK' if ok else 'ÉCHEC', a['classement']['classe'], '|', b['classement']['classe'], '|', c['classement']['classe'])
         return 0 if ok else 1

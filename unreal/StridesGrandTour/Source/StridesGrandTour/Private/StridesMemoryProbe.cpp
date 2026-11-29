@@ -241,7 +241,8 @@ EStridesTerrainCollisionDiag ParseTerrainCollisionDiag(const TCHAR* CommandLine)
 	if (!CommandLine || !FParse::Value(CommandLine, TEXT("StridesTerrainCollision="), M)) return EStridesTerrainCollisionDiag::Normal;
 	M = M.ToLower();
 	if (M == TEXT("off")) return EStridesTerrainCollisionDiag::Off;
-	if (M == TEXT("deferred")) return EStridesTerrainCollisionDiag::Deferred;
+	if (M == TEXT("pertile")) return EStridesTerrainCollisionDiag::PerTile;
+	// « deferred » (nom du lot M1) : c'est désormais le comportement du jeu.
 	return EStridesTerrainCollisionDiag::Normal;
 }
 
@@ -250,7 +251,7 @@ const TCHAR* TerrainCollisionDiagName(EStridesTerrainCollisionDiag Mode)
 	switch (Mode)
 	{
 	case EStridesTerrainCollisionDiag::Off: return TEXT("off");
-	case EStridesTerrainCollisionDiag::Deferred: return TEXT("deferred");
+	case EStridesTerrainCollisionDiag::PerTile: return TEXT("pertile");
 	default: return TEXT("normal");
 	}
 }

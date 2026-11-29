@@ -44,12 +44,20 @@ Sorties (hors dépôt) : `.ue-cache/travail/livraison/builds/ios-m2/{Development
 
 | | Development (sonde M1 incluse) | Shipping |
 |---|---|---|
-| `.app` (du -sk) | 522 268 Ko | 375 128 Ko |
+| `.app` (du -sk, relevé du 29/11 à 01:09 et 01:23) | 522 268 Ko | 375 128 Ko |
+| `.app` (du -sk, **remesuré** le 29/11 après contrôle : chiffre qui fait foi) | **513 748 Ko** (du -A 513 692 ; 26 fichiers) | **359 676 Ko** (du -A 359 621 ; 23 fichiers) |
 | exécutable arm64, minOS 16.0 | 394 223 392 octets (376,0 Mo) | 236 651 384 octets (225,7 Mo) |
 | exécutable sans symboles (`strip -S -x`, mesure seulement) | 213,4 Mo | 135,5 Mo |
 | données cuites `cookeddata/` (pak + IoStore) | ~125 Mo | ~125 Mo |
 | signature | « code object is not signed at all » | idem |
 | chaînes `pixelstreaming` dans l'exécutable | 0 | 0 |
+
+Correction finale 1 : la taille du premier relevé ne se retrouve pas (−8 520 Ko et −15 452 Ko), alors que l'exécutable
+(même nombre d'octets), `cookeddata/` (127 952 et 127 756 Ko, identiques) et le reste du contenu sont inchangés et que
+le `.app` n'a pas été modifié depuis (dates 01:09 et 01:22). L'écart vient donc de la mesure elle-même (allocation sur le
+disque au moment du relevé, cause exacte **à confirmer**) ; le chiffre retenu est celui remesuré. Ce paquet date du lot
+M2 : il ne contient ni M3, ni M4, ni la cuisson unique de la collision du relief (correction finale 1). **À reconstruire
+avant la première mesure sur iPhone.**
 
 L'exécutable du `.app` contient encore ses symboles : l'archive de distribution les retire (dSYM à part). La taille
 téléchargée sur l'App Store n'est pas mesurée ici (à confirmer à l'archive signée).

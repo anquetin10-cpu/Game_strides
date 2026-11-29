@@ -13,10 +13,10 @@
     "image_p99_ms": 50.0
   },
   "classement": {
-    "_doc": "pic transitoire : pic - plateau >= pic_transitoire_mo ; retention : pente du plateau >= retention_mo_par_min ; fragmentation : (reserve - utilise) de l'allocateur >= fragmentation_part du plateau ; stable sinon. Artefacts Mac : tas Metal fixes listes ici, retires pour la projection iPhone.",
+    "_doc": "Forme de la courbe d'une passe (pas l'utilite de la memoire) : pic transitoire : pic - plateau >= pic_transitoire_mo ; croissance lente : pente du plateau >= croissance_mo_par_min ; fragmentation : (reserve - utilise) de l'allocateur >= fragmentation_part du plateau ; niveau stable sinon. La retention (memoire gardee sans utilite) se lit par difference entre configurations, pas par ce classement. Artefacts Mac : tas Metal fixes listes ici, retires pour la projection iPhone.",
     "plateau_debut_s": 120,
     "pic_transitoire_mo": 256,
-    "retention_mo_par_min": 2.0,
+    "croissance_mo_par_min": 2.0,
     "fragmentation_part": 0.15,
     "allocateur_utilise": "alloc_TotalAllocated_mb",
     "allocateur_reserve": "alloc_TotalOSAllocated_mb",

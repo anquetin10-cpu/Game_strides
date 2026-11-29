@@ -899,8 +899,10 @@ void AStridesHorse::TickCso(float Dt, bool bSimPaused)
 		// cabré de 1,1 s le cheval repartait contre l'obstacle et refusait de nouveau (un cabré toutes les 5 s, sans fin), le
 		// demi-tour ne se faisant que dans les courts instants entre deux cabrés. Même règle que le refus compté
 		// (courses.js:265, « le cheval reste arrêté : demi-tour au joystick, puis le cavalier reprend sa cadence ») : tout
-		// refus remet la cadence à 0 (choix n° 46 de plan.md, lot M3).
-		bool bApplyAnyRefusal = true;
+		// refus remettrait la cadence à 0 (option n° 46 de plan.md). Correction finale 1 de la semaine 1 : cette option est un
+		// écart au web (le web garde la cadence après un refus non compté) ; elle n'est PAS appliquée au jeu tant que Julien
+		// ne l'a pas validée. Le jeu suit la règle du web ; seul le test RefusAReboursCadence rejoue l'option pour la chiffrer.
+		bool bApplyAnyRefusal = false;
 #if WITH_DEV_AUTOMATION_TESTS
 		bApplyAnyRefusal = bAnyRefusalStopsForTest;
 #endif

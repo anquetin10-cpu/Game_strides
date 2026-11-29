@@ -38,9 +38,12 @@ LLM_DECLARE_TAG_API(Strides_Cheval, STRIDESGRANDTOUR_API);
 // Interrupteur de diagnostic de la collision du relief (AStridesScenery::BuildTerrain).
 enum class EStridesTerrainCollisionDiag : uint8
 {
-	Normal,    // comportement du jeu : chaque tuile créée avec sa collision (défaut, inchangé)
+	// Correction finale 1 de la semaine 1 (P0 du lot M1, cause confirmée par la mesure) : le jeu cuit désormais la collision
+	// du relief UNE seule fois, après la dernière tuile (ancien mode de diagnostic « deferred », même collision d'après
+	// Strides.Mesure.TerrainCollisionDiag). L'ancienne cuisson tuile par tuile ne reste qu'en diagnostic (PerTile).
+	Normal,    // comportement du jeu : tuiles créées sans collision, collision activée puis cuite une seule fois à la fin
 	Off,       // diagnostic : aucune collision sur le relief
-	Deferred,  // diagnostic : tuiles créées sans collision, puis collision activée et cuite une seule fois à la fin
+	PerTile,   // diagnostic : ancien comportement (chaque tuile créée avec sa collision, ~3,3 Go retenus, lot M1)
 };
 
 namespace StridesMemoryProbe

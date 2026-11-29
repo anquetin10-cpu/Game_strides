@@ -138,3 +138,36 @@ jeu, footprint, vmmap, captures) : `.ue-cache/travail/livraison/m1/mesures/`, an
 
 Reproduire : `zsh scripts/unreal/memoire/campagne.sh <StridesGrandTour.app Development> <dossier> 600 2` puis
 `/usr/bin/python3 scripts/unreal/memoire/analyse.py <dossier>` (Pillow présent dans le python de macOS pour les PNG).
+
+## 6. Correction finale 1 (29/11/2026) : collision du relief cuite une seule fois, vocabulaire du classement
+
+**Correctif appliqué au jeu** (P0 à cause confirmée, permis par le gel) : `AStridesScenery::BuildTerrain` crée les tuiles
+sans collision, puis active la collision des 144 tuiles et la cuit **une seule fois** (ancien mode de diagnostic
+`deferred`, devenu le mode `normal` ; Shipping compris, puisque la sonde y renvoie `normal`). L'ancienne cuisson tuile par
+tuile reste un diagnostic hors Shipping : `-StridesTerrainCollision=pertile` (`deferred` est accepté comme ancien nom du
+mode du jeu). Collision identique : [M] `Strides.Mesure.TerrainCollisionDiag` (Normal et PerTile : 4 tuiles touchées,
+section lointaine sans collision ; Off : aucune).
+
+**Mesure [P]** (paquet Development reconstruit, `builds/cf1`, 10 min à l'écran titre, aucune entrée, 1 passe ; machine
+chargée : charge ~25, swap ~9,3 Go utilisé, processus d'autres agents) :
+
+| | avant (lot M1, base, 2 passes) | après (cf1, base-r1) |
+|---|---|---|
+| pic phys_footprint | 6 381 Mo | **3 040 Mo** |
+| plateau | 6 306 Mo | **2 983 Mo** |
+| construction du relief | 29,5 s / +3 437 Mo | **0,46 s / +118,6 Mo** |
+| pente du plateau | ~12 Mo/min | 8,3 Mo/min (cause toujours à confirmer) |
+| tas graphiques Mac (`unmapped (graphics)`, 590 s) | 1 029 Mo | 1 029 Mo |
+
+Gain mesuré ≈ 3,3 Go et 29 s de chargement, conforme à la mesure `coll-deferred` du lot M1 (3 091 / 3 025 Mo). Une seule
+passe : l'écart entre répétitions n'est pas mesuré pour cette version. Le seuil iPhone 13 (1 536 Mo) reste **non
+démontré** : 2 983 Mo sur Mac, dont ~1 Go de tas graphiques propres au Mac ; mesure sur l'appareil à faire (M2, Julien).
+Preuves : `preuves/cf1-20261129/memoire-*` ; données complètes `.ue-cache/travail/livraison/cf1/mesures/`.
+
+**Vocabulaire du classement (contrôle adverse).** Le classement automatique de `analyse.py` décrit la **forme** de la
+courbe d'une passe ; il appelait « rétention » une pente du plateau ≥ 2 Mo/min, alors que ce rapport appelle
+« rétention » les ~3,3 Go gardés sans utilité (un plateau constant, donc un niveau stable au sens du classement). Deux
+notions portaient le même nom. Désormais : classe **« croissance lente »** (pente ≥ `croissance_mo_par_min`, ancienne
+classe « rétention ») et **« niveau stable »** ; « rétention » est réservé à la mémoire gardée sans utilité, établie par
+différence entre configurations. Les tableaux des §2 et 3 et `preuves/m1-20261128/classement.md` gardent l'ancien nom
+(lire « croissance lente » pour la colonne « classe »).

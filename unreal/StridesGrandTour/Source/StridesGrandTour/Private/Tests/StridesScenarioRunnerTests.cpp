@@ -5,9 +5,11 @@
 //    exécutions donnent le même état final (égalité stricte, aucune tolérance), et l'exécuteur ne pose jamais le cheval
 //    après le départ (bApplyStart faux : la pose est celle du monde de test).
 //  - Strides.Scenario.RefusAReboursCadence : non-régression du P1 « cheval resté dans l'obstacle » (cause mesurée par le
-//    scénario j4-p1-6b) : en épreuve, l'oxer 6B abordé à rebours au clavier ; avant le correctif (bAnyRefusalStopsForTest
-//    faux) le refus non compté garde la cadence et le cheval refuse en boucle contre l'obstacle ; après, la cadence tombe à
-//    0 au premier refus, un seul cabré, et gauche tenue 3 s puis avant le dégagent. Entrée dans l'épreuve comme
+//    scénario j4-p1-6b) : en épreuve, l'oxer 6B abordé à rebours au clavier. Règle du jeu = règle du web
+//    (bAnyRefusalStopsForTest faux, valeur par défaut, courses.js:243-245) : le refus non compté garde la cadence et le
+//    cheval refuse en boucle contre l'obstacle (comportement caractérisé, à inverser seulement si Julien valide l'option
+//    n° 46). Option n° 46 rejouée (vrai) : la cadence tombe à 0 au premier refus, un seul cabré, et gauche tenue 3 s puis
+//    avant le dégagent. Entrée dans l'épreuve comme
 //    Strides.Scenario.PoleRun (E au poteau, bouton « Entrer en piste » de la carte), cheval posé derrière le 6B AVANT le
 //    scénario (pose du test, jamais pendant le scénario).
 #include "Misc/AutomationTest.h"
@@ -204,17 +206,19 @@ IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStridesScenarioRefusAReboursTest, "Strides.Sce
 bool FStridesScenarioRefusAReboursTest::RunTest(const FString&)
 {
 	using namespace StridesScenarioRunnerTest;
+	// Le jeu (Development comme Shipping) suit la règle du web : la valeur par défaut est celle du web.
+	TestFalse(TEXT("règle du jeu = règle du web (option n° 46 non appliquée)"), GetDefault<AStridesHorse>()->bAnyRefusalStopsForTest);
 	const FRefusResult Before = RunRefus(false);
 	const FRefusResult After = RunRefus(true);
-	AddInfo(FString::Printf(TEXT("avant : %d cabré(s), cadence à 26 s %.2f, %d épisode(s) contre l'obstacle ; après : %d cabré(s), cadence %.2f, %d épisode(s), demi-tour %.2f rad, distance finale %.2f m"),
+	AddInfo(FString::Printf(TEXT("règle du web (jeu) : %d cabré(s), cadence à 26 s %.2f, %d épisode(s) contre l'obstacle ; option n° 46 : %d cabré(s), cadence %.2f, %d épisode(s), demi-tour %.2f rad, distance finale %.2f m"),
 		Before.Rears, Before.CadAfter, Before.Stuck, After.Rears, After.CadAfter, After.Stuck, After.HeadingTurned, After.FinalDist));
 	TestTrue(TEXT("épreuve en cours (avant)"), Before.bEntered);
 	TestTrue(TEXT("épreuve en cours (après)"), After.bEntered);
-	// Défaut reproduit sans le correctif : refus en boucle, cadence gardée, cheval détecté contre l'obstacle.
+	// Règle du web (celle du jeu) : refus en boucle, cadence gardée, cheval détecté contre l'obstacle.
 	TestTrue(FString::Printf(TEXT("avant : refus en boucle (%d cabrés)"), Before.Rears), Before.Rears >= 3);
 	TestTrue(FString::Printf(TEXT("avant : cadence gardée (%.2f)"), Before.CadAfter), Before.CadAfter > 1.0);
 	TestTrue(TEXT("avant : épisode contre l'obstacle"), Before.Stuck >= 1);
-	// Avec le correctif : un seul cabré, cheval arrêté, puis dégagé par le joueur.
+	// Option n° 46 (à valider par Julien, non appliquée au jeu) : un seul cabré, cheval arrêté, puis dégagé par le joueur.
 	TestEqual(TEXT("après : un seul cabré"), After.Rears, 1);
 	TestEqual(TEXT("après : cadence remise à 0"), After.CadAfter, 0.0);
 	TestEqual(TEXT("après : aucun épisode contre l'obstacle"), After.Stuck, 0);

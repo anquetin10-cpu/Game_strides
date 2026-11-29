@@ -232,15 +232,16 @@ void AStridesScenery::AddTerrainSection(UProceduralMeshComponent* C, int32 Secti
 	const TArray<FVector>& Nrm, const TArray<FVector2D>& UV0, const TArray<FVector2D>& UV1, const TArray<FProcMeshTangent>& Tan,
 	bool bCollide, EStridesTerrainCollisionDiag Mode, TArray<int32>& Deferred)
 {
-	// Normal : la section porte sa collision dès sa création (comportement du jeu). Off et Deferred : diagnostic.
-	const bool bNow = bCollide && Mode == EStridesTerrainCollisionDiag::Normal;
+	// Normal (jeu) : section créée sans collision, collision activée et cuite une seule fois par FinishTerrainCollision.
+	// PerTile (diagnostic, ancien comportement) : la section porte sa collision dès sa création. Off : aucune.
+	const bool bNow = bCollide && Mode == EStridesTerrainCollisionDiag::PerTile;
 	C->CreateMeshSection(Section, V, T, Nrm, UV0, UV1, UV0, UV0, TArray<FColor>(), Tan, bNow);
-	if (bCollide && Mode == EStridesTerrainCollisionDiag::Deferred) Deferred.Add(Section);
+	if (bCollide && Mode == EStridesTerrainCollisionDiag::Normal) Deferred.Add(Section);
 }
 
 void AStridesScenery::FinishTerrainCollision(UProceduralMeshComponent* C, EStridesTerrainCollisionDiag Mode, const TArray<int32>& Deferred)
 {
-	if (Mode != EStridesTerrainCollisionDiag::Deferred || Deferred.IsEmpty()) return;
+	if (Mode != EStridesTerrainCollisionDiag::Normal || Deferred.IsEmpty()) return;
 	LLM_SCOPE_BYTAG(Strides_Collision);
 	for (const int32 S : Deferred)
 		if (FProcMeshSection* P = C->GetProcMeshSection(S)) P->bEnableCollision = true;

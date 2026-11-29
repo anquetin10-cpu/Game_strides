@@ -116,9 +116,10 @@ public:
 	// Test Strides.Scenario.Jump.Fantome seulement (absent du Shipping) : faux = comportement du web (passage gardé), pour
 	// rejouer le défaut avant / après dans le même moteur.
 	bool bEntryPassResetForTest = true;
-	// Test Strides.Scenario.RefusAReboursCadence seulement (lot M3) : faux = comportement d'avant le correctif (refus non
-	// compté en épreuve : cadence gardée), pour rejouer le défaut avant / après dans le même moteur.
-	bool bAnyRefusalStopsForTest = true;
+	// Test Strides.Scenario.RefusAReboursCadence seulement : faux = règle du web, celle du jeu (refus non compté en épreuve :
+	// cadence gardée, courses.js:243-245) ; vrai = option n° 46 de plan.md (tout refus remet la cadence à 0), non retenue
+	// tant que Julien ne l'a pas validée (correction finale 1 de la semaine 1), rejouée par le test pour la chiffrer.
+	bool bAnyRefusalStopsForTest = false;
 #endif
 	bool IsDemoCourseActive() const { return bDemoCourse; }
 	void ToggleDemoCourse();

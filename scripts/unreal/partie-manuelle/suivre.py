@@ -10,6 +10,12 @@
 #   mode « gps »      : suit la ligne « GPS · lieu » d'une mission (jalon J3) ; s'arrête quand elle disparaît (mission
 #                       terminée à l'arrivée).
 import ctypes, ctypes.util, os, re, subprocess, sys, time
+# NEUTRALISÉ (correction finale 1 de la semaine 1, 29/11/2026) : ce pilote poste ses événements sur le flux global
+# (CGEventPost(0, …) = kCGHIDEventTap), ce qu'interdit la règle (1) du poste partagé (incidents du 27/11 : touches
+# arrivées dans le trousseau et dans Notes). Il refuse de s'exécuter. Pilotes conformes : joueur-sur.py (ici) et les
+# pilotes de lot sous .ue-cache/travail/livraison/*/outils (CGEventPostToPid au seul pid du jeu, garde avant chaque rafale).
+import sys as _sys
+_sys.exit('%s neutralisé : flux global interdit (règle 1 du poste partagé) ; utiliser joueur-sur.py' % __file__)
 cg = ctypes.CDLL(ctypes.util.find_library('CoreGraphics'))
 cg.CGEventCreateKeyboardEvent.restype = ctypes.c_void_p
 cg.CGEventCreateKeyboardEvent.argtypes = [ctypes.c_void_p, ctypes.c_uint16, ctypes.c_bool]

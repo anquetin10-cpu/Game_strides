@@ -1099,6 +1099,10 @@ de l'`.ipa`) en J6, la partie en paquet de J4 / J3b et l'endurance de 60 min (pa
     applique à ces refus la règle du refus compté (`courses.js:265` : cadence à 0, « le cheval reste arrêté »), comme il le
     faisait déjà hors épreuve depuis J1 (choix le plus simple, aucun changement des points ni des éliminations). À valider
     par Julien ; réversible (une condition dans `AStridesHorse::TickCso`).
+    **Retiré du jeu le 29/11 (correction finale 1)** : c'est un changement de règle contre le web, en plein gel ; il relève
+    d'une décision de Julien et non d'un commit. Le jeu suit de nouveau le web (`bApplyAnyRefusal = false`) ; l'option reste
+    rejouée par `Strides.Scenario.RefusAReboursCadence` pour la chiffrer (web : 23 cabrés, cadence 2,86 gardée ; option :
+    1 cabré). **Question posée à Julien** (rapport de la correction finale 1).
 
 ## Risques
 
@@ -1166,7 +1170,7 @@ interrupteurs de diagnostic `-StridesTerrainCollision=off|deferred` (défaut inc
   contournement non signé scripté `scripts/unreal/ios/paquet-sans-signature.sh` (UBT `UE_BUILD_FROM_XCODE=1`, cuisson
   et mise en scène, `xcodebuild CODE_SIGNING_ALLOWED=NO`).
 - [C] `.app` non signés hors dépôt (`.ue-cache/travail/livraison/builds/ios-m2/`) : Development 522 268 Ko (sonde M1
-  incluse), Shipping 375 128 Ko ; Info.plist paysage seul, `Equestrian Tour`, 1.0.0, `ITSAppUsesNonExemptEncryption`
+  incluse), Shipping 375 128 Ko (remesurés à la correction finale 1 : 513 748 et 359 676 Ko, voir `ios.md` §3) ; Info.plist paysage seul, `Equestrian Tour`, 1.0.0, `ITSAppUsesNonExemptEncryption`
   false ; Shipping iOS : 0 chaîne d'outils sur 26 (`check-shipping-tools.py` accepte un `.app`), 0 Pixel Streaming.
 - Matrice verte (ctest 21/21, Automation Strides 79/79, Shipping iOS 0/26).
 - Simulateur iOS : impossible avec le moteur installé (objets moteur précompilés pour l'appareil seulement ; échec
@@ -1196,7 +1200,7 @@ les commandes de l'image ; une seule pose, au départ. Preuves légères : `preu
   donne la même boucle (ctest `scenario` : 12 cabrés en 20 s sans touche). Le web a donc la même règle : la boucle y est
   attendue aussi (déduite du code et du cœur porté contre ses oracles, **non jouée dans le navigateur : à confirmer**).
   Pas de faute de collision : le garde-fou du nez (`OVERRUN`) et les ailes sont conformes.
-- **Correctif (choix n° 46, signalé)** : tout refus remet la cadence à 0, en épreuve comme hors épreuve
+- **Correctif (choix n° 46, signalé ; RETIRÉ du jeu par la correction finale 1, en attente de la décision de Julien)** : tout refus remet la cadence à 0, en épreuve comme hors épreuve
   (`AStridesHorse::TickCso`), comme le refus compté du web (« le cheval reste arrêté : demi-tour au joystick, puis le
   cavalier reprend sa cadence »). Le portage le faisait déjà hors épreuve depuis J1. Rien d'autre ne change (refus compté,
   points, élimination). Après : 1 cabré, cadence 0, aucun épisode contre l'obstacle ([M] `Strides.Scenario.RefusAReboursCadence` :
@@ -1239,3 +1243,40 @@ non touchée (md5 `8d46a855…` identique).
 - (d) Mer `Static` : **confirmé** [P] [M] : la marée ne bouge pas la mer (relue 0,0 cm pour +111 à −375 cm demandés).
 - Matrice verte : ctest 23/23 (nouveau : `vehicules_sens`), Automation Strides 84/84 (nouveaux : `Strides.Mesure.SeaMobility`,
   `Strides.Mesure.VehicleSens`), Shipping 0 chaîne d'outils sur 33.
+
+### Correction finale 1 de la semaine 1 (29/11/2026, base `6da5880a`, après contrôle adverse final)
+
+Preuves légères : `preuves/cf1-20261129/` ; complètes : `.ue-cache/travail/livraison/cf1/` (paquets `builds/cf1`).
+- **Règle de refus remise au web** (contrôle : l'option n° 46 changeait une règle contre le web sans accord, en plein
+  gel). `AStridesHorse::TickCso` : `bApplyAnyRefusal = false` ; un refus non compté en épreuve garde la cadence comme au
+  web (`courses.js:243-245`). [M] `Strides.Scenario.RefusAReboursCadence` caractérise désormais la règle du jeu (web :
+  23 cabrés, cadence 2,86 gardée, 1 épisode contre l'obstacle) et rejoue l'option n° 46 sans l'appliquer (1 cabré). Le P1
+  « cheval resté dans l'obstacle » abordé à rebours redevient donc conforme au web ; **décision demandée à Julien**.
+- **P0 collision du relief corrigé** (cause confirmée au lot M1, permis par le gel) : cuisson unique après la dernière
+  tuile, Shipping compris ; [M] collision identique ; [P] pic 3 040 Mo au lieu de 6 381, plateau 2 983 au lieu de 6 306,
+  relief 0,46 s au lieu de 29,5 s (`memoire-semaine1.md` §6). iPhone : non mesuré.
+- **Arrivée au Prix STRIDES jouée en paquet par entrées injectées par l'agent** [P] : paquet Development `builds/cf1`,
+  CGEventPostToPid au seul pid du jeu, garde avant chaque rafale, aucun modificateur, aucune console, ni F8, ni
+  autopilote, ni scénario ; sauvegarde de l'étape P le temps des parties, celle de Julien remise (md5 `8d46a855…`).
+  Partie 5 : 10 sauts sur 10 obstacles, 0 refus, **arrivée**, bilan « 15e place », chrono 58,68 s (accordé 64 s),
+  20 points (5 barres : 1, 2, 3, 6B, 8), récompense « hors dotation », meilleur temps écrit. Vidéo
+  `paquet-dev-sauts-7-8-arrivee-25s.mp4`, bilan `paquet-dev-bilan-arrivee.jpg`, journal `partie5-*`.
+  **Cause des échecs précédents (pilote, pas le jeu), mesurée** : (1) le relevé des os n'était vidé qu'une fois par
+  seconde (âge jusqu'à ~0,2 s, 1,5 m au galop) ; (2) les appuis répétés : un appui à ~8 m part tout de suite (trop tôt,
+  faute « short », pieds au sol à la barre) et un appui contre la barre est un refus (`horse.js` startJump) ; (3) sous la
+  charge du poste (charge ~25-28, swap ~10 Go), le jeu tombe par moments à 2,5 i/s (images de 0,4 s, partie 2) : appel
+  impossible à placer sans décider image par image ; (4) le tracé recoupe le plan du 6A loin de l'obstacle (appui perdu,
+  partie 4). Pilote `scripts/unreal/partie-manuelle/cso/pilote-cf1.py` : relevé vidé à chaque image (hors Shipping), un
+  appui par obstacle décidé image par image, seulement à moins de 12 m et 3 m de l'axe. Parties 1 à 4 : départ impossible
+  (sauvegarde de Julien à pied loin du Pôle), puis éliminé au 4B (partie 2, 2,5 i/s), arrêt contre le 4B hors épreuve
+  (partie 3), refus au 6A et 6B (partie 4). Jeu à la main par Julien : **à confirmer**.
+- **Anciens pilotes neutralisés** : `entrees.py`, `cercle.py`, `suivre.py`, `viser.py`, `pilote.py` postaient sur le
+  flux global (`CGEventPost(0, …)`) : ils refusent désormais de s'exécuter (vérifié : sortie 1 avant tout événement).
+- **Mesure M2 corrigée** : `.app` iOS remesurés 513 748 / 359 676 Ko (`ios.md` §3) ; paquet iOS à reconstruire.
+- **Restent ouverts, comptés** : (b) chute à ~2 i/s après reconfiguration HDMI (cause exacte non confirmée : pas de
+  correctif) ; (c) voiture en R (correction = écart au web : décision de Julien) ; (d) mer `Static` (cause confirmée,
+  correctif proposé pour la semaine 2 avec vérification de l'estran) ; croissance lente ~8-12 Mo/min (cause non
+  identifiée) ; M3 : seul l'oxer 6B est reproduit de façon déterministe (mur 5 et oxer 1 de l'étape P non reproduits) ;
+  M4 (a) plantage LLM non reproduit (0 sur 60).
+- Matrice verte (paquets et éditeur de ce commit) : oracles à jour, ctest 23/23, Automation Strides 84/84, Shipping Mac
+  0 chaîne d'outils sur 33 (`StridesAnimLog=` compris). Une attente « Waiting for ZenServer », franchie (0 blocage).

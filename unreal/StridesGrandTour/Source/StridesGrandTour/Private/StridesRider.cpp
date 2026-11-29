@@ -160,7 +160,9 @@ void AStridesRider::WriteAnimLog(float Dt)
 	L += FString::Printf(TEXT(",%.2f,%.2f,%.2f,%.3f,%.3f,%.0f,%.0f,%.3f\n"), Seat.X, Seat.Y, Seat.Z, SeatPitch, HSpeed, Gait, Jump, DDeg);
 	const FTCHARToUTF8 U(*L);
 	AnimLog->Serialize((void*)U.Get(), U.Length());
-	if (FMath::Fmod(AnimLogT, 1.0) < Dt) AnimLog->Flush();
+	// Vidé à chaque image (correction finale 1) : le pilote d'entrées de l'agent lit la dernière ligne pour viser l'appel ;
+	// vidé une fois par seconde, la ligne lue avait jusqu'à ~0,2 s de retard (1,5 m au galop). Relevé hors Shipping.
+	AnimLog->Flush();
 }
 #endif
 

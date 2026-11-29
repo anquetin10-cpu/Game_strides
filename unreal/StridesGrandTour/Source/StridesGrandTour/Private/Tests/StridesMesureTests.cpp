@@ -1,9 +1,9 @@
 // Lot M1 (instrumentation mémoire, unreal/docs/livraison/memoire-semaine1.md) : vérifications dans le moteur.
 //  - Strides.Mesure.MemoryProbe : la sonde lit Content/Data/mesure/memoire.json, écrit l'en-tête attendu, une ligne par
 //    repère et par échantillon, avec phys_footprint (task_vm_info) et les statistiques de l'allocateur renseignés.
-//  - Strides.Mesure.TerrainCollisionDiag : sans option, le mode du relief est Normal (comportement inchangé) ; les
+//  - Strides.Mesure.TerrainCollisionDiag : sans option, le mode du relief est Normal (cuisson unique, correction finale 1) ; les
 //    interrupteurs de DIAGNOSTIC font ce qu'ils disent sur un vrai UProceduralMeshComponent dans un monde : Normal et
-//    Deferred donnent la même collision (traces verticales qui touchent chaque tuile, aucune sur la section lointaine),
+//    PerTile (ancienne cuisson tuile par tuile) donnent la même collision (traces verticales qui touchent chaque tuile, aucune sur la section lointaine),
 //    Off n'en donne aucune.
 // Ce ne sont pas des mesures : les mesures sont faites dans le paquet Development (rapport du lot M1).
 #include "Misc/AutomationTest.h"
@@ -63,7 +63,8 @@ bool FStridesMesureTerrainDiagTest::RunTest(const FString&)
 	using M = EStridesTerrainCollisionDiag;
 	TestTrue(TEXT("sans option : Normal"), StridesMemoryProbe::ParseTerrainCollisionDiag(TEXT("-unattended -nullrhi")) == M::Normal);
 	TestTrue(TEXT("off"), StridesMemoryProbe::ParseTerrainCollisionDiag(TEXT("-StridesTerrainCollision=off")) == M::Off);
-	TestTrue(TEXT("deferred"), StridesMemoryProbe::ParseTerrainCollisionDiag(TEXT("-StridesTerrainCollision=Deferred")) == M::Deferred);
+	TestTrue(TEXT("pertile"), StridesMemoryProbe::ParseTerrainCollisionDiag(TEXT("-StridesTerrainCollision=PerTile")) == M::PerTile);
+	TestTrue(TEXT("deferred (nom du lot M1) : comportement du jeu"), StridesMemoryProbe::ParseTerrainCollisionDiag(TEXT("-StridesTerrainCollision=deferred")) == M::Normal);
 	TestTrue(TEXT("valeur inconnue : Normal"), StridesMemoryProbe::ParseTerrainCollisionDiag(TEXT("-StridesTerrainCollision=autre")) == M::Normal);
 	TestTrue(TEXT("ligne de commande de la matrice : Normal"), StridesMemoryProbe::TerrainCollisionDiag() == M::Normal);
 
@@ -118,10 +119,10 @@ bool FStridesMesureTerrainDiagTest::RunTest(const FString&)
 	TestEqual(TEXT("Normal : 4 tuiles touchées"), Hits, 4);
 	TestEqual(TEXT("Normal : section lointaine sans collision"), Far, 0);
 	TestEqual(TEXT("Normal : 4 sections à collision"), Sec, 4);
-	Build(M::Deferred, Hits, Far, Sec);
-	TestEqual(TEXT("Deferred : 4 tuiles touchées (même collision que Normal)"), Hits, 4);
-	TestEqual(TEXT("Deferred : section lointaine sans collision"), Far, 0);
-	TestEqual(TEXT("Deferred : 4 sections à collision"), Sec, 4);
+	Build(M::PerTile, Hits, Far, Sec);
+	TestEqual(TEXT("PerTile (ancien) : 4 tuiles touchées (même collision que Normal)"), Hits, 4);
+	TestEqual(TEXT("PerTile (ancien) : section lointaine sans collision"), Far, 0);
+	TestEqual(TEXT("PerTile (ancien) : 4 sections à collision"), Sec, 4);
 	Build(M::Off, Hits, Far, Sec);
 	TestEqual(TEXT("Off : aucune tuile touchée"), Hits, 0);
 	TestEqual(TEXT("Off : aucune section à collision"), Sec, 0);

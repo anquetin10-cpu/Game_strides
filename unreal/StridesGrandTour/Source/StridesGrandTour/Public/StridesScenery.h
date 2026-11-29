@@ -29,7 +29,7 @@ public:
 	UPROPERTY() TObjectPtr<class UStaticMeshComponent> SeaMesh;
 
 	// Lot M1 : création d'une section du relief selon l'interrupteur de diagnostic de la collision (Normal = comportement
-	// du jeu), et fin de construction (Deferred : une seule cuisson). Publiques pour Strides.Mesure.TerrainCollisionDiag.
+	// du jeu), et fin de construction (Normal : une seule cuisson). Publiques pour Strides.Mesure.TerrainCollisionDiag.
 	static void AddTerrainSection(UProceduralMeshComponent* C, int32 Section, const TArray<FVector>& V, const TArray<int32>& T,
 		const TArray<FVector>& Nrm, const TArray<FVector2D>& UV0, const TArray<FVector2D>& UV1, const TArray<FProcMeshTangent>& Tan,
 		bool bCollide, EStridesTerrainCollisionDiag Mode, TArray<int32>& Deferred);
