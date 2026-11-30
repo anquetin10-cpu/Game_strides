@@ -64,8 +64,14 @@ void AStridesWorldDirector::BuildWorld()
 	PoleDesign.z += Data->PoleArena.Y;
 	PoleCourse->Build(PoleDesign, *Data);
 	// Jalon J4 (correction) : arène couverte du Grand Prix de Paris Indoor (région de Paris, 4 km à l'est).
+	// Semaine 2, lot S5 (mesure du pilote de streaming de Paris) : repères de la sonde (inertes sans -StridesMemProbe, vides
+	// en Shipping) autour de la construction de l'arène.
 	if (Data->Paris())
+	{
+		StridesMemoryProbe::Mark(TEXT("paris_arene_debut"));
 		if (AStridesParisVenue* PV = GetWorld()->SpawnActor<AStridesParisVenue>()) PV->Build(*Data);
+		StridesMemoryProbe::Mark(TEXT("paris_arene_fin"));
+	}
 	// Jalon J3b : véhicules conduisibles du web (world.js parkedVehicles, Truck du Val) ; boîtes de collision du Pôle
 	// déplacées avec eux.
 	if (Data->Vehicles())

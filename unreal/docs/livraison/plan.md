@@ -1423,3 +1423,17 @@ Preuves légères : `preuves/s4-20261130/` ; complètes : `.ue-cache/travail/liv
   `Strides.Mesure.LancementDiag`, `check-shipping-tools.py` (2 chaînes de plus), banc `lancements.sh` (attente de « Starting
   Game » : un SIGTERM pendant l'initialisation fait planter l'arrêt dans le moteur, P3 à confirmer en Shipping),
   `ips-lancements.py`.
+
+### Lot S5 — Paris comme pilote de streaming, mesure d'abord (30/11/2026, base `b7da6f28`, rapport `streaming-paris.md`)
+
+- **Inventaire** : Paris ne charge aucune ressource propre (aucun `uasset`, seul `paris_gp.json`) ; l'arène est faite de
+  76 blocs du cube du moteur, 76 matériaux dynamiques et 8 lumières, plus 18 obstacles, construits à chaque partie.
+- **Mesuré [M]** `Strides.Mesure.ParisInventaire` : 340 objets, 0 vivant après destruction et ramasse-miettes, 3 cycles.
+- **Mesuré [P]** (paquet Development, scénario `s5-paris-zone` rejoué 3 fois à l'identique, aucune entrée injectée) :
+  construction 7 à 9 ms et ~1,7 Mo ; entrée et sortie de zone sans effet mesurable (retenu après sortie −9,9 / +10,6 /
+  −7,2 Mo : bruit ; seuil ≤ 20 Mo tenu) ; GPU 22 ms dedans comme dehors.
+- **Décision** : aucun streaming écrit (rien à charger) ; plan chiffré (~3 jours) déclenché par le remplacement de la
+  silhouette provisoire de Paris (choix n° 35) ou une zone au-delà de ~50 Mo sur iPhone.
+- **Changé [C][M]** : repères de sonde `paris_*` et `scenario` (inertes, absents du Shipping, cherchés par
+  `check-shipping-tools.py`), test, scénario, `paris-zone.py`. Décisions de gameplay reportées : inchangées (voir plus haut).
+

@@ -18,6 +18,14 @@
 #include "StridesLancementDiag.h"
 #include "StridesMemoryProbe.h"
 #include "StridesScenery.h"
+#include "StridesParisVenue.h"
+#include "StridesFence.h"
+#include "StridesDataSubsystem.h"
+#include "StridesCore/Paris.h"
+#include "Components/StaticMeshComponent.h"
+#include "Components/PointLightComponent.h"
+#include "Materials/MaterialInstanceDynamic.h"
+#include "UObject/UObjectIterator.h"
 
 #if WITH_DEV_AUTOMATION_TESTS && STRIDES_MEMORY_PROBE
 
@@ -135,6 +143,91 @@ bool FStridesMesureTerrainDiagTest::RunTest(const FString&)
 	Build(M::Off, Hits, Far, Sec);
 	TestEqual(TEXT("Off : aucune tuile touchée"), Hits, 0);
 	TestEqual(TEXT("Off : aucune section à collision"), Sec, 0);
+	GI->Shutdown();
+	if (World)
+	{
+		GEngine->DestroyWorldContext(World);
+		World->DestroyWorld(false);
+	}
+	GI->RemoveFromRoot();
+	return true;
+}
+
+// Semaine 2, lot S5 (pilote de streaming de Paris, unreal/docs/livraison/streaming-paris.md) : inventaire et preuve de
+// libération de ce que le jeu construit pour Paris. Ce n'est pas un chargement : l'arène et ses 18 obstacles sont des
+// boîtes du cube du moteur (aucune ressource propre à Paris) construites à chaque partie. Le test compte les objets créés
+// (composants, matériaux dynamiques, lumières, obstacles), mesure le temps de construction et la mémoire des objets
+// (GetResourceSizeBytes, exclusif), puis détruit le tout, passe le ramasse-miettes et vérifie que plus aucun de ces objets
+// n'existe ; trois cycles, pour voir qu'une reconstruction ne retient rien. Mémoire du processus (-nullrhi : sans GPU)
+// relevée à titre indicatif ; la mesure qui fait foi est faite dans le paquet (repères paris_* de la sonde).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStridesMesureParisTest, "Strides.Mesure.ParisInventaire", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
+bool FStridesMesureParisTest::RunTest(const FString&)
+{
+	UGameInstance* GI = NewObject<UGameInstance>(GEngine);
+	GI->AddToRoot();
+	GI->InitializeStandalone(TEXT("StridesMesureParis"));
+	UWorld* World = GI->GetWorld();
+	const UStridesDataSubsystem* Data = GI->GetSubsystem<UStridesDataSubsystem>();
+	const strides::ParisGpData* PD = Data ? Data->Paris() : nullptr;
+	TestNotNull(TEXT("données de Paris (paris_gp.json)"), PD);
+	auto Footprint = [] { return double(FPlatformMemory::GetStats().UsedPhysical) / (1024.0 * 1024.0); };
+	auto Count = [](UClass* C) { int32 N = 0; for (FThreadSafeObjectIterator It(C); It; ++It) if (!It->HasAnyFlags(RF_ClassDefaultObject | RF_ArchetypeObject)) N++; return N; };
+	double Base = 0;
+	for (int32 Cycle = 0; PD && Cycle < 3; Cycle++)
+	{
+		CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS, true);
+		const int32 Smc0 = Count(UStaticMeshComponent::StaticClass()), Mid0 = Count(UMaterialInstanceDynamic::StaticClass());
+		const int32 Light0 = Count(UPointLightComponent::StaticClass()), Fence0 = Count(AStridesFence::StaticClass());
+		const double Before = Footprint();
+		if (Cycle == 0) Base = Before;
+		const double T0 = FPlatformTime::Seconds();
+		AStridesParisVenue* PV = World->SpawnActor<AStridesParisVenue>();
+		PV->Build(*Data);
+		const double TVenue = FPlatformTime::Seconds();
+		TArray<AStridesFence*> Fences;
+		auto Add = [&](const strides::ParisFenceData& F, double W)
+		{
+			AStridesFence* Fe = World->SpawnActor<AStridesFence>();
+			Fe->Setup(UTF8_TO_TCHAR(F.label.c_str()), UTF8_TO_TCHAR(F.kind.c_str()), F.h, F.spread, F.x, F.z, F.rot, F.num, W);
+			Fences.Add(Fe);
+		};
+		for (const strides::ParisFenceData& F : PD->sprint.fences) Add(F, 3.8);
+		for (const strides::ParisFenceData& F : PD->gp.fences) Add(F, 3.8);
+		for (const strides::ParisFenceData& F : PD->warm) Add(F, 3.4);
+		const double T1 = FPlatformTime::Seconds();
+		const double After = Footprint();
+		// Objets créés pour Paris et leur taille (exclusive : le cube et le matériau du moteur, partagés, ne sont pas comptés).
+		TArray<TWeakObjectPtr<UObject>> Made;
+		int64 Bytes = 0;
+		auto Collect = [&](AActor* A)
+		{
+			Made.Add(A);
+			Bytes += A->GetResourceSizeBytes(EResourceSizeMode::Exclusive);
+			ForEachObjectWithOuter(A, [&](UObject* O) { Made.Add(O); Bytes += O->GetResourceSizeBytes(EResourceSizeMode::Exclusive); }, true);
+		};
+		Collect(PV);
+		for (AStridesFence* Fe : Fences) Collect(Fe);
+		const int32 Smc = Count(UStaticMeshComponent::StaticClass()) - Smc0, Mid = Count(UMaterialInstanceDynamic::StaticClass()) - Mid0;
+		const int32 Lights = Count(UPointLightComponent::StaticClass()) - Light0, NFences = Count(AStridesFence::StaticClass()) - Fence0;
+		AddInfo(FString::Printf(TEXT("Paris cycle %d : arène %d blocs en %.1f ms, 18 obstacles en %.1f ms ; %d composants de maillage, %d matériaux dynamiques, %d lumières, %d obstacles, %d objets, %.2f Mo d'objets (exclusif) ; mémoire du processus %+.1f Mo"),
+			Cycle + 1, PV->PartCount(), (TVenue - T0) * 1000.0, (T1 - TVenue) * 1000.0, Smc, Mid, Lights, NFences, Made.Num(), double(Bytes) / (1024.0 * 1024.0), After - Before));
+		TestEqual(TEXT("arène : 76 blocs (paris.js aux cotes de sites.js)"), PV->PartCount(), 76);
+		TestEqual(TEXT("arène : 8 projecteurs"), Lights, 8);
+		TestEqual(TEXT("18 obstacles (Sprint 7, Grand Prix 9, paddock 2)"), NFences, 18);
+		TestTrue(TEXT("au moins un matériau dynamique par bloc"), Mid >= 76);
+		// Libération : destruction, ramasse-miettes, plus aucun objet de Paris.
+		PV->Destroy();
+		for (AStridesFence* Fe : Fences) Fe->Destroy();
+		Fences.Reset();
+		CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS, true);
+		int32 Alive = 0;
+		for (const TWeakObjectPtr<UObject>& W : Made) Alive += W.IsValid() ? 1 : 0;
+		TestEqual(FString::Printf(TEXT("cycle %d : aucun objet de Paris après destruction et ramasse-miettes"), Cycle + 1), Alive, 0);
+		TestEqual(TEXT("composants de maillage revenus au compte de départ"), Count(UStaticMeshComponent::StaticClass()), Smc0);
+		TestEqual(TEXT("matériaux dynamiques revenus au compte de départ"), Count(UMaterialInstanceDynamic::StaticClass()), Mid0);
+		const double Released = Footprint();
+		AddInfo(FString::Printf(TEXT("Paris cycle %d : après destruction %+.1f Mo par rapport à avant la construction, %+.1f Mo depuis le premier cycle"), Cycle + 1, Released - Before, Released - Base));
+	}
 	GI->Shutdown();
 	if (World)
 	{

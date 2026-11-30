@@ -1,0 +1,61 @@
+{
+ "paris_obstacles": {
+  "duree_ms": 3.0,
+  "footprint_mb": 0.6,
+  "llm_total_mb": 0.14,
+  "llm_strides_monde_mb": 0.08
+ },
+ "paris_arene": {
+  "duree_ms": 5.0,
+  "footprint_mb": 1.1,
+  "llm_total_mb": 0.0,
+  "llm_strides_monde_mb": 0.14
+ },
+ "avant": {
+  "reperes": 20,
+  "x": [
+   3650,
+   3783
+  ],
+  "footprint_mb_debut": 2240.3,
+  "footprint_mb_fin": 3044.3,
+  "footprint_mb_max": 3062.3,
+  "jeu_rendu_gpu_ms_medianes": [
+   2.46,
+   23.02,
+   22.14
+  ]
+ },
+ "dans": {
+  "reperes": 36,
+  "x": [
+   3791,
+   4071
+  ],
+  "footprint_mb_debut": 3044.3,
+  "footprint_mb_fin": 3048.1,
+  "footprint_mb_max": 3096.0,
+  "jeu_rendu_gpu_ms_medianes": [
+   2.55,
+   22.09,
+   22.19
+  ]
+ },
+ "apres": {
+  "reperes": 24,
+  "x": [
+   4079,
+   4263
+  ],
+  "footprint_mb_debut": 3046.7,
+  "footprint_mb_fin": 3037.1,
+  "footprint_mb_max": 3085.1,
+  "jeu_rendu_gpu_ms_medianes": [
+   2.27,
+   20.62,
+   20.98
+  ]
+ },
+ "retenu_apres_sortie_mb": -7.2,
+ "entree_mb": 3.8
+}

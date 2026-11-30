@@ -8,6 +8,7 @@
 #include "StridesSaveSubsystem.h"
 #include "StridesProgressionSubsystem.h"
 #include "StridesHorse.h"
+#include "StridesMemoryProbe.h"
 #include "StridesRider.h"
 #include "StridesVehicle.h"
 #include "StridesPlayerController.h"
@@ -20,6 +21,8 @@ void AStridesCourse::BuildParis(const UStridesDataSubsystem& Data)
 {
 	const strides::ParisGpData* P = Data.Paris();
 	if (!P) return;
+	// Semaine 2, lot S5 : repères de la sonde (inertes sans -StridesMemProbe, vides en Shipping) autour des 18 obstacles.
+	StridesMemoryProbe::Mark(TEXT("paris_obstacles_debut"));
 	// obstacles.js:204-220 : les deux tracés à 1,45 m hors épreuve (heights(1.45)), 3,8 m de large ; paddock : vertical
 	// à 1,30 m et oxer à 1,25 m, 3,4 m de large.
 	auto Add = [&](const strides::ParisFenceData& F, const TCHAR* Course, double W)
@@ -43,6 +46,7 @@ void AStridesCourse::BuildParis(const UStridesDataSubsystem& Data)
 	CoreStates = strides::csoFenceStates(CoreObstacles);
 	ShowParisCourse(TEXT("paris_gp"));
 	UE_LOG(LogTemp, Display, TEXT("Strides Paris : %d obstacles posés (Sprint %d, Grand Prix %d, paddock %d)"), NumParisFences, (int32)P->sprint.fences.size(), (int32)P->gp.fences.size(), (int32)P->warm.size());
+	StridesMemoryProbe::Mark(TEXT("paris_obstacles_fin"));
 }
 
 int32 AStridesCourse::ParisFenceStart(const FString& Course) const

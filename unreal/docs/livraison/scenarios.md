@@ -67,6 +67,8 @@ marge écrite, l'écart mesuré figure dans le rapport du lot M3 (`plan.md`).
   `j4-p1-6b`).
 - `j4-s3-vertical1` (lot S3) : reproduction du « nez entre les barres de l'obstacle 1 » (vertical abordé de face sans SAUT ;
   refus compté, arrêt ; rien 10 s, puis gauche 4 s et avant 2 s).
+- `s5-paris-zone` (lot S5) : traversée de la zone de Paris au galop, au nord de la salle, d'ouest en est (mesure du pilote
+  de streaming avec `-StridesMemProbe` : repère « scenario » toutes les 30 images ; `streaming-paris.md`).
 
 Tests : ctest `scenario` (format, curseur, enregistreur, état final, détecteur, boucle de refus mesurée dans le cœur, fichiers
 livrés, rejeu dans le cœur de `j4-s3-mur5` et `j4-s3-vertical1`), Automation `Strides.Scenario.RunnerFiles`, `Strides.Scenario.RunnerReplay`, `Strides.Scenario.RefusAReboursCadence`.

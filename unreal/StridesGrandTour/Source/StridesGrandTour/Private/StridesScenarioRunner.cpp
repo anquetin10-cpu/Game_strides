@@ -23,6 +23,7 @@
 #include "StridesRider.h"
 #include "StridesSaveSubsystem.h"
 #include "StridesUnits.h"
+#include "StridesMemoryProbe.h"
 #endif
 
 AStridesScenarioRunner::AStridesScenarioRunner()
@@ -408,6 +409,9 @@ void AStridesScenarioRunner::StepFrame()
 		P->AddTickPrerequisiteActor(this);
 	}
 	else Sample();
+	// Semaine 2, lot S5 : repère de la sonde mémoire toutes les 30 images (1 s de jeu au pas fixe), index = image, pour
+	// rapprocher la mémoire de la position du scénario. Inerte sans -StridesMemProbe.
+	if (Frame % 30 == 0) StridesMemoryProbe::Mark(TEXT("scenario"), Frame);
 	if (StopFrame >= 0 && Frame >= StopFrame) { Finish(TEXT("condition d'arrêt atteinte")); return; }
 	if (Frame >= S.maxFrames) { Finish(TEXT("maxFrames atteint")); return; }
 	TArray<strides::ScenarioInput> In;

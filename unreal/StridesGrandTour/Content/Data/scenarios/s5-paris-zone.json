@@ -1,0 +1,10 @@
+{"schema": "strides.scenario/1",
+ "id": "s5-paris-zone",
+ "doc": "Lot S5 (semaine 2) : mesure du pilote de streaming de Paris. Départ à l'ouest de la zone de Paris (paris.js bounds : x 3785 à 4072, z -92 à 92), au nord de la salle (z = 60) ; cadence au clavier vers l'est, le long de la salle, sortie de la zone à l'est. Aucune mission, aucune épreuve : la zone est traversée seulement, pour lire la mémoire et le temps d'image (sonde -StridesMemProbe) avant, dans et après la zone.",
+ "recordedBy": "écrit à la main (lot S5)",
+ "seed": 20261130, "dt": 0.033333333333333333, "maxFrames": 2400, "stop": "frames", "endWait": 0,
+ "start": {"kind": "pole-post", "x": 3650, "z": 60, "h": 1.5707963267948966},
+ "tolerance": {"pos": 0.05, "heading": 0.01, "speed": 0.05},
+ "inputs": [
+  [10, "KeyW", 1], [160, "KeyW", 0]
+ ]}

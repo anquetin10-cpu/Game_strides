@@ -43,6 +43,8 @@ CHAINES = [
     # Semaine 2, lot S4 : interrupteur de diagnostic du plantage au lancement (course LLM), Mac hors Shipping ; l'option est
     # lue dans argv brut, donc en UTF-8 (cherchée aussi en UTF-16/32) ; message du bilan au journal.
     '-StridesCourseLLM', 'Strides course LLM',
+    # Semaine 2, lot S5 : repères de la sonde autour de la construction de Paris (Mark vide en Shipping).
+    'paris_arene_debut', 'paris_obstacles_debut',
 ]
 
 

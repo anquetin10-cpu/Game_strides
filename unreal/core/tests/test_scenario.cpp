@@ -341,7 +341,7 @@ static void testProbe() {
 
 static void testGameScenarios(const std::string& data) {
   // Scénarios livrés avec le jeu : lisibles, stables à l'écriture, entrées appariées (chaque appui relâché).
-  for (const char* id : {"j4-prix-strides", "j4-p1-6b", "j4-s3-mur5", "j4-s3-vertical1"}) {
+  for (const char* id : {"j4-prix-strides", "j4-p1-6b", "j4-s3-mur5", "j4-s3-vertical1", "s5-paris-zone"}) {
     const std::string path = data + "/scenarios/" + id + ".json";
     const std::string text = readFile(path);
     CHECK(!text.empty(), "%s absent", path.c_str());
