@@ -7,6 +7,6 @@ public class StridesGrandTourEditorTarget : TargetRules
 		Type = TargetType.Editor;
 		DefaultBuildSettings = BuildSettingsVersion.Latest;
 		IncludeOrderVersion = EngineIncludeOrderVersion.Latest;
-		ExtraModuleNames.AddRange(new string[] { "StridesGrandTour", "StridesCore" });
+		ExtraModuleNames.AddRange(new string[] { "StridesGrandTour", "StridesCore", "StridesGrandTourEditor" });
 	}
 }

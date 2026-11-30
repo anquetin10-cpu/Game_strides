@@ -15,6 +15,7 @@
 #include "Components/VerticalBoxSlot.h"
 #include "Engine/Texture2D.h"
 #include "Styling/CoreStyle.h"
+#include "StridesTitleData.h"
 
 namespace
 {
@@ -28,6 +29,8 @@ const FLinearColor Gold = FLinearColor::FromSRGBColor(FColor::FromHex(TEXT("b895
 const FLinearColor Line2 = FLinearColor(0.0034f, 0.0034f, 0.0027f, 0.14f);                   // --st-line-2
 
 FSlateFontInfo Font(const TCHAR* Face, float Px) { return FCoreStyle::GetDefaultFontStyle(Face, Px * 0.75f); }
+// Lot T2 : jeton de couleur des textes fixes (Content/Data/title_screen.json, validé par StridesCore/TitleScreen).
+FLinearColor TokenColor(const FString& Token) { return Token == TEXT("text-2") ? Text2 : Token == TEXT("text-3") ? Text3 : Text1; }
 }  // namespace
 
 void UStridesTitleScreen::NativeOnInitialized()
@@ -70,8 +73,13 @@ void UStridesTitleScreen::Build()
 	CS->SetAlignment(FVector2D(0, .5f));
 	CS->SetPosition(FVector2D(56, 0));
 	CS->SetAutoSize(true);
-	auto AddText = [this](UVerticalBox* Box, const FString& S, const FSlateFontInfo& F, const FLinearColor& C, float Top, float WrapW = 0) {
-		UTextBlock* T = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass());
+	// Lot T2 (essai text-first) : textes fixes lus dans la DataTable générée depuis Content/Data/title_screen.json
+	// (StridesTitleData) ; la structure de l'écran, l'avertissement et les boutons restent dans ce code.
+	TMap<FString, FStridesTitleTextRow> Texts;
+	TArray<FString> TextErrors;
+	StridesTitleData::Load(Texts, TextErrors);
+	auto AddText = [this](UVerticalBox* Box, const FString& S, const FSlateFontInfo& F, const FLinearColor& C, float Top, float WrapW = 0, FName WidgetName = NAME_None) {
+		UTextBlock* T = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), WidgetName);
 		T->SetText(FText::FromString(S));
 		T->SetFont(F);
 		T->SetColorAndOpacity(FSlateColor(C));
@@ -80,23 +88,30 @@ void UStridesTitleScreen::Build()
 		VS->SetPadding(FMargin(0, Top, 0, 0));
 		return T;
 	};
+	auto AddRow = [&](UVerticalBox* Box, const TCHAR* Id) {
+		const FStridesTitleTextRow R = Texts.FindRef(Id);
+		return AddText(Box, R.Text, Font(*R.Face, R.Size), TokenColor(R.Color), R.PadTop, R.Wrap, FName(FString(TEXT("Txt_")) + Id));
+	};
 	// screens.js gameTitle(t('LE MONDE ÉQUESTRE EN MONDE OUVERT')) : CONFIG.title en police d'affichage, sous-titre mono.
-	AddText(TitleCol, TEXT("EQUESTRIAN TOUR"), Font(TEXT("Bold"), 72), Text1, 0);
-	AddText(TitleCol, TEXT("LE MONDE ÉQUESTRE EN MONDE OUVERT"), Font(TEXT("Regular"), 12), Text3, 12);
+	AddRow(TitleCol, TEXT("title"));
+	AddRow(TitleCol, TEXT("subtitle"));
 	// appMention : « Application intégrée » + logo Strides (nom écrit), texte.
-	AddText(TitleCol, TEXT("APPLICATION INTÉGRÉE · STRIDES"), Font(TEXT("Bold"), 10), Text3, 16);
-	AddText(TitleCol, TEXT("Avec l’application Strides intégrée au téléphone du personnage — missions et paiements fictifs dans le jeu."), Font(TEXT("Regular"), 11.5f), Text2, 5, 300);
+	AddRow(TitleCol, TEXT("app_kicker"));
+	AddRow(TitleCol, TEXT("app_text"));
 	Notice = AddText(TitleCol, FString(), Font(TEXT("Regular"), 12), FLinearColor(.55f, .12f, .08f), 14, 320);
 	Menu = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass(), TEXT("TitleMenu"));
 	UVerticalBoxSlot* MS = TitleCol->AddChildToVerticalBox(Menu);
 	MS->SetPadding(FMargin(0, 24, 0, 0));
 	// Pied de page (pointeur fin) : rappel du clavier du web.
 	Foot = WidgetTree->ConstructWidget<UTextBlock>(UTextBlock::StaticClass(), TEXT("TitleFoot"));
-	Foot->SetText(FText::FromString(TEXT("Clavier : ZQSD/WASD = galop (Ctrl trot, Alt pas) · Espace = saut · Maj = boost (grand galop) · E = action · P = téléphone")));
-	Foot->SetFont(Font(TEXT("Regular"), 11.5f));
-	Foot->SetColorAndOpacity(FSlateColor(Text3));
-	Foot->SetAutoWrapText(true);
-	Foot->SetWrapTextAt(560);
+	{
+		const FStridesTitleTextRow R = Texts.FindRef(TEXT("foot"));
+		Foot->SetText(FText::FromString(R.Text));
+		Foot->SetFont(Font(*R.Face, R.Size));
+		Foot->SetColorAndOpacity(FSlateColor(TokenColor(R.Color)));
+		Foot->SetAutoWrapText(R.Wrap > 0);
+		Foot->SetWrapTextAt(R.Wrap);
+	}
 	UCanvasPanelSlot* FS = Root->AddChildToCanvas(Foot);
 	FS->SetAnchors(FAnchors(0, 1));
 	FS->SetAlignment(FVector2D(0, 1));
@@ -112,15 +127,15 @@ void UStridesTitleScreen::Build()
 	CardS->SetAutoSize(true);
 	UVerticalBox* CardBox = WidgetTree->ConstructWidget<UVerticalBox>(UVerticalBox::StaticClass());
 	SetupCard->SetContent(CardBox);
-	AddText(CardBox, TEXT("TON PROFIL STRIDES · VERSION JEU"), Font(TEXT("Bold"), 10), Text3, 0);
-	AddText(CardBox, TEXT("Qui monte en selle ?"), Font(TEXT("Bold"), 28), Text1, 4);
-	AddText(CardBox, TEXT("Prénom"), Font(TEXT("Regular"), 13), Text2, 16);
+	AddRow(CardBox, TEXT("setup_kicker"));
+	AddRow(CardBox, TEXT("setup_title"));
+	AddRow(CardBox, TEXT("setup_name"));
 	{
 		UButton* B = MakeButton(TEXT("name"), Name, false);
 		CardBox->AddChildToVerticalBox(B)->SetPadding(FMargin(0, 6, 0, 0));
 		NameText = Labels.FindRef(TEXT("name"));
 	}
-	AddText(CardBox, TEXT("Personnage"), Font(TEXT("Regular"), 13), Text2, 14);
+	AddRow(CardBox, TEXT("setup_avatar"));
 	UHorizontalBox* Seg = WidgetTree->ConstructWidget<UHorizontalBox>(UHorizontalBox::StaticClass());
 	CardBox->AddChildToVerticalBox(Seg)->SetPadding(FMargin(0, 6, 0, 0));
 	for (const auto& [Id, L] : {TPair<FString, FString>(TEXT("avatar-f"), TEXT("Cavalière")), TPair<FString, FString>(TEXT("avatar-m"), TEXT("Cavalier"))})

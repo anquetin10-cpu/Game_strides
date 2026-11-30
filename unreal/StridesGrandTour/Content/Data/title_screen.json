@@ -1,0 +1,16 @@
+{
+ "schema": "strides.title_screen/1",
+ "source": "src/ui/screens.js showTitle et showSetup, styles.css .title-screen (textes repris de StridesTitleScreen.cpp, jalon J4-A)",
+ "doc": "Textes fixes de l'écran titre. Source de vérité du lot T2 (text-first) : toute modification passe par scripts/unreal/donnees/generer-titre.sh, qui valide (StridesCore/TitleScreen) puis régénère Content/Generated/DT_TitleScreen. size en px CSS (police Slate = px x 0,75), color = jeton du web (text, text-2, text-3), padTop et wrap en px (wrap 0 = sans retour).",
+ "texts": [
+  {"id": "title", "text": "EQUESTRIAN TOUR", "face": "Bold", "size": 72, "color": "text", "padTop": 0, "wrap": 0},
+  {"id": "subtitle", "text": "LE MONDE ÉQUESTRE EN MONDE OUVERT", "face": "Regular", "size": 12, "color": "text-3", "padTop": 12, "wrap": 0},
+  {"id": "app_kicker", "text": "APPLICATION INTÉGRÉE · STRIDES", "face": "Bold", "size": 10, "color": "text-3", "padTop": 16, "wrap": 0},
+  {"id": "app_text", "text": "Avec l’application Strides intégrée au téléphone du personnage — missions et paiements fictifs dans le jeu.", "face": "Regular", "size": 11.5, "color": "text-2", "padTop": 5, "wrap": 300},
+  {"id": "foot", "text": "Clavier : ZQSD/WASD = galop (Ctrl trot, Alt pas) · Espace = saut · Maj = boost (grand galop) · E = action · P = téléphone", "face": "Regular", "size": 11.5, "color": "text-3", "padTop": 0, "wrap": 560},
+  {"id": "setup_kicker", "text": "TON PROFIL STRIDES · VERSION JEU", "face": "Bold", "size": 10, "color": "text-3", "padTop": 0, "wrap": 0},
+  {"id": "setup_title", "text": "Qui monte en selle ?", "face": "Bold", "size": 28, "color": "text", "padTop": 4, "wrap": 0},
+  {"id": "setup_name", "text": "Prénom", "face": "Regular", "size": 13, "color": "text-2", "padTop": 16, "wrap": 0},
+  {"id": "setup_avatar", "text": "Personnage", "face": "Regular", "size": 13, "color": "text-2", "padTop": 14, "wrap": 0}
+ ]
+}

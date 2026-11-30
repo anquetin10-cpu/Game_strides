@@ -5,7 +5,8 @@
 	"Description": "Equestrian Tour (STRIDES) — portage natif du jeu web, iPhone/iPad en priorité.",
 	"Modules": [
 		{ "Name": "StridesGrandTour", "Type": "Runtime", "LoadingPhase": "Default" },
-		{ "Name": "StridesCore", "Type": "Runtime", "LoadingPhase": "PreDefault" }
+		{ "Name": "StridesCore", "Type": "Runtime", "LoadingPhase": "PreDefault" },
+		{ "Name": "StridesGrandTourEditor", "Type": "Editor", "LoadingPhase": "Default" }
 	],
 	"Plugins": [
 		{ "Name": "EnhancedInput", "Enabled": true },

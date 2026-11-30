@@ -177,3 +177,11 @@ target_sources(strides_core PRIVATE ${CORE}/Private/Scenario.cpp)
 add_executable(strides_scenario_tests tests/test_scenario.cpp)
 target_link_libraries(strides_scenario_tests strides_core)
 add_test(NAME scenario COMMAND strides_scenario_tests ${CMAKE_CURRENT_SOURCE_DIR}/../StridesGrandTour/Content/Data)
+# Semaine 3, lot T2 (essai hybride text-first) : textes fixes de l'écran titre en source texte (Content/Data/title_screen.json),
+# validés par StridesCore/TitleScreen (le même code sert au commandlet StridesTitleData qui génère la DataTable
+# Content/Generated/DT_TitleScreen, et au contrôle au chargement dans le jeu) ; identité avec les valeurs d'avant le lot et
+# refus lisible de 14 données invalides : ctest « titre » ; dans le moteur : Strides.Donnees.TitreEcran*.
+target_sources(strides_core PRIVATE ${CORE}/Private/TitleScreen.cpp)
+add_executable(strides_titre_tests tests/test_titre.cpp)
+target_link_libraries(strides_titre_tests strides_core)
+add_test(NAME titre COMMAND strides_titre_tests ${CMAKE_CURRENT_SOURCE_DIR}/../StridesGrandTour/Content/Data)
