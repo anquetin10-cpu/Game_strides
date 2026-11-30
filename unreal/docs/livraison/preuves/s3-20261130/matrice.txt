@@ -1,0 +1,14 @@
+== Oracles du web
+oracles à jour
+== Analyse mémoire (lot M1 : autotest de scripts/unreal/memoire/analyse.py)
+autotest OK pic transitoire | pic transitoire + croissance lente | niveau stable
+== ctest
+100% tests passed, 0 tests failed out of 23
+
+Total Test time (real) = 259.14 sec
+== Automation Strides
+succès : 85
+échecs : 0
+== Outils absents du Shipping
+0 chaîne(s) d'outils trouvée(s) dans le Shipping sur 41
+matrice verte

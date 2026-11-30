@@ -134,3 +134,111 @@ ordre des fenêtres, rattachement de la couche, occultation (fenêtre visible).
   lancé pendant un événement) — à confirmer si utile.
 - **Contournement opérateur possible** (non appliqué : réglage du poste, hors mandat) : empêcher la renégociation
   périodique du téléviseur (veille HDMI / CEC du téléviseur ou de macOS), ou relancer le jeu après l'événement.
+
+## S3 — Mur 5 et obstacle 1 (J4) : « cheval dans l'obstacle »
+
+Base `94be51a0`. Consigne du directeur technique : aucune correction de règle ou de physique du parcours sans
+reproduction déterministe (scénario rejoué au moins 3 fois à l'identique, cause mesurée). Preuves légères :
+`preuves/s3-20261130/` ; complètes : `.ue-cache/travail/livraison/s3/` (balayage, simulateur de trajet, exécutions du
+moteur `s3/moteur/`, paquets `builds/s3`).
+
+### 1. Relevé de l'étape P (28/11, `preuves/p2-20261128/journal-jeu-partie-n.log`)
+
+- **Mur 5** : 3 refus du 5, **tous en sens −1** (abordé par le côté réception) : 11:55:00, 11:59:29, 12:02:49. Après
+  chacun, le cheval reste en (318-320 ; −222 à −225), c'est-à-dire contre l'extrémité sud du mur (mur centré en
+  (320,03 ; −223,78), axe de saut vers l'ouest, 3,8 m de long du nord au sud), environ 70 s, 20 s et 55 s, jusqu'à ce que
+  l'agent agisse. L'abord venait du sud (z −204 → −222, x 318 → 320, ~4,3 m/s) : presque parallèle au mur.
+- **« Oxer 1 »** : l'obstacle 1 du Prix STRIDES est un **vertical** (`cso_course_pole.json` : `["J", "1", "v"]`), pas un
+  oxer ; le rapport de l'étape P l'appelait oxer. Un seul refus, 12:19:47, **en sens 1 sur l'obstacle attendu** (compté
+  4 pts), abord par l'est (cap ~ouest, 45° de l'axe de saut) ; cheval arrêté en (313,2 ; −211,6) environ 16 s, puis
+  reparti quand l'agent a tourné.
+
+### 2. Balayage dans le cœur (`s3/balayage`, 45 s de calcul, aucun moteur)
+
+Simulation du cœur seul (`csoHorseStep` puis `csoFencesUpdateHorse`, ordre de `AStridesHorse::TickCso`) sur le vrai tracé
+(départ du tracé recalé à 1 mm près sur `run.start`) avec la règle de l'épreuve du web (refus compté et cadence remise à
+0 seulement face à l'obstacle attendu, sens 1). Pour chacun des deux obstacles : sens ±1, 15 angles (0 à ±70°), 9
+décalages latéraux (0 à ±2,2 m, ailes comprises), 7 vitesses (1,5 à 7,5 m/s), 7 appels (pas de SAUT, ou SAUT à 0,3 à
+8 m de la face), refus compté ou non : **39 690 abords**, 10 s sans touche puis demi-tour (gauche 4 s) et reprise (avant
+6 s). Plus 2 037 abords presque parallèles du mur 5 par le sud (x 316,5 à 323, cap π ± 0,35, 2,5 à 6 m/s).
+
+| Obstacle, sens, règle | Refus sans saut | Boucle de cabrés | Non sorti après demi-tour + reprise | Nez au-delà de la face (max) |
+|---|---|---|---|---|
+| 1, sens 1, compté | 4 093 | 560 (refus sur un autre obstacle) | **0** | 0,671 m |
+| 1, sens 1, non compté | 4 093 | 2 733 | 1 220 | 0,733 m |
+| 1, sens −1 (jamais compté) | 3 995 | 2 509 | 1 228 | 0,733 m |
+| 5, sens 1, compté | 3 621 | 95 (refus sur un autre obstacle, ou en reprise) | **0** | 0,671 m |
+| 5, sens 1, non compté | 3 621 | 1 917 | 944 | 0,733 m |
+| 5, sens −1 (jamais compté) | 3 523 | 1 987 | 913 | 0,733 m |
+
+Lecture : **le seul mécanisme qui garde le cheval contre un obstacle est le refus non compté** (cadence gardée, comme le
+web). Un refus compté arrête le cheval (cadence 0) ; il ressort toujours après demi-tour et reprise. Le nez ne dépasse
+la face que de l'`OVERRUN` du web (0,6 m, `obstacles.js:33`) plus au plus une poussée d'image : le garde-fou ne joue que
+si le cheval avance (> 0,5 m/s), à l'arrêt il ne repousse pas (même code au web). Après un refus compté très oblique
+(50 à 70° de l'axe, au bord de l'obstacle), les épaules peuvent finir dans la boîte de l'obstacle (≥ 1 s : 386 abords du
+mur 5, au plus **0,19 m** dans ses 0,6 m d'épaisseur ; 103 abords du 1, au plus 5 mm) : même code qu'au web, le cheval en
+ressort toujours au demi-tour. Classé **P3 visuel, à confirmer** (non reproduit dans le moteur, non corrigé).
+
+### 3. Reproduction déterministe dans le moteur [M] (éditeur `-game`, `-UseFixedTimeStep -FPS=30`, 3 exécutions chacun)
+
+Deux scénarios préparés par simulation du cœur (`s3/trajet` : mêmes touches, même départ que `j4-p1-6b`, du poteau, E,
+présentation, Entrée en piste ; ligne de départ franchie, obstacle attendu : 1), sans aucune pose après le départ :
+
+- **`j4-s3-mur5`** : gauche, cadence, droite ; le cheval aborde par le sud l'extrémité du mur 5, côté réception.
+  **Refus `5` sens −1 à l'image 295**, non compté (épreuve : `started 1`, `next 1`, 0 refus, 0 point), cadence **5,55 m/s
+  gardée** ; puis **17 cabrés avant la première touche (image 1000), 23 sur l'exécution**, un toutes les ~1,45 s ; à
+  0,08-0,10 m de la face arrière, épaules toujours dehors, nez dans l'épaisseur du mur 1 à 3 images par cabré (24 images
+  avant l'image 1000) ; le cheval glisse le long du mur (u 2,0 → 0,1 m) jusqu'en **(319,3824 ; −223,3655) à l'image
+  999**, soit la position relevée à l'étape P (319 ; −223). Détecteur « contre l'obstacle 5 depuis l'image 291 ». Gauche
+  tenue à l'image 1000 : sorti à l'image 1265 (8,8 s). **3 exécutions IDENTIQUES** image par image (écart 0 m, 0 rad ;
+  `compare.py`).
+- **`j4-s3-vertical1`** : gauche, cadence, gauche ; abord du 1 par l'est (cap −1,45 rad), sans SAUT. **Refus `1` sens 1 à
+  l'image 314, compté** (4 points, 1 refus), cadence 0, un seul cabré ; cheval arrêté en **(313,2988 ; −212,2848)** (étape
+  P : 313,2 ; −211,6), épaules devant la barre, **nez 0,637 m au-delà de la barre** (s 0,577 pour une face à −0,06), dans
+  la largeur (u 0,70) : c'est le « nez entre les barres » de la capture 06 de l'étape P. Immobile jusqu'à la première
+  touche (image 614) ; gauche 4 s puis avant 2 s : demi-tour et sortie sans autre refus. **3 exécutions IDENTIQUES**.
+- Démarrages de l'éditeur : 7 lancés, 1 bloqué (journal figé à `ShaderTypesReady`, 0,2 % de CPU, App Nap probable : arrêté
+  par l'agent, relancé avec `-NSAppSleepDisabled YES`) ; aucun blocage « Waiting for ZenServer » (une attente de 55 s levée
+  seule).
+- Le cœur seul (`s3/trajet`) donne exactement les mêmes positions que le moteur à 10⁻⁴ m près (images 295, 314, 999) : la
+  simulation du cheval est bien celle du cœur ; ctest `scenario` rejoue désormais les deux scénarios dans le cœur et en
+  vérifie les chiffres (`testS3Replays`).
+
+### 4. Cause et comparaison au web
+
+- **Mur 5 : cause prouvée = règle du web, choix n° 46.** `courses.js:243-245` ignore un refus à rebours (`dir < 0`) ou
+  sur un obstacle autre que l'attendu ; seule la branche du refus compté remet la cadence à 0 (`courses.js:265`) ; pendant
+  le refus et le cabré la cadence ne se règle pas et le cheval ne tourne pas. Le portage est identique
+  (`CsoRun.cpp:402-403` ; refus, garde-fou du nez et glissade de `CsoFences.cpp:272-325` relus contre `obstacles.js:377-480`). C'est le même mécanisme que
+  l'oxer 6B du lot M3. Avec l'option n° 46 (tout refus remet la cadence à 0, **non appliquée**), le cœur donne 1 cabré et
+  le cheval arrêté (ctest). **Décision reportée par Julien : aucune correction** ; comportement du web conservé.
+- **Obstacle 1 : conforme au web.** Refus compté, arrêt, nez au plus à `OVERRUN` (0,6 m) au-delà de la face, plus ce que
+  la dernière image de freinage ajoute (0,037 m ici), comme au web (même garde-fou, même condition de vitesse). Le
+  cheval ne reste pas coincé : il attend le demi-tour demandé par le message du web (« Fais demi-tour, reprends ta
+  cadence »). Ce n'est pas un P1 ; l'aspect (tête au-delà de la barre d'un vertical) est classé **P3 visuel, à confirmer
+  par Julien**, sans correction (la changer serait un écart au web).
+- Jeu web non joué dans le navigateur pour ces deux abords : comportement déduit du code identique et du cœur porté contre
+  ses oracles (**à confirmer** dans le navigateur si utile).
+
+### 5. Paquet [P]
+
+Paquet Development `builds/s3` (cet arbre, `-UseFixedTimeStep -FPS=30`, **aucune entrée injectée** : rejeu du scénario,
+sorties dans le conteneur de l'application sandboxée puis recopiées) : `j4-s3-mur5` et `j4-s3-vertical1` **identiques à
+l'éditeur image par image** (`compare.py` : écart 0 m, 0 rad, journal identique ; `compare-paquet-*.txt`). Captures de la
+fenêtre non obtenues (`screencapture -l` refusé à ce processus : « could not create image from window ») ; les preuves sont
+les relevés image par image. Jeu à la main par Julien : **à confirmer**.
+
+### 6. Pilote d'arrivée injectée
+
+Non modifié : les preuves de S3 sont des rejeux déterministes, pas des parties injectées. Le pilote `cso/pilote-cf2.py`
+mesure déjà la fraîcheur du relevé (« fresh » : temps mural depuis la dernière ligne neuve) ; le rendre bloquant
+(attendre une ligne neuve avant de décider) reste une amélioration possible, **non faite** faute d'usage dans ce lot.
+
+### 7. Conclusion S3
+
+- **Reproduits 3 fois à l'identique [M], et une fois de plus à l'identique dans le paquet Development [P]** : mur 5 (boucle de 17 cabrés en 23 s sans touche, cheval contre la face
+  arrière, cadence 5,55 m/s gardée) et obstacle 1 (refus compté, nez 0,637 m au-delà de la barre, arrêté).
+- **Aucun écart au web** : mur 5 = règle du refus non compté (choix n° 46, décision reportée, non corrigé) ; obstacle 1 =
+  `OVERRUN` du web, pas un défaut de collision. **Aucune correction du jeu** dans ce lot.
+- Le P1 « cheval dans l'obstacle » de l'étape P est donc entièrement expliqué par le choix n° 46 (6B et mur 5) ; il ne
+  sera levé que par la décision de Julien sur ce choix.

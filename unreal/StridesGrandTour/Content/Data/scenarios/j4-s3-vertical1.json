@@ -1,0 +1,15 @@
+{"schema": "strides.scenario/1",
+ "id": "j4-s3-vertical1",
+ "doc": "Lot S3 (semaine 2) : reproduction du P1 de l'étape P « nez entre les barres de l'obstacle 1 après un refus » (refus 1, sens 1, compté 4 pts, relevé à 12:19:47, cheval resté en (313,2 ; -211,6) environ 16 s). L'obstacle 1 du Prix STRIDES est un vertical (kind v, cso_course_pole.json). Départ comme j4-p1-6b (E, présentation, Entrée en piste) ; gauche et cadence au clavier, ligne de départ franchie, gauche : abord du 1 par l'est, cap vers l'ouest, sans SAUT : refus compté. Entrées préparées dans le cœur (s3/trajet). Rien n'est touché pendant 10 s (mesure : où est le nez, le cheval reste-t-il ?), puis gauche 4 s (demi-tour) et avant 2 s (reprise de cadence), comme le demande le message du web.",
+ "recordedBy": "écrit à la main (lot S3), préparé par simulation du cœur",
+ "seed": 20261130, "dt": 0.033333333333333333, "maxFrames": 1100, "stop": "frames", "endWait": 0,
+ "start": {"kind": "pole-post", "x": 330, "z": -187, "h": 3.1415926535897931},
+ "tolerance": {"pos": 0.05, "heading": 0.01, "speed": 0.05},
+ "inputs": [
+  [5, "KeyE", 1], [6, "KeyE", 0],
+  [35, "Enter", 1], [36, "Enter", 0],
+  [36, "KeyA", 1], [39, "KeyW", 1], [76, "KeyA", 0], [114, "KeyW", 0],
+  [236, "KeyA", 1], [296, "KeyA", 0],
+  [614, "KeyA", 1], [734, "KeyA", 0],
+  [734, "KeyW", 1], [794, "KeyW", 0]
+ ]}

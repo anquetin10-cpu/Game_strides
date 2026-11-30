@@ -1,0 +1,5 @@
+{"frames": 1100, "step": "course", "started": true, "finished": false, "eliminated": false,
+ "faults": 4, "refusals": 1, "timeFaults": 0, "next": 1, "attempt": 1, "timeMs": 29067,
+ "result": "", "reward": "", "credits": 0, "reputation": 0, "record": false, "stuckEpisodes": 0,
+ "events": "obstacle:refusal 1 1",
+ "x": 362.3378484642821, "z": -217.84216968217589, "heading": 1.6839746835783593, "speed": 4.4000002294778779}

@@ -1,0 +1,4 @@
+exécution 2 contre 1 : IDENTIQUE ; écart physique max x 0 m, z 0 m, cap 0 rad, vitesse 0 m/s ; journal : identique image par image ; pas du moteur [0.033333]
+exécution 3 contre 1 : IDENTIQUE ; écart physique max x 0 m, z 0 m, cap 0 rad, vitesse 0 m/s ; journal : identique image par image ; pas du moteur [0.033333]
+référence 1 : arrivée False, éliminé False, 4 point(s), 1 refus, chrono 29067 ms, bilan «  », récompense «  », record False, 1100 images
+3 exécutions, 0 différente(s) de la référence

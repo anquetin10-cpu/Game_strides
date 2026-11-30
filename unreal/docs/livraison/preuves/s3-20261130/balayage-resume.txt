@@ -1,0 +1,10 @@
+# Lot S3 : balayage du cœur (balayage.cpp.txt), 39 690 abords. Par groupe (obstacle, sens, refus compté 1/0), abords avec
+# au moins un refus et sans saut : boucle = épisode du détecteur (5 s à < 1 m, cadence > 0) ; non sorti = encore à < 1 m
+# de la boîte après gauche 4 s + avant 6 s ; épaules dedans = >= 30 images consécutives ; nez = max au-delà de la face (m), en phase sans touche.
+('1', 1, 1) abords 6615 refus sans saut 4093 boucle 560 non sortis 0 epaules>=1s 103 nez max 0.671
+('1', 1, 0) abords 6615 refus sans saut 4093 boucle 2733 non sortis 1220 epaules>=1s 201 nez max 0.733
+('1', -1, 0) abords 6615 refus sans saut 3995 boucle 2509 non sortis 1228 epaules>=1s 274 nez max 0.733
+('5', 1, 1) abords 6615 refus sans saut 3621 boucle 95 non sortis 0 epaules>=1s 386 nez max 0.671
+('5', 1, 0) abords 6615 refus sans saut 3621 boucle 1917 non sortis 944 epaules>=1s 420 nez max 0.733
+('5', -1, 0) abords 6615 refus sans saut 3523 boucle 1987 non sortis 913 epaules>=1s 321 nez max 0.733
+# Après refus compté (épaules >= 1 s dans la boîte) : profondeur max des épaules : mur 5 0,193 m (70°, u -2,2, 6,5 m/s) ; vertical 1 0,005 m (60°, u -2,2, 3,5 m/s).

@@ -1,0 +1,65 @@
+// Lot S3 : simulation, dans le cœur, d'un scénario (touches horodatées) pour préparer les entrées d'un scénario du moteur.
+// usage : trajet <cso_course_pole.json> <scenario.json> <sortie.txt> : une ligne par image (image x z cap vitesse cadence
+// refus cabré obstacle_proche s u nez dedans nez_dedans événements).
+#include <cmath>
+#include <cstdio>
+#include <fstream>
+#include <set>
+#include <sstream>
+#include <string>
+#include <vector>
+#include "StridesCore/CsoCourse.h"
+#include "StridesCore/CsoFences.h"
+#include "StridesCore/CsoHorse.h"
+#include "StridesCore/CsoRide.h"
+#include "StridesCore/Scenario.h"
+using namespace strides;
+static std::string slurp(const char* p) { std::ifstream f(p); std::stringstream s; s << f.rdbuf(); return s.str(); }
+int main(int argc, char** argv) {
+  CourseDesign d; std::string err;
+  if (!parseCourseFile(slurp(argv[1]), d, err)) return 2;
+  const CourseTrace t = traceCourse(d);
+  const std::vector<double> H = courseHeights(d, t, 1.1);
+  std::vector<CsoObstacle> obs;
+  for (size_t i = 0; i < t.fences.size(); i++) {
+    const TraceFence& F = t.fences[i];
+    obs.push_back(makeCsoObstacle(F.kind, 330 + F.x, -224 + F.z, F.rot, H[i], 3.8, F.spread, F.label, (int)i + 1, "cso"));
+  }
+  ScenarioScript sc;
+  if (!parseScenario(slurp(argv[2]), sc, err)) { std::fprintf(stderr, "scénario : %s\n", err.c_str()); return 2; }
+  const int expected = argc >= 5 ? std::atoi(argv[4]) : 1;  // obstacle attendu (n°) pour la règle du refus compté
+  FILE* out = std::fopen(argv[3], "w");
+  CsoHorseState s;
+  s.x = sc.start.x; s.z = sc.start.z; s.heading = sc.start.h; s.hasCadence = true; s.cadence = 0;
+  std::vector<CsoFenceState> st = csoFenceStates(obs);
+  std::set<std::string> held;
+  size_t k = 0;
+  const CsoHorseParams& P = csoHorseDefaults();
+  for (int fr = 0; fr < sc.maxFrames; fr++) {
+    while (k < sc.inputs.size() && sc.inputs[k].frame <= fr) {
+      if (sc.inputs[k].down) held.insert(sc.inputs[k].code); else held.erase(sc.inputs[k].code);
+      k++;
+    }
+    const KeyboardMove m = keyboardMove(held.count("KeyW"), held.count("KeyS"), held.count("KeyD"), held.count("KeyA"), false, held.count("AltLeft"));
+    CsoFrameInput in;
+    in.dt = sc.dt; in.keyMove = m.keyMove; in.moveX = m.x; in.moveY = m.y; in.time = fr * sc.dt;
+    in.jumpPressed = held.count("Space") && false;
+    const double x0 = s.x, z0 = s.z;
+    std::vector<CsoHorseEvent> ev;
+    csoHorseStep(s, in, obs, ev, csoRideDefaults(), jumpDefaults(), P);
+    CsoUpdateHorseInput U; U.prevX = x0; U.prevZ = z0; U.time = in.time; U.csoCourse = true;
+    CsoFenceOut fo;
+    csoFencesUpdateHorse(s, obs, st, U, fo, jumpDefaults(), P, csoFenceDefaults());
+    std::string evs;
+    for (CsoHorseEvent e : ev) evs += std::string(csoHorseEventName(e)) + ";";
+    for (CsoHorseEvent e : fo.horse) evs += std::string(csoHorseEventName(e)) + ";";
+    for (const CsoFenceEvent& e : fo.events) {
+      evs += std::string(csoFenceEventName(e.kind)) + ":" + obs[e.obstacle].label + "(" + std::to_string(e.dir) + ");";
+      if (e.kind == CsoFenceEventKind::Refusal && (expected == 0 || (e.dir > 0 && obs[e.obstacle].num == expected))) s.cadence = 0;  // 0 : option n° 46 (tout refus)  // refus compté
+    }
+    const ObstacleProbe p = probeObstacles(obs, -1, s, P);
+    std::fprintf(out, "%d %.4f %.4f %.5f %.4f %.3f %d %.2f %s %.3f %.3f %.3f %.3f %d %d %s\n", fr, s.x, s.z, s.heading, s.speed, s.cadence, s.refusing, s.rearT,
+                 p.index >= 0 ? obs[p.index].label.c_str() : "-", p.dist, p.s, p.u, p.nose, (int)p.inside, (int)p.noseIn, evs.empty() ? "-" : evs.c_str());
+  }
+  return 0;
+}

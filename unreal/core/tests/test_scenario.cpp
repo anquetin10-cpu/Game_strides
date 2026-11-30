@@ -8,6 +8,7 @@
 #include <sstream>
 #include <string>
 
+#include "StridesCore/CsoCourse.h"
 #include "StridesCore/CsoFences.h"
 #include "StridesCore/CsoHorse.h"
 #include "StridesCore/CsoRide.h"
@@ -185,6 +186,126 @@ static void testRefusalLoop() {
   CHECK(reset.refuseEvents == 1, "cadence remise à 0 : un seul cabré attendu (%d)", reset.refuseEvents);
 }
 
+// Lot S3 (semaine 2) : rejeu, dans le cœur, des scénarios j4-s3-mur5 et j4-s3-vertical1 sur le vrai tracé du Prix STRIDES
+// (cso_course_pole.json, carrière en (330 ; -224), hauteur 1,1 m, largeur 3,8 m), avec l'ordre du moteur
+// (AStridesHorse::TickCso : csoHorseStep puis csoFencesUpdateHorse) et la règle de l'épreuve du web (courses.js:243-265 :
+// refus compté, et cadence remise à 0, seulement face à l'obstacle attendu dans son sens). Les chiffres attendus sont ceux
+// mesurés dans le moteur (éditeur -game, pas fixe, 3 exécutions identiques). Sans les collisions du monde (carrière) : les
+// vérifications s'arrêtent avant que le cheval ne quitte l'obstacle.
+struct S3Replay {
+  int firstRefusalFrame = -1, firstRefusalDir = 0, rears = 0, counted = 0, nearFrames = 0, firstNear = -1, lastNear = -1;
+  std::string firstRefusalLabel;
+  double cadenceAtRefusal = -1, maxPen = -1e9;
+  CsoHorseState at[2];  // état aux images marquées
+};
+static S3Replay replayS3(const std::string& data, const char* id, const char* target, bool anyRefusalStops, int markA, int markB, int frames) {
+  S3Replay r;
+  CourseDesign d;
+  std::string err;
+  if (!parseCourseFile(readFile(data + "/cso_course_pole.json"), d, err)) { CHECK(false, "tracé : %s", err.c_str()); return r; }
+  const CourseTrace t = traceCourse(d);
+  const std::vector<double> H = courseHeights(d, t, 1.1);
+  std::vector<CsoObstacle> obs;
+  for (size_t i = 0; i < t.fences.size(); i++) {
+    const TraceFence& F = t.fences[i];
+    obs.push_back(makeCsoObstacle(F.kind, 330 + F.x, -224 + F.z, F.rot, H[i], 3.8, F.spread, F.label, (int)i + 1, "cso"));
+  }
+  ScenarioScript sc;
+  if (!parseScenario(readFile(data + "/scenarios/" + id + ".json"), sc, err)) { CHECK(false, "%s : %s", id, err.c_str()); return r; }
+  int ti = -1;
+  for (size_t i = 0; i < obs.size(); i++) if (obs[i].label == target) ti = (int)i;
+  const CsoHorseParams& P = csoHorseDefaults();
+  CsoHorseState s;
+  s.x = sc.start.x;
+  s.z = sc.start.z;
+  s.heading = sc.start.h;
+  s.hasCadence = true;
+  std::vector<CsoFenceState> st = csoFenceStates(obs);
+  std::map<std::string, bool> held;
+  ScenarioCursor cur;
+  for (int f = 0; f < frames; f++) {
+    for (const ScenarioInput& i : cur.take(sc, f)) held[i.code] = i.down;
+    const KeyboardMove m = keyboardMove(held["KeyW"], held["KeyS"], held["KeyD"], held["KeyA"], false, false);
+    CsoFrameInput in;
+    in.dt = sc.dt;
+    in.keyMove = m.keyMove;
+    in.moveX = m.x;
+    in.moveY = m.y;
+    in.time = f * sc.dt;
+    const double x0 = s.x, z0 = s.z;
+    std::vector<CsoHorseEvent> ev;
+    csoHorseStep(s, in, obs, ev, csoRideDefaults(), jumpDefaults(), P);
+    CsoUpdateHorseInput u;
+    u.prevX = x0;
+    u.prevZ = z0;
+    u.time = in.time;
+    u.csoCourse = true;
+    CsoFenceOut out;
+    csoFencesUpdateHorse(s, obs, st, u, out, jumpDefaults(), P, csoFenceDefaults());
+    for (CsoHorseEvent e : ev) r.rears += e == CsoHorseEvent::Refuse;
+    for (CsoHorseEvent e : out.horse) r.rears += e == CsoHorseEvent::Refuse;
+    for (const CsoFenceEvent& e : out.events) {
+      if (e.kind != CsoFenceEventKind::Refusal) continue;
+      if (r.firstRefusalFrame < 0) {
+        r.firstRefusalFrame = f;
+        r.firstRefusalDir = e.dir;
+        r.firstRefusalLabel = obs[e.obstacle].label;
+        r.cadenceAtRefusal = s.cadence;
+      }
+      // Obstacle attendu : le 1 (ligne de départ franchie avant, mesuré dans le moteur : started 1, next 1).
+      const bool counts = e.dir > 0 && obs[e.obstacle].num == 1;
+      if (counts) r.counted++;
+      if (counts || anyRefusalStops) s.cadence = 0;
+    }
+    const ObstacleProbe p = probeObstacles(obs, -1, s, P);
+    if (p.index == ti && p.dist < 1.0) {
+      r.nearFrames++;
+      if (r.firstNear < 0) r.firstNear = f;
+      r.lastNear = f;
+    }
+    if (p.index == ti && std::abs(p.u) < obs[ti].w / 2) {
+      const CsoObstacle& o = obs[ti];
+      const double pen = p.s < (o.front + o.back) / 2 ? p.nose - o.front : o.back - p.nose;
+      r.maxPen = std::max(r.maxPen, pen);
+    }
+    if (f == markA) r.at[0] = s;
+    if (f == markB) r.at[1] = s;
+  }
+  return r;
+}
+
+static void testS3Replays(const std::string& data) {
+  // Mur 5 abordé à rebours (sens −1) presque parallèlement : refus non compté, cadence gardée (règle du web), boucle de
+  // cabrés contre la face arrière jusqu'à l'image 1000 (première touche). Moteur : refus à l'image 295, épaules
+  // et nez dehors, à 0,10 m de la face, 17 cabrés avant l'image 1000 (23 sur l'exécution), (319,3824 ; -223,3655) à l'image 999.
+  const S3Replay m = replayS3(data, "j4-s3-mur5", "5", false, 999, 999, 1000);
+  std::printf("mesure cœur S3 mur 5 : refus %s (sens %d) à l'image %d, cadence %.3f gardée, %d cabrés, %d images à moins de 1 m (%d à %d), "
+              "(%.4f ; %.4f) à l'image 999\n",
+              m.firstRefusalLabel.c_str(), m.firstRefusalDir, m.firstRefusalFrame, m.cadenceAtRefusal, m.rears, m.nearFrames, m.firstNear, m.lastNear,
+              m.at[0].x, m.at[0].z);
+  CHECK(m.firstRefusalLabel == "5" && m.firstRefusalDir == -1 && m.firstRefusalFrame == 295, "mur 5 : refus 5 sens -1 à l'image 295 attendu (%s, %d, %d)",
+        m.firstRefusalLabel.c_str(), m.firstRefusalDir, m.firstRefusalFrame);
+  CHECK(m.counted == 0 && m.rears >= 15 && m.at[0].cadence > 5, "mur 5 : boucle non comptée attendue (comptés %d, cabrés %d, cadence %.2f)", m.counted,
+        m.rears, m.at[0].cadence);
+  CHECK(std::abs(m.at[0].x - 319.3824) < 0.05 && std::abs(m.at[0].z + 223.3655) < 0.05, "mur 5 : position du moteur à l'image 999 (%.4f ; %.4f)",
+        m.at[0].x, m.at[0].z);
+  // Option n° 46 (décision reportée, non appliquée au jeu) : un seul cabré, cheval arrêté.
+  const S3Replay o = replayS3(data, "j4-s3-mur5", "5", true, 999, 999, 1000);
+  std::printf("mesure cœur S3 mur 5, option n° 46 (non appliquée) : %d cabré(s), cadence %.2f à l'image 999\n", o.rears, o.at[0].cadence);
+  CHECK(o.rears == 1 && o.at[0].cadence == 0, "option n° 46 : un cabré et cadence 0 attendus (%d, %.2f)", o.rears, o.at[0].cadence);
+  // Vertical 1 abordé de face (sens 1) sans SAUT : refus compté, cadence 0, un seul cabré, cheval arrêté nez au-delà de la
+  // barre de 0,6 m au plus (OVERRUN du web, obstacles.js:33 ; garde-fou appliqué tant que le cheval avance à plus de
+  // 0,5 m/s), immobile jusqu'à la première touche (image 614).
+  const S3Replay v = replayS3(data, "j4-s3-vertical1", "1", false, 330, 613, 614);
+  std::printf("mesure cœur S3 vertical 1 : refus %s (sens %d) à l'image %d, %d compté(s), %d cabré(s), nez %.3f m au-delà de la barre, "
+              "(%.4f ; %.4f) à l'image 330, (%.4f ; %.4f) à l'image 613\n",
+              v.firstRefusalLabel.c_str(), v.firstRefusalDir, v.firstRefusalFrame, v.counted, v.rears, v.maxPen, v.at[0].x, v.at[0].z, v.at[1].x, v.at[1].z);
+  CHECK(v.firstRefusalLabel == "1" && v.firstRefusalDir == 1 && v.counted == 1 && v.rears == 1, "vertical 1 : un refus compté attendu (%s, %d, %d, %d)",
+        v.firstRefusalLabel.c_str(), v.firstRefusalDir, v.counted, v.rears);
+  CHECK(v.maxPen > 0.5 && v.maxPen < 0.7, "vertical 1 : nez au-delà de la barre de 0,5 à 0,7 m attendu (%.3f)", v.maxPen);
+  CHECK(v.at[1].cadence == 0 && std::hypot(v.at[1].x - v.at[0].x, v.at[1].z - v.at[0].z) < 1e-6, "vertical 1 : cheval arrêté attendu");
+}
+
 static void testProbe() {
   std::vector<CsoObstacle> obs{makeCsoObstacle("v", 10, 0, 0, 1.1, 3.6, 0, "1", 1, "pole")};
   const CsoHorseParams& P = csoHorseDefaults();
@@ -220,7 +341,7 @@ static void testProbe() {
 
 static void testGameScenarios(const std::string& data) {
   // Scénarios livrés avec le jeu : lisibles, stables à l'écriture, entrées appariées (chaque appui relâché).
-  for (const char* id : {"j4-prix-strides", "j4-p1-6b"}) {
+  for (const char* id : {"j4-prix-strides", "j4-p1-6b", "j4-s3-mur5", "j4-s3-vertical1"}) {
     const std::string path = data + "/scenarios/" + id + ".json";
     const std::string text = readFile(path);
     CHECK(!text.empty(), "%s absent", path.c_str());
@@ -245,6 +366,7 @@ int main(int argc, char** argv) {
   testProbe();
   testRefusalLoop();
   if (argc > 1) testGameScenarios(argv[1]);
+  if (argc > 1) testS3Replays(argv[1]);
   std::printf("scenario : %d vérifications, %d échec(s)\n", g_checks, g_fail);
   return g_fail ? 1 : 0;
 }

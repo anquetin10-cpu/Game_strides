@@ -95,7 +95,8 @@ static bool RunOnce(FAutomationTestBase& T, const strides::ScenarioScript& S, st
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStridesScenarioRunnerFilesTest, "Strides.Scenario.RunnerFiles", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
 bool FStridesScenarioRunnerFilesTest::RunTest(const FString&)
 {
-	for (const TCHAR* Id : {TEXT("j4-prix-strides"), TEXT("j4-p1-6b")})
+	// Lot S3 (semaine 2) : reproductions du mur 5 et du vertical 1 de l'étape P.
+	for (const TCHAR* Id : {TEXT("j4-prix-strides"), TEXT("j4-p1-6b"), TEXT("j4-s3-mur5"), TEXT("j4-s3-vertical1")})
 	{
 		strides::ScenarioScript S;
 		FString Err;

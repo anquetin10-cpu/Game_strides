@@ -62,9 +62,14 @@ marge écrite, l'écart mesuré figure dans le rapport du lot M3 (`plan.md`).
   dont deux doubles, arrivée, bilan, Quitter l'épreuve).
 - `j4-p1-6b` : reproduction du P1 de l'étape P (oxer 6B abordé à rebours à l'entrée en piste ; 30 s sans toucher, gauche
   10 s, cadence réduite, gauche 10 s, avant 2 s).
+- `j4-s3-mur5` (lot S3) : reproduction du P1 « arrêté contre le mur 5 » de l'étape P (mur 5 abordé à rebours par le sud,
+  presque parallèlement ; refus non compté, cadence gardée : boucle de cabrés ; rien jusqu'à l'image 1000, puis comme
+  `j4-p1-6b`).
+- `j4-s3-vertical1` (lot S3) : reproduction du « nez entre les barres de l'obstacle 1 » (vertical abordé de face sans SAUT ;
+  refus compté, arrêt ; rien 10 s, puis gauche 4 s et avant 2 s).
 
 Tests : ctest `scenario` (format, curseur, enregistreur, état final, détecteur, boucle de refus mesurée dans le cœur, fichiers
-livrés), Automation `Strides.Scenario.RunnerFiles`, `Strides.Scenario.RunnerReplay`, `Strides.Scenario.RefusAReboursCadence`.
+livrés, rejeu dans le cœur de `j4-s3-mur5` et `j4-s3-vertical1`), Automation `Strides.Scenario.RunnerFiles`, `Strides.Scenario.RunnerReplay`, `Strides.Scenario.RefusAReboursCadence`.
 
 Limite : les fichiers `Content/Data/scenarios/*.json` sont mis en scène avec `Content/Data` dans tous les paquets, Shipping
 compris (données inertes : rien ne les lit sans l'exécuteur, absent du Shipping).

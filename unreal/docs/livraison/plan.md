@@ -1386,3 +1386,22 @@ Preuves légères : `preuves/s2-20261129/` ; complètes : `.ue-cache/travail/liv
   couche). Cause racine sous le jeu (Core Animation / RHI Metal binaire), **non prouvée** : **aucun correctif** ; Mac relié
   à cet écran seulement, non applicable à iOS (à confirmer J6). Recréation du viewport RHI non tentée (risque de
   plantage) : à arbitrer par le directeur technique.
+
+### Lot S3 — mur 5 et obstacle 1, J4 (30/11/2026, base `94be51a0`, rapport `p1-semaine2.md` § S3)
+
+Preuves légères : `preuves/s3-20261130/` ; complètes : `.ue-cache/travail/livraison/s3/` (paquets `builds/s3`).
+- **Balayage du cœur** : 39 690 abords (2 obstacles, sens ±1, 15 angles, 9 décalages, 7 vitesses, 7 appels, refus
+  compté ou non) + 2 037 abords parallèles du mur 5 : seul le **refus non compté** (cadence gardée, règle du web) garde le
+  cheval contre l'obstacle ; un refus compté l'arrête et il ressort toujours ; nez au plus à l'`OVERRUN` du web (0,6 m).
+- **Reproduit 3 fois à l'identique [M]** (éditeur `-game`, pas fixe ; nouveaux scénarios `j4-s3-mur5`, `j4-s3-vertical1`) :
+  mur 5 abordé à rebours par le sud, refus non compté, 17 cabrés en 23 s sans touche, cheval en (319,38 ; −223,37) comme
+  à l'étape P ; obstacle 1 (un **vertical**, pas un oxer) : refus compté, arrêt nez 0,637 m au-delà de la barre, comme la
+  capture 06 de l'étape P.
+- **[P]** paquet Development `builds/s3` : les deux scénarios rejoués, identiques à l'éditeur image par image (aucune entrée
+  injectée).
+- **Cause** : mur 5 = choix n° 46 (même mécanisme que l'oxer 6B du lot M3) ; obstacle 1 = conforme au web (`OVERRUN`).
+  **Aucune correction** (décision reportée ; aucun écart au web). Aspect « tête au-delà de la barre » : P3 visuel, à
+  confirmer par Julien.
+- **Changé [C]** : deux scénarios de données (`Content/Data/scenarios/`), ctest `scenario` (`testS3Replays` : rejeu des deux
+  scénarios dans le cœur, chiffres du moteur, option n° 46 chiffrée sans être appliquée), Automation
+  `Strides.Scenario.RunnerFiles` (les deux fichiers lus par le chargeur du jeu). Aucun code du jeu modifié.
