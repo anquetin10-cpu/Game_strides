@@ -15,6 +15,7 @@
 #include "Misc/Paths.h"
 #include "ProceduralMeshComponent.h"
 #include "StridesDisplayDiag.h"
+#include "StridesLancementDiag.h"
 #include "StridesMemoryProbe.h"
 #include "StridesScenery.h"
 
@@ -159,6 +160,38 @@ bool FStridesMesureDisplayDiagTest::RunTest(const FString&)
 	TestFalse(TEXT("ligne vide : rien"), StridesDisplayDiag::ShouldStart(TEXT("")));
 	TestTrue(TEXT("drapeau : actif"), StridesDisplayDiag::ShouldStart(TEXT("-StridesDisplayDiag -StridesSimEcran=60")));
 	TestTrue(TEXT("=1 : actif"), StridesDisplayDiag::ShouldStart(TEXT("-StridesDisplayDiag=1")));
+	return true;
+}
+#endif
+
+#if WITH_DEV_AUTOMATION_TESTS && STRIDES_LANCEMENT_DIAG
+// Semaine 2, lot S4 : l'interrupteur de diagnostic du plantage au lancement (-StridesCourseLLM) est inerte sans son
+// drapeau (lecture d'argv brut) et son initialiseur n'existe pas dans l'éditeur (aucun bilan au journal ici).
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStridesMesureLancementDiagTest, "Strides.Mesure.LancementDiag", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
+bool FStridesMesureLancementDiagTest::RunTest(const FString&)
+{
+	const char* Rien[] = { "Jeu", "-windowed", "-llm", "-StridesMemProbe" };
+	const char* Drapeau[] = { "Jeu", "-StridesCourseLLM" };
+	const char* Un[] = { "Jeu", "-StridesCourseLLM=1" };
+	const char* Zero[] = { "Jeu", "-StridesCourseLLM=0" };
+	const char* DernierGagne[] = { "Jeu", "-StridesCourseLLM", "-StridesCourseLLM=0" };
+	const char* Prefixe[] = { "Jeu", "-StridesCourseLLMx", "StridesCourseLLM" };
+	const char* Programme[] = { "-StridesCourseLLM" };
+	TestFalse(TEXT("sans drapeau : rien"), StridesLancementDiag::ShouldStart(4, Rien));
+	TestFalse(TEXT("argv vide : rien"), StridesLancementDiag::ShouldStart(0, nullptr));
+	TestTrue(TEXT("drapeau : actif"), StridesLancementDiag::ShouldStart(2, Drapeau));
+	TestTrue(TEXT("=1 : actif"), StridesLancementDiag::ShouldStart(2, Un));
+	TestFalse(TEXT("=0 : rien"), StridesLancementDiag::ShouldStart(2, Zero));
+	TestFalse(TEXT("le dernier gagne"), StridesLancementDiag::ShouldStart(3, DernierGagne));
+	TestFalse(TEXT("nom exact seulement"), StridesLancementDiag::ShouldStart(3, Prefixe));
+	TestFalse(TEXT("argv[0] (programme) ignoré"), StridesLancementDiag::ShouldStart(1, Programme));
+	const char* Deux[] = { "Jeu", "-StridesCourseLLM=2" };
+	const char* Trois[] = { "Jeu", "-StridesCourseLLM=3" };
+	TestEqual(TEXT("mode sans drapeau"), StridesLancementDiag::Mode(4, Rien), 0);
+	TestEqual(TEXT("mode drapeau nu"), StridesLancementDiag::Mode(2, Drapeau), 1);
+	TestEqual(TEXT("mode =2 : portée tenue"), StridesLancementDiag::Mode(2, Deux), 2);
+	TestEqual(TEXT("mode =3 borné à 2"), StridesLancementDiag::Mode(2, Trois), 2);
+	TestTrue(TEXT("=2 : actif"), StridesLancementDiag::ShouldStart(2, Deux));
 	return true;
 }
 #endif

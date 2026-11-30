@@ -242,3 +242,124 @@ mesure déjà la fraîcheur du relevé (« fresh » : temps mural depuis la dern
   `OVERRUN` du web, pas un défaut de collision. **Aucune correction du jeu** dans ce lot.
 - Le P1 « cheval dans l'obstacle » de l'étape P est donc entièrement expliqué par le choix n° 46 (6B et mur 5) ; il ne
   sera levé que par la décision de Julien sur ce choix.
+
+## S4 — Plantage rare au lancement (`FMallocBinned3` → `FLLMTracker::PopTag`)
+
+Base `eb2a2c7d`. Paquets Development `builds/s3` (séries sans interrupteur) et `builds/s4` (interrupteur de diagnostic),
+Shipping `builds/s4` (contrôle). Tous les lancements sont faits par `open` (LaunchServices, même chemin que le plantage),
+**sans aucune entrée**, un seul processus à la fois. Banc : `scripts/unreal/mesure/lancements.sh`, rattachement des rapports
+par pid : `scripts/unreal/mesure/ips-lancements.py`. Preuves légères : `preuves/s4-20261130/` (relevés CSV, piles
+décodées, bilans de l'interrupteur) ; complètes : `.ue-cache/travail/livraison/preuves/s4-20261130/` (journaux du jeu,
+copies des `.ips`).
+
+### 1. Relecture des rapports existants
+
+- `~/Library/Logs/DiagnosticReports` : un seul plantage de ce type avant ce lot, le 28/11 à 13:45:27 (pid lancé 3,6 s
+  plus tôt). Fil principal : `_handleAEOpenEvent` → `_sendFinishLaunchingNotification` → `_LSCopyApplicationInformation` →
+  `operator new` → `FMallocBinned3::PushNewPoolToFront` → `FLLMScope::DestructInTheOpen` → `FLLMTracker::PopTag` →
+  `RaiseException` (adresse 0x3). Fil de jeu : `PreInitPreStartupScreen` → `FLLMGlobals::ProcessCommandLineInner` →
+  `FLLMGlobals::Clear` → `FLLMTracker::Clear` → `LLMFree` → `__munmap`. Lecture refaite sur toutes les piles du rapport,
+  conforme à la semaine 1. Les deux plantages Development du 26/11 sont une autre cause (`VerifyGlobalShaders`).
+- **Correction d'une prémisse du mandat** : le chemin `FLLMGlobals::Clear` n'est pris que **sans** `-llm` (le traceur,
+  actif par défaut au démarrage d'un Development, se désactive et se vide). Avec `-llm`, il n'est jamais vidé. Le
+  plantage ne concerne donc que le Development **lancé sans `-llm`**, pas « avec `-llm` seulement ».
+- Moteur (en-têtes publics, `LowLevelMemTracker.h:726-731`, `ApplePlatform.h:26`) : sur Apple,
+  `PLATFORM_HAS_MULTITHREADED_PREMAIN = 1`, et le verrou d'état du traceur ne protège que les crochets d'allocation
+  (`OnLowLevelAlloc`…), pas les portées `FLLMScope`. Les sources `.cpp` du traceur ne sont pas livrées avec le moteur
+  installé.
+- Désassemblage du paquet : `-[UEAppDelegate applicationDidFinishLaunching:]` appelle `RunGameThread`. Le fil de jeu
+  démarre donc **dans** `_sendFinishLaunchingNotification`, et le fil principal continue ensuite ce même traitement (en
+  allouant), pendant que le fil de jeu commence son pré-démarrage.
+
+### 2. Lancements en série sans interrupteur [P]
+
+| Série | Paquet | Options | Lancements | Plantages LLM | Autres plantages | Conditions |
+|---|---|---|---|---|---|---|
+| `a-llm` (interrompue) | s3 | `-llm`, arrêt à 12 s | 17 | 0 | 2, pendant l'arrêt (§ 5) | swap 8,6 à 9,8 Go, charge 20 à 23 |
+| `a2-llm` | s3 | `-llm`, arrêt 8 s après « Starting Game » | 100 | 0 | 0 | swap 8,6 à 9,9 Go, charge 19 à 25 |
+| `b-sans-llm` | s3 | aucune, idem | 100 | 0 | 0 | swap 8,4 à 11,7 Go, charge 19 à 29 |
+
+« LLM enabled » figure dans les 100 journaux de `a2-llm` et dans aucun de `b-sans-llm` (vérifié par `rg`). Aucune charge
+artificielle n'a été ajoutée : le poste partagé tournait déjà à une charge de 19 à 29 (8 cœurs) et à plus de 8 Go de swap,
+et une condition « sans charge » n'a pas pu être obtenue. Le mécanisme ayant ensuite été reproduit de façon certaine
+(§ 3), une série chargée n'aurait pas changé la conclusion.
+
+**Fréquence naturelle, toutes séries connues** : sans `-llm`, 1 plantage LLM sur 147 lancements (7 le 28/11, 40 le
+29/11, 100 ce jour), soit environ 0,7 % ; avec `-llm`, 0 sur 150 (20 le 29/11, 17 + 100 + 13 ce jour).
+
+### 3. Reproduction déterministe du mécanisme [P] (interrupteur `-StridesCourseLLM`, hors Shipping)
+
+Il n'est pas possible d'insérer du code du jeu dans le pré-démarrage du moteur. L'interrupteur agit donc sur le fil
+principal, au seul endroit où le jeu peut agir avant le moteur : un initialiseur statique du module de jeu lit `argv`
+brut. Il est compilé sur Mac hors Shipping, l'initialiseur est absent de l'éditeur, et il est **inerte sans le
+drapeau**. Quatre réglages ont été essayés, dans l'ordre ; chaque échec a montré où se trouve la fenêtre :
+
+| Essai | Ce que fait le fil principal | Lancements sans `-llm` | Plantages | Ce que l'essai a appris |
+|---|---|---|---|---|
+| `r1` | rafales d'allocations sur une minuterie de la boucle d'événements | 3 | 0 | la minuterie ne tire qu'une fois : le fil principal ne sert pas sa boucle pendant la fenêtre (il est dans l'événement d'ouverture) |
+| `r2` | rafales dans un observateur de `NSApplicationDidFinishLaunchingNotification` | 3 | 0 | traceur actif pendant les 3 s de la boucle, vidé ~24 ms après : l'observateur passe **avant** le délégué, donc avant le démarrage du fil de jeu ; un lancement est resté figé 2,5 min à l'initialisation de Slate (arrêt par SIGKILL, cause à confirmer) |
+| `r3`, `r4` | rafales juste **après** `applicationDidFinishLaunching:` (méthode enveloppée), petites puis grandes tailles | 3 + 10 | 0 | fenêtre naturelle mesurée : le traceur est désactivé 2 à 4 ms après le démarrage du fil de jeu (11 ms une fois, 13 mesures) ; 1 à 6 rafales y tombent sans plantage : la portée de `PushNewPoolToFront` ne dure que quelques microsecondes |
+| `m2-sans-llm` (mode 2, `-StridesCourseLLM=2`) | en plus, une portée LLM ouverte avant le démarrage du fil de jeu et refermée 50 ms après la désactivation du traceur | **3** | **3** | mécanisme reproduit 3 fois sur 3 |
+| `m2-temoin-llm` (mode 2 avec `-llm`) | idem | 13 avec `-llm` | **0** | témoin : le traceur n'est jamais désactivé (bilan « inactif vu à -1 » dans les 10 journaux conservés), la portée se ferme sans erreur |
+
+Piles des 3 reproductions (`preuves/s4-20261130/piles-s4.txt`) :
+- lancements 1 et 2 : fil principal en faute dans `FLLMTracker::GetState` ← `PopTag` ← `FLLMScope::Destruct` ←
+  enveloppe de `applicationDidFinishLaunching:` ← `_postDidFinishNotification` ← `_sendFinishLaunchingNotification` ←
+  `_handleAEOpenEvent` (adresse 0xc) ; fil de jeu déjà après le vidage (`FMacApplication::UpdateScreensArray`, en attente
+  du fil principal) : la portée est fermée **après** le vidage ;
+- lancement 3 : **pile identique à celle du 28/11** : `RaiseException` (adresse 0x3) ← `PopTag` ← `FLLMScope::DestructInTheOpen`
+  ← `FMallocBinned3::PushNewPoolToFront` ← `FMallocBinned3::Malloc`, sur le fil principal dans `_sendFinishLaunchingNotification`,
+  pendant que le fil de jeu est dans `__munmap` (vidage **en cours**).
+
+**Cause prouvée** : une course dans le moteur Unreal 5.8.4. Sans `-llm`, le fil de jeu désactive puis vide le traceur LLM
+2 à 11 ms après son démarrage. Pendant ce temps, le fil principal Cocoa termine `_sendFinishLaunchingNotification` et
+alloue. Toute portée LLM du fil principal ouverte avant la désactivation et fermée pendant ou après le vidage fait
+échouer `PopTag`. Naturellement, seule la portée de `PushNewPoolToFront` (quelques microsecondes) peut tomber dans cette
+fenêtre, d'où une fréquence d'environ 0,7 %. Aucun code Strides n'est en cause dans le plantage naturel.
+
+### 4. Correction : aucune dans le jeu, un contournement documenté
+
+- **Pas de correction dans le code du projet** : la course est dans le moteur (`LowLevelMemTracker.cpp`, binaire
+  installé). Le jeu ne peut pas empêcher AppKit d'allouer pendant la fin du lancement. `LLM_ENABLED_IN_CONFIG` est
+  figé par le moteur installé (le changer imposerait un environnement de compilation unique, impossible avec un moteur
+  installé), et aucun réglage de `TargetRules` ne désactive le LLM. Toucher au délégué du moteur dans le jeu livré, ou
+  au moteur lui-même, est exclu (stratégie du 28/11).
+- **Contournement** : lancer les paquets Development avec `-llm` quand ils doivent tenir (parties de preuve, bancs) :
+  0 plantage LLM sur 150 lancements, et 0 sur 13 même avec la portée forcée du mode 2, contre 3 sur 3 sans `-llm`. Le
+  coût mémoire et processeur de `-llm` n'a pas été mesuré dans ce lot (à confirmer). Les lancements sans `-llm` gardent
+  un risque d'environ 0,7 % par lancement.
+- **Shipping non concerné** : 0 symbole `FLLMTracker` dans le Shipping s3 (1 017 937 symboles, 64 `FMallocBinned3`),
+  167 dans le Development ; même constat sur le Shipping s4. L'interrupteur est absent du Shipping :
+  `check-shipping-tools.py` cherche `-StridesCourseLLM` et `Strides course LLM`, 0 trouvé ; témoins présents dans le
+  Development.
+- **Classement : P2** (Development seulement, environ 0,7 % des lancements sans `-llm`, contournement prouvé, joueur
+  final non concerné). iOS : le Shipping iOS n'a pas de LLM ; un Development iOS lancé sans `-llm` n'a pas été mesuré
+  (à confirmer en J6, sur l'appareil).
+
+### 5. Autres constats du banc
+
+- **Plantages pendant un arrêt demandé avant la fin de l'initialisation** [P] : avec un arrêt fixe à 12 s, sur une
+  machine chargée, 3 lancements sur 17 n'avaient pas fini l'initialisation du moteur au SIGTERM, et 2 ont planté à
+  l'arrêt : `FAudioDevice::~FAudioDevice` → `FSubsystemCollectionBase::Deinitialize` (pointeur nul, 27,4 s après le
+  lancement) et `UGameplayTagsManager::InitializeManager` (vérification échouée, 14,4 s). C'est du code du moteur. Ces
+  plantages n'apparaissent qu'avec un arrêt demandé pendant le chargement. Le joueur peut-il les déclencher en quittant
+  pendant les premières secondes du Shipping ? À confirmer (non essayé, pour ne pas ouvrir d'autres boîtes de plantage sur
+  le poste). Classement proposé : P3. Le banc attend maintenant « Starting Game » (`STRIDES_PRET`) : 0 plantage de ce
+  type sur les 232 lancements suivants (hors les 3 plantages volontaires du mode 2).
+- **Défauts du banc corrigés** : (1) un rapport `.ips` arrive jusqu'à environ 45 s après le plantage, et le banc, qui
+  n'attendait que 6 s, ne voyait pas ces 2 plantages : le rattachement se fait désormais après la série, par pid
+  (`ips-lancements.py`) ; (2) la colonne `unc_ouverte` comptait des lignes de description (6) au lieu des fenêtres (1).
+- **Boîtes système** : les 5 plantages de ce lot (2 à l'arrêt, 3 reproductions volontaires) ont ouvert des fenêtres
+  « StridesGrandTour a quitté de manière imprévue » (`UserNotificationCenter`, 2 fenêtres ouvertes à la fin du lot).
+  Elles sont laissées intactes, à fermer par Julien.
+
+### 6. Conclusion S4
+
+- **Cause prouvée** [P] : course du traceur LLM du moteur au démarrage du Development lancé sans `-llm`. Elle est
+  reproduite de façon certaine, 3 fois sur 3, par un interrupteur hors Shipping, et l'une des piles est identique à
+  celle du 28/11. Le témoin avec `-llm` donne 0 plantage sur 13.
+- **Aucune correction du jeu** : la cause est dans le moteur. Contournement : `-llm` sur les paquets Development qui
+  doivent tenir. **P2**. Shipping non concerné, vérifié dans le binaire.
+- **Changé [C][M]** : interrupteur `-StridesCourseLLM` (`StridesLancementDiag.h/.mm`, Mac hors Shipping, inerte par
+  défaut), Automation `Strides.Mesure.LancementDiag`, chaînes ajoutées à `check-shipping-tools.py`, banc
+  `lancements.sh` (attente de l'état prêt, comptage des fenêtres), `ips-lancements.py`.

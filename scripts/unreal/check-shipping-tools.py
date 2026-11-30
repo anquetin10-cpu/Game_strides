@@ -40,6 +40,9 @@ CHAINES = [
     # nu « StridesDisplayDiag » n'est pas cherché : il figure en Shipping comme NOM DU FICHIER SOURCE (StridesDisplayDiag.mm,
     # unité vide) dans la table de symboles de débogage, sans code ; on cherche l'option et le message d'activation.
     'StridesDisplayDiag=', 'diagnostic actif (simulation', 'StridesSimEcran', 'StridesEcranRemede', 'Strides mesure écran', 'nextDrawable lent',
+    # Semaine 2, lot S4 : interrupteur de diagnostic du plantage au lancement (course LLM), Mac hors Shipping ; l'option est
+    # lue dans argv brut, donc en UTF-8 (cherchée aussi en UTF-16/32) ; message du bilan au journal.
+    '-StridesCourseLLM', 'Strides course LLM',
 ]
 
 

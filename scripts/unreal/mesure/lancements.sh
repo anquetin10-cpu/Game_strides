@@ -10,6 +10,11 @@
 # Règles du poste partagé : aucune entrée envoyée ; aucune fenêtre touchée (une boîte « a quitté de manière imprévue »
 # laissée par un plantage reste ouverte : elle n'empêche pas les lancements suivants, elle est seulement relevée) ;
 # un seul paquet à la fois ; pause si moins de 8 Go libres.
+# Lot S4 : STRIDES_PRET=<motif> (ex. « Starting Game ») attend que le journal du jeu contienne ce motif (120 s au plus)
+# AVANT de compter les <secondes> : sur un poste chargé, un SIGTERM pendant l'initialisation du moteur fait planter
+# l'arrêt (2 plantages sur 3 arrêts précoces le 30/11), ce qui n'est pas le plantage au lancement étudié. Colonne pret_s :
+# secondes jusqu'au motif (vide sans STRIDES_PRET, -1 si jamais vu). Les .ips arrivent jusqu'à ~45 s après le plantage :
+# le rattachement fiable se fait après la série, par pid (scripts/unreal/mesure/ips-lancements.py).
 set -u
 APP=${1:?app}; OUT=${2:?dossier}; LAB=${3:?étiquette}; N=${4:?N}; DUR=${5:?secondes}; shift 5
 D=$OUT/$LAB; mkdir -p $D
@@ -17,7 +22,7 @@ B=$D/banc.log; CSV=$D/lancements.csv
 DR=$HOME/Library/Logs/DiagnosticReports
 CL="$HOME/Library/Containers/com.strides.equestriantour/Data/Library/Logs/StridesGrandTour"
 log() { print -r -- "$(date '+%H:%M:%S') $*" | tee -a $B; }
-[[ -s $CSV ]] || print "i,debut,pid,vivant_s,plante,ips,swap_mo,charge1,unc_ouverte,arret" > $CSV
+[[ -s $CSV ]] || print "i,debut,pid,vivant_s,plante,ips,swap_mo,charge1,unc_ouverte,arret,pret_s" > $CSV
 for v in /Users/julien $OUT; do
   libre=$(df -g $v | awk 'NR==2{print $4}')
   (( libre < 8 )) && { log "PAUSE : moins de 8 Go libres sur $v ($libre Go)"; exit 3; }
@@ -35,10 +40,18 @@ for i in $(seq 1 $N); do
   open -n "$APP" --args "-abslog=$J" "$@"
   PID=""
   for k in {1..40}; do PID=$(pgrep -nf "StridesGrandTour.app/Contents/MacOS/StridesGrandTour"); [[ -n $PID ]] && break; /bin/sleep 0.25; done
-  vivant=0; plante=0
+  vivant=0; plante=0; pret=""
   if [[ -z $PID ]]; then log "lancement $i : aucun processus vu"; plante=1
   else
-    while (( vivant < DUR )); do
+    if [[ -n ${STRIDES_PRET:-} ]]; then
+      pret=-1
+      for k in {1..480}; do
+        kill -0 $PID 2>/dev/null || { plante=1; break; }
+        [[ -f $J ]] && grep -q -- "$STRIDES_PRET" "$J" 2>/dev/null && { pret=$(( k / 4 )); break; }
+        /bin/sleep 0.25
+      done
+    fi
+    while (( plante == 0 && vivant < DUR )); do
       /bin/sleep 1; (( vivant += 1 ))
       kill -0 $PID 2>/dev/null || { plante=1; break; }
     done
@@ -53,10 +66,10 @@ for i in $(seq 1 $N); do
   ls $DR | grep -i '^StridesGrandTour' | sort > $D/.ips-apres
   nouveaux=$(comm -13 $D/.ips-avant $D/.ips-apres | tr '\n' ' ')
   for f in ${=nouveaux}; do cp -p "$DR/$f" $D/; done
-  unc=$(swift ${0:A:h}/../partie-manuelle/wins.swift UserNotificationCenter 2>/dev/null | wc -l | tr -d ' ')
+  unc=$(swift ${0:A:h}/../partie-manuelle/wins.swift UserNotificationCenter 2>/dev/null | grep -c UserNotificationCenter)  # fenêtres (S4 : plus les lignes)
   [[ -f $J ]] && mv "$J" $D/run-$i.log
-  print "$i,$debut,${PID:-0},$vivant,$plante,${nouveaux:-},$swap,$charge,$unc,$arret" >> $CSV
-  log "lancement $i : pid ${PID:-?}, vivant $vivant s, planté $plante, ips [${nouveaux:-}], swap ${swap} Mo, charge $charge, fenêtres UNC $unc, arrêt $arret"
+  print "$i,$debut,${PID:-0},$vivant,$plante,${nouveaux:-},$swap,$charge,$unc,$arret,$pret" >> $CSV
+  log "lancement $i : pid ${PID:-?}, vivant $vivant s, planté $plante, ips [${nouveaux:-}], swap ${swap} Mo, charge $charge, fenêtres UNC $unc, arrêt $arret, prêt ${pret:-–} s"
   /bin/sleep 4
 done
 # (fichiers .ips-avant/.ips-apres laissés : listes de noms, quelques octets)

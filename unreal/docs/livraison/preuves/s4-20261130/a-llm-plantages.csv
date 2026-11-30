@@ -1,0 +1,3 @@
+i,pid,ips,age_s,term_s,classe,fil,pile
+4,12587,StridesGrandTour-2026-11-30-084849.ips,27.4,12.0,arret-demande,GameThread,FSubsystemCollectionBase::Deinitialize() < FSubsystemCollectionBase::~FSubsystemCollectionBase() < FAudioDevice::~FAudioDevice()
+16,15701,StridesGrandTour-2026-11-30-085333.ips,14.4,12.0,arret-demande,GameThread,"UGameplayTagsManager::InitializeManager() (.cold.1) < UGameplayTagsManager::InitializeManager() < FGameplayTag::ImportTextItem(char16_t const*&, int, UObject*, FOutputDevice*)"

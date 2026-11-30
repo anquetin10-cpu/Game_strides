@@ -1405,3 +1405,21 @@ Preuves légères : `preuves/s3-20261130/` ; complètes : `.ue-cache/travail/liv
 - **Changé [C]** : deux scénarios de données (`Content/Data/scenarios/`), ctest `scenario` (`testS3Replays` : rejeu des deux
   scénarios dans le cœur, chiffres du moteur, option n° 46 chiffrée sans être appliquée), Automation
   `Strides.Scenario.RunnerFiles` (les deux fichiers lus par le chargeur du jeu). Aucun code du jeu modifié.
+
+### Lot S4 — plantage rare au lancement (30/11/2026, base `eb2a2c7d`, rapport `p1-semaine2.md` § S4)
+
+Preuves légères : `preuves/s4-20261130/` ; complètes : `.ue-cache/travail/livraison/preuves/s4-20261130/` (paquets
+`builds/s3`, `builds/s4`).
+- **Mesuré [P]** (paquet Development, `open`, aucune entrée) : 100 lancements avec `-llm` et 100 sans, 0 plantage LLM ;
+  fréquence naturelle connue : 1 sur 147 sans `-llm` (~0,7 %), 0 sur 150 avec.
+- **Reproduit de façon certaine [P]** avec l'interrupteur hors Shipping `-StridesCourseLLM=2` (portée LLM tenue sur le
+  fil principal pendant la désactivation du traceur) : 3 plantages sur 3 sans `-llm`, dont un sur une pile identique à
+  celle du 28/11 ; témoin avec `-llm` : 0 sur 13.
+- **Cause** : course dans le moteur (UE 5.8.4). Sans `-llm`, le fil de jeu vide le traceur LLM 2 à 11 ms après son
+  démarrage, pendant que le fil principal termine `_sendFinishLaunchingNotification`. Aucun code Strides en cause.
+- **Décision** : aucune correction du jeu (moteur installé, non modifiable) ; contournement : `-llm` sur les paquets
+  Development qui doivent tenir ; **P2** ; Shipping non concerné (0 symbole LLM, interrupteur absent).
+- **Changé [C][M]** : `StridesLancementDiag` (Mac hors Shipping, inerte par défaut), Automation
+  `Strides.Mesure.LancementDiag`, `check-shipping-tools.py` (2 chaînes de plus), banc `lancements.sh` (attente de « Starting
+  Game » : un SIGTERM pendant l'initialisation fait planter l'arrêt dans le moteur, P3 à confirmer en Shipping),
+  `ips-lancements.py`.
