@@ -1489,6 +1489,8 @@ depuis T1 : **aucun paquet, éditeur ni compilation UBT lancé**, aucune entrée
 
 ### État consolidé P0-P3 en fin de semaine 3 (pour la porte go/no-go de la semaine 4)
 
+> Remplacé par « État consolidé P0-P3 après T4b » en fin de fichier (le tableau ci-dessous est conservé tel quel).
+
 Les deux décisions reportées (choix n° 46, voiture en R) ne sont pas comptées comme défauts : comportement du web conservé.
 
 | Prio | Écart | Plateforme | Preuve | Cause | État |
@@ -1557,3 +1559,43 @@ SSD interne 43 Go libres, swap 8,8 à 9,0 Go ; fenêtre `UserNotificationCenter`
   (458 s) reconstruits ; `matrice.sh` verte : oracles à jour, autotest mémoire OK, ctest **24/24**, Automation Strides
   **92 succès, 0 échec** (90 + les deux tests du lot), Shipping **0 chaîne d'outils sur 45** ; jeu web inchangé ;
   sauvegarde de Julien inchangée (md5). Aucun blocage ZenServer. Preuves : `preuves/t3b-20261130/`.
+
+### Lot T4b — taux d'arrivée et Shipping en jeu (30/11 au 01/12/2026, base `07b212af`, rapport `endurance-semaine3.md` § T4b)
+
+Mesure seulement, aucun code du jeu modifié. Paquets `builds/t3b` (arbre de `07b212af`). SSD interne 43 Go libres avant et
+après chaque étape, swap 8,6 à 8,8 Go (pas d'Instruments, un seul processus lourd), charge 11 à 16, aucune fenêtre
+système (garde : 0 attente), aucun `.ips` nouveau, sauvegarde de Julien inchangée (md5). Entrées injectées par l'agent.
+- **(1) Pilote v5 [P]** : **6 arrivées sur 6** au Prix STRIDES (Development), « 15e place », 4 à 6 fautes, chrono 58,2 à
+  58,9 s, 0 refus et 0 élimination dans l'épreuve. Les mécanismes propres au v5 (relevé figé, reprise sur refus) n'ont
+  pas servi : le gain sur le v3 (4/5) n'est pas attribuable au v5. Temps d'image du jeu pendant la série (`dt`, 50 404
+  images) : 37,4 i/s, p95 32,0 ms, p99 55,8 ms. Outil : `relancer-t4.sh` accepte `STRIDES_PAQUET` (défaut inchangé).
+- **(2) Shipping 30 min en jeu [P]** (`ship-jeu-r2`) : 0 plantage, 28 cycles de marche joués dans Deauville, footprint
+  2 890 → pic 3 288 → 3 243 Mo, **pente 3,21 Mo/min** (≥ 120 s ; 2,88 ≥ 300 s, `MALLOC_SMALL`) : même ordre et même
+  signature que S1/T1 (moteur), aucun correctif. **Temps d'image Shipping en jeu : non mesuré** (swap > 8 Go, Instruments
+  exclu) : à confirmer. Une 1re session (`ship-jeu-r1`) lancée sans relevé toutes les 60 s par erreur de l'agent : écartée
+  de la pente, mais 30 min de plus sans plantage.
+- Contrôle sur l'arbre du commit (seul un script du banc et des documents changent ; Shipping `builds/t3b` = même code du
+  jeu, reconstruit en T3b sur `07b212af`) : `matrice.sh` **verte** : oracles à jour, autotest mémoire OK, ctest **24/24**,
+  Automation Strides **92 succès, 0 échec**, Shipping **0 chaîne d'outils sur 45** ; jeu web inchangé ; 0 blocage ZenServer
+  (une attente passagère de 8 s au démarrage de l'éditeur).
+
+### État consolidé P0-P3 après T4b (remplace celui de fin de semaine 3)
+
+Les deux décisions reportées (choix n° 46, voiture en R) ne sont pas des défauts : comportement du web conservé.
+
+| Prio | Écart | Plateforme | Preuve | Cause | État |
+|---|---|---|---|---|---|
+| ~~P0~~ | Aucun BOOST tenu au toucher (Derby perdu) | iOS | [M] (T3b), [P] COURIR au toucher simulé | jeu | **clos (T3b)** ; [H] iPhone à confirmer ; manette sans BOOST (choix n° 40, à classer par Tom) |
+| P1 | Chute à ~2 i/s après reconfiguration HDMI | Mac relié à ce téléviseur | [P] (S2) | sous le jeu (`CAMetalLayer nextDrawable`) | ouvert, aucun correctif ; non reproduit pendant T1/T4b (aucun événement d'affichage) |
+| P2 | Montée mémoire lente : Shipping **en jeu 2,9 à 3,2 Mo/min** (T4b), titre 2,28 ; Development 12,1 | Mac | [P] (S1, T1, T4b) | RHI Metal du moteur 5.8.4 | aucun correctif |
+| P2 | Centiles hauts du temps d'image : Development en jeu p95 32,0 / p99 55,8 ms (T4b, `dt`) ; 48,9 / 192,9 ms (T1, Instruments) ; Shipping titre 48,1 / 85,2 ms | Mac chargé (charge 11 à 16) | [P] | non prouvée | à remesurer au repos ou sur iPhone ; **Shipping en jeu non mesuré** (swap) |
+| P2 | Plantage du traceur LLM au lancement (~0,7 %) | Mac Development sans `-llm` | [P] (S4) | moteur | contournement `-llm` ; Shipping non concerné |
+| P2 | Tactile : ALLURE ± sans effet durable, mini-carte et bandeau non touchables, prénom non saisissable, `action2` absente, carte du téléphone | iOS | [C] (T3) | jeu | à confirmer [M] |
+| P3 | Plantage si SIGTERM dans les ~0,3 premières s de `UEngine::Init` | Mac | [P] (S4) | moteur | aucun correctif |
+| P3 | Tactile : TÉLÉPHONE textuel, espacement SAUT, anneau d'endurance BOOST, taille du SAUT hors épreuve | iOS | [C] (T3, T3b) | jeu | ouvert |
+| P3 | Tête du cheval au-delà de la barre après un refus | tous | [M] (S3) | rendu du choix n° 46 | à confirmer |
+| ~~outil~~ | Pilote d'arrivée injectée | Mac | [P] T4b : 6/6 | pilote | **mesuré** ; v5 non sollicité par un refus |
+
+Aucun P0 ni P1 sur le Shipping Mac joué (60 min en jeu sans plantage en T4b, en plus des 2 × 30 min Shipping à l'écran titre de T1). Ce qui attend
+Julien : partie à la main [H] (Mac ou iPhone) ; tests iPhone (protocole `j4-tactile.md` § 6, baseline M2, J6) ; les deux
+décisions de gameplay reportées. Le disque interne (43 Go) et les fenêtres système ne bloquent plus au 01/12 à 00:40.

@@ -125,3 +125,80 @@ d'éditeur en parallèle. Aucune App Nap (priorités des fils relevées : pas de
 
 `zsh scripts/unreal/matrice.sh` : oracles à jour ; autotest de l'analyse mémoire OK ; ctest **23 / 23** ; Automation
 `Strides` **87 / 87** (0 échec) ; Shipping **0 chaîne d'outils sur 45** ; « matrice verte » (`.ue-cache/travail/livraison/t1/matrice/matrice.log`).
+
+## Lot T4b — taux d'arrivée du pilote v5 et Shipping en jeu (30/11 au 01/12/2026, base `07b212af`)
+
+Lot de **mesure seulement** : aucun code du jeu modifié. Paquets du lot T3b (`builds/t3b`, construits à 22:45 et 22:58
+sur l'arbre de `07b212af` ; dernières sources modifiées à 22:17). Preuves légères : `preuves/t4b-20261130/` ; complètes :
+`.ue-cache/travail/livraison/t4b/` (série, sessions, matrice). Toutes les entrées sont **injectées par l'agent** au seul
+pid du jeu (`CGEventPostToPid`, garde avant chaque rafale, modificateurs à 0 sauf Alt) ; aucune console, ni F8, ni
+autopilote, ni `-StridesScenario`. La partie à la main par Julien reste **à confirmer [H]**.
+
+Poste pendant tout le lot : SSD interne **43 Go libres** (`/System/Volumes/Data`, avant et après chaque étape), disque
+externe 471 à 476 Go ; swap **8,6 à 8,8 Go** (au-dessus du seuil de 8 Go : **pas d'Instruments**, un seul processus lourd
+à la fois) ; charge moyenne sur 1 min **11,2 à 16,2** (deux navigateurs et l'application de bureau à ~100 % de CPU chacun,
+`charge.txt`). Aucune fenêtre système : la garde a accepté toutes les rafales (0 attente). Aucun rapport de plantage
+nouveau (`DiagnosticReports` : dernier `.ips` à 21:13 le 30/11, avant le lot). Sauvegarde de Julien : md5 `8d46a855…`
+identique avant, pendant (après chaque partie) et après le lot.
+
+### (1) Taux d'arrivée au Prix STRIDES, pilote v5 — [P]
+
+`serie-t4.sh` (pilote `pilote-t4.py`, plan `plan-t4.txt`), paquet Development `builds/t3b` (option nouvelle
+`STRIDES_PAQUET` de `relancer-t4.sh`, défaut inchangé `builds/t1`), sauvegarde de l'étape P (en selle près du Pôle), `-llm`.
+
+| Partie | Résultat (journal du jeu) | Passages nets / fautes / refus dans l'épreuve | Chrono (bilan − 4 × fautes) | Charge 1 min début → fin |
+|---|---|---|---|---|
+| 1 | **arrivée**, « 15e place » | 6 / 4 / 0 | 58,21 s (lu aussi sur la carte de bilan) | 11,2 → 14,9 |
+| 2 | **arrivée**, « 15e place » | 6 / 4 / 0 | 58,55 s | 14,3 → 15,0 |
+| 3 | **arrivée**, « 15e place » | 6 / 4 / 0 | 58,37 s | 15,0 → 14,8 |
+| 4 | **arrivée**, « 15e place » | 4 / 6 / 0 | 58,47 s | 14,8 → 14,1 |
+| 5 | **arrivée**, « 15e place » | 5 / 5 / 0 | 58,93 s | 14,1 → 14,9 |
+| 6 | **arrivée**, « 15e place » | 5 / 5 / 0 | 58,89 s | 14,9 → 16,2 |
+
+- **Taux d'arrivée : 6 sur 6** (référence v3 : 4 sur 5). Aucune élimination, aucun abandon du pilote, 10 appuis SAUT par
+  partie, lancement → bilan 77,3 à 78,0 s.
+- **Ce que la série ne prouve pas** : les mécanismes propres au v5 n'ont **jamais servi** (relevé figé 0 fois, 0 reprise
+  sur refus, 0 reprise sur arrêt) : aucun refus dans l'épreuve. Les 2 à 5 « obstacle:refusal » comptés par `serie-t4.sh`
+  sont tous **avant** le lancement de l'épreuve (cheval placé contre l'oxer 6B par la sauvegarde, dégagement du plan) :
+  ils ne comptent pas. Le gain sur le v3 n'est donc pas attribuable au v5 ; il est compatible avec le dégagement du plan
+  cf2 et un poste moins chargé que lors de l'échec v3 (charge ~26). « fin None » au journal du pilote : la commande
+  `course` s'arrête au bout du tracé, 2 s avant l'écriture du bilan, lu ensuite par `until_log_plan` (attendu).
+- Le score enregistré (`meilleur temps cso_train`, 74,21 à 82,47 s) = chrono + fautes, comme `activities.js:113-127` :
+  conforme ; il est écrit dans la copie de la sauvegarde de l'étape P, jamais dans celle de Julien.
+- **Temps d'image du jeu pendant la série** (colonne `dt` du relevé `-StridesAnimLog`, Development, vidéo de la fenêtre
+  enregistrée pendant la course, 50 404 images) : **37,4 i/s, p50 25,0 ms, p95 32,0 ms, p99 55,8 ms** (par partie : p95
+  31,8 à 32,2 ; p99 49,7 à 69,9 ; 80 à 114 images > 50 ms ; max 201 à 328 ms). Méthode différente de T1 (Instruments) :
+  à ne pas comparer directement. Sous la charge ci-dessus.
+
+### (2) Session Shipping de 30 min en jeu — [P]
+
+`PROTEGE=1 SONDE=0 FP_S=60 RELEVE_S=600 PLAN=t1/outils/plan-endurance.txt zsh scripts/unreal/mesure/endurance.sh
+<Shipping t3b> t4b/sessions ship-jeu-r2 1800`. Entrée en jeu depuis l'écran titre (Entrée), puis 28 cycles de marche
+(avant, gauche, droite, arrière ; 168 appuis tenus) dans Deauville avec la sauvegarde de Julien (protégée `uchg` : le
+jeu ne peut pas l'écrire). Captures : en jeu à pied du début à la fin (`shipping-*.jpg`), sans surcouche de développement.
+
+| Mesure | ship-jeu-r2 (Shipping, en jeu) | Rappel T1 Shipping écran titre |
+|---|---|---|
+| Durée, fin | 1 800 s, arrêt par le banc, code 0 ; 0 plantage, 0 fermeture | idem |
+| Footprint début → pic → fin | 2 890 → **3 288** → 3 243 Mo (32 relevés) | 2 959 Mo (pic) |
+| Pente (≥ 120 s, `endurance.py`) | **3,21 Mo/min** | 2,28 Mo/min |
+| Pente (≥ 300 s, `analyse.py --attribution`) | **2,88 Mo/min**, 1re catégorie `MALLOC_SMALL` | `MALLOC_SMALL` |
+| Temps d'image | **non mesuré** : swap 8,6 Go > 8 Go, Instruments interdit par la règle du lot ; le Shipping n'a aucun outil interne | 36,7 i/s, p95 48,1 ms (Instruments) |
+| Affichage (`pmset`) | aucune reconnexion HDMI ; lignes = assertions du jeu et de `caffeinate` | — |
+
+- **Pente en jeu** : 2,9 à 3,2 Mo/min, du même ordre que le titre (2,28) et que S1 (2,2) ; la montée de 2 890 à 3 136 Mo
+  dans les 2 premières minutes est le chargement du monde. Même signature (`MALLOC_SMALL`) que le RHI Metal du moteur :
+  **aucune cause nouvelle, aucune pile du jeu, aucun correctif** (P2 connu).
+- **Session r1 écartée de la pente** (`ship-jeu-r1`, 23:39-00:09) : erreur de l'agent, lancée sans `SONDE=0 FP_S=60` ;
+  le banc n'a fait que 5 relevés (30 à 590 s : 2 892 → 3 237 Mo). Elle reste une 2e demi-heure Shipping en jeu sans
+  plantage (28 cycles joués, garde 0 attente, sauvegarde inchangée). Effet de bord utile : `-StridesMemProbe=1` passé au
+  Shipping n'a créé **aucun** dossier de sonde, cohérent avec l'absence des outils dans le Shipping.
+
+### Écarts après T4b
+
+| Priorité | Écart | Preuve | Décision |
+|---|---|---|---|
+| P2 (connu) | Croissance mémoire lente en Shipping **en jeu** : 2,9 à 3,2 Mo/min | `ship-jeu-r2-bilan.json` | moteur (S1), aucun correctif |
+| P2 (connu) | p99 au-dessus de 50 ms en Development sous charge (55,8 ms ; pointes 200 à 328 ms) | `serie-pilote-v5.txt` | cause non prouvée, à remesurer sur poste au repos ou iPhone |
+| à confirmer | Temps d'image du Shipping en jeu | — | à mesurer quand le swap repasse sous 8 Go (Instruments, `TMPDIR` et sortie sur le disque externe) |
+| outil (clos) | Taux d'arrivée du pilote | 6 / 6 | mesuré ; v5 non sollicité par un refus |

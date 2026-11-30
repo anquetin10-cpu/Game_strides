@@ -1,0 +1,50 @@
+Session Shipping en jeu ship-jeu-r2 (paquet builds/t3b, 07b212af), 1 800 s, entrées injectées par l'agent au seul pid (plan-endurance.txt), PROTEGE=1.
+00:09:53 swap : total = 10240,00M  used = 8604,88M  free = 1635,12M  (encrypted)
+00:09:53 lancement ship-jeu-r2 (1800 s) : .ue-cache/travail/livraison/builds/t3b/staged-Shipping/Mac/StridesGrandTour-Mac-Shipping.app/Contents/MacOS/StridesGrandTour-Mac-Shipping 
+00:09:53 pid 33290
+00:09:54 endurance : pid du jeu 33290
+00:10:34 joueur lancé (plan .ue-cache/travail/livraison/t1/outils/plan-endurance.txt, pid du jeu 33290)
+00:11:29 capture de la fenêtre 90585
+00:19:58 relevé vmmap/heap à 600 s (3 s)
+00:29:56 relevé vmmap/heap à 1200 s (3 s)
+00:40:00 relevé vmmap/heap à 1800 s (3 s)
+00:40:05 sauvegarde de Julien inchangée (md5 8d46a855da75b737ad19ac36f8ce6bde), drapeau uchg retiré
+00:40:08 fin endurance ship-jeu-r2 ; lignes pmset d'affichage :       36
+
+footprint (s, Mo) :
+30 2890;60 2906;120 3136;180 3178;240 3203;300 3208;360 3197;420 3197;480 3202;540 3192;590 3210;600 3204;660 3208;720 3217;780 3232;840 3218;900 3226;960 3226;1020 3211;1080 3238;1140 3246;1200 3237;1260 3215;1320 3235;1380 3239;1440 3253;1500 3248;1560 3288;1620 3264;1680 3262;1740 3274;1800 3243
+
+charge du poste (1 min) et swap :
+00:09:53 12,95 13,79 14,15 | swap 8604,88M | 99,4 Claude ; 99,1 Claude ; 99,1 Google ; 
+00:10:53 13,61 13,77 14,12 | swap 8596,88M | 107,3 StridesGrandTour-Mac-Shipping ; 100,0 Google ; 100,0 Claude ; 
+00:11:53 14,81 14,16 14,24 | swap 8596,88M | 113,0 StridesGrandTour-Mac-Shipping ; 100,0 Claude ; 99,0 Google ; 
+00:12:53 14,56 14,21 14,26 | swap 8596,88M | 109,3 StridesGrandTour-Mac-Shipping ; 100,0 Claude ; 99,1 Google ; 
+00:13:54 14,42 14,23 14,26 | swap 8596,88M | 114,2 StridesGrandTour-Mac-Shipping ; 100,0 Claude ; 99,7 Google ; 
+00:14:54 14,48 14,24 14,26 | swap 8596,88M | 106,5 StridesGrandTour-Mac-Shipping ; 99,0 Claude ; 98,7 Google ; 
+00:15:54 14,30 14,23 14,25 | swap 8596,88M | 111,1 StridesGrandTour-Mac-Shipping ; 99,3 Claude ; 99,0 Google ; 
+00:16:54 13,81 14,05 14,17 | swap 8596,88M | 100,0 Google ; 99,0 Claude ; 98,4 Claude ; 
+00:17:54 14,39 14,17 14,21 | swap 8596,88M | 109,2 StridesGrandTour-Mac-Shipping ; 100,0 Google ; 98,9 Claude ; 
+00:18:54 14,65 14,25 14,23 | swap 8596,88M | 100,0 StridesGrandTour-Mac-Shipping ; 100,0 Google ; 99,0 Claude ; 
+00:19:54 14,37 14,19 14,20 | swap 8596,88M | 99,3 Claude ; 99,1 Google ; 99,0 Google ; 
+00:20:54 14,29 14,20 14,20 | swap 8596,88M | 111,2 StridesGrandTour-Mac-Shipping ; 100,0 Claude ; 100,0 Google ; 
+00:21:54 14,32 14,16 14,18 | swap 8596,88M | 100,0 Claude ; 100,0 Google ; 98,1 Claude ; 
+00:22:54 15,82 14,57 14,33 | swap 8596,88M | 99,2 Claude ; 99,0 Google ; 99,0 Claude ; 
+00:23:54 15,07 14,53 14,33 | swap 8596,88M | 100,0 Google ; 98,7 Claude ; 96,4 Google ; 
+00:24:55 14,19 14,37 14,28 | swap 8596,88M | 110,3 StridesGrandTour-Mac-Shipping ; 100,0 Google ; 99,0 Claude ; 
+00:25:55 14,80 14,52 14,34 | swap 8588,88M | 109,3 StridesGrandTour-Mac-Shipping ; 99,0 Claude ; 98,9 Google ; 
+00:26:55 14,48 14,49 14,34 | swap 8588,88M | 110,2 StridesGrandTour-Mac-Shipping ; 100,0 Google ; 99,0 Claude ; 
+00:27:55 14,70 14,52 14,35 | swap 8588,88M | 113,8 StridesGrandTour-Mac-Shipping ; 99,0 Claude ; 98,6 Google ; 
+00:28:55 15,54 14,77 14,46 | swap 8588,88M | 105,1 StridesGrandTour-Mac-Shipping ; 99,0 Claude ; 98,9 Google ; 
+00:29:55 15,11 14,75 14,46 | swap 8588,88M | 100,0 Google ; 99,7 Claude ; 97,6 Claude ; 
+00:30:55 15,79 14,96 14,55 | swap 8588,88M | 103,6 StridesGrandTour-Mac-Shipping ; 99,6 Google ; 98,9 Claude ; 
+00:31:55 14,00 14,56 14,43 | swap 8588,88M | 100,0 Google ; 99,0 Claude ; 98,5 StridesGrandTour-Mac-Shipping ; 
+00:32:55 14,05 14,48 14,41 | swap 8588,88M | 107,5 StridesGrandTour-Mac-Shipping ; 99,6 Google ; 99,0 Claude ; 
+00:33:55 14,66 14,60 14,46 | swap 8588,88M | 112,3 StridesGrandTour-Mac-Shipping ; 100,0 Claude ; 99,8 Google ; 
+00:34:55 15,10 14,78 14,54 | swap 8588,88M | 100,0 Claude ; 100,0 Google ; 99,0 Claude ; 
+00:35:55 14,45 14,67 14,51 | swap 8588,88M | 100,0 Claude ; 99,4 Google ; 98,7 Google ; 
+00:36:56 14,10 14,57 14,48 | swap 8588,88M | 106,5 StridesGrandTour-Mac-Shipping ; 100,0 Claude ; 98,9 Google ; 
+00:37:56 15,56 14,84 14,59 | swap 8580,88M | 108,0 StridesGrandTour-Mac-Shipping ; 100,0 Google ; 99,5 Claude ; 
+00:38:56 14,04 14,57 14,50 | swap 8580,88M | 110,3 StridesGrandTour-Mac-Shipping ; 99,8 Claude ; 99,1 Google ; 
+00:39:56 14,40 14,53 14,49 | swap 8580,88M | 104,6 StridesGrandTour-Mac-Shipping ; 99,6 Claude ; 98,7 Google ; 
+
+garde : 0 attente(s) ; appuis tenus 168
