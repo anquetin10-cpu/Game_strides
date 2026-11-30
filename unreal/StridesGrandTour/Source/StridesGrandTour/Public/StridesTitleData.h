@@ -28,6 +28,8 @@ namespace StridesTitleData
 {
 // Objet de la DataTable générée.
 STRIDESGRANDTOUR_API extern const TCHAR* const TablePath;
+// Identifiant attendu d'une ligne, casse rétablie (un FName ne garde pas sa casse dans un paquet cuit).
+STRIDESGRANDTOUR_API FString CanonicalId(FName Id);
 STRIDESGRANDTOUR_API strides::TitleText ToCore(FName Id, const FStridesTitleTextRow& Row);
 STRIDESGRANDTOUR_API FStridesTitleTextRow FromCore(const strides::TitleText& T);
 // Contrôle d'une DataTable (type de ligne, puis validateur du cœur) : erreurs lisibles, vide si valide.

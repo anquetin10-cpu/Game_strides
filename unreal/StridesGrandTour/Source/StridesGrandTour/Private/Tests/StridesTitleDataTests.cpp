@@ -90,7 +90,7 @@ bool FStridesTitreEcranIdentiteTest::RunTest(const FString&)
 			TestEqual(FString::Printf(TEXT("%s : graisse"), *Id), T->GetFont().TypefaceFontName, FName(R.Face));
 			TestEqual(FString::Printf(TEXT("%s : taille (pt)"), *Id), T->GetFont().Size, R.Px * 0.75f);
 			const FLinearColor Want = FLinearColor::FromSRGBColor(FColor::FromHex(R.Hex));
-			TestTrue(FString::Printf(TEXT("%s : couleur %s"), *Id, R.Hex), T->GetColorAndOpacity().GetSpecifiedColor().Equals(Want, 0.f));
+			TestTrue(FString::Printf(TEXT("%s : couleur %s"), *Id, R.Hex), T->GetColorAndOpacity().GetSpecifiedColor() == Want);  // égalité exacte (Equals(…, 0) compare en « < 0 » : toujours faux)
 			TestEqual(FString::Printf(TEXT("%s : retour à la ligne"), *Id), T->GetAutoWrapText(), R.Wrap > 0);
 			if (R.Wrap > 0) TestEqual(FString::Printf(TEXT("%s : largeur de retour"), *Id), T->GetWrapTextAt(), R.Wrap);
 			if (R.PadTop >= 0)
@@ -130,6 +130,15 @@ bool FStridesTitreEcranInvalideTest::RunTest(const FString&)
 	TestTrue(TEXT("couleur inconnue refusée"), Has(E, TEXT("texte « app_text » : « color » vaut « #ff0000 »")));
 	TestTrue(TEXT("texte manquant signalé"), Has(E, TEXT("texte « setup_avatar » : manquant")));
 	TestEqual(TEXT("trois erreurs exactement"), E.Num(), 3);
+	// Paquet cuit : la casse des noms de ligne n'est pas garantie (« Title » pour « title ») : table toujours valide.
+	TestEqual(TEXT("casse du nom de ligne rétablie"), StridesTitleData::CanonicalId(FName(TEXT("Title"))), FString(TEXT("title")));
+	UDataTable* Case = NewObject<UDataTable>(GetTransientPackage());
+	Case->RowStruct = FStridesTitleTextRow::StaticStruct();
+	for (const auto& [Name, Ptr] : Good->GetRowMap())
+		Case->AddRow(FName(Name.ToString().ToUpper()), *reinterpret_cast<const FStridesTitleTextRow*>(Ptr));
+	const TArray<FString> CaseErrors = StridesTitleData::Validate(Case);
+	for (const FString& M : CaseErrors) AddError(M);
+	TestTrue(TEXT("noms de ligne en capitales : table valide"), CaseErrors.IsEmpty());
 	return true;
 }
 

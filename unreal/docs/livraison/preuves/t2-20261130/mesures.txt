@@ -1,0 +1,63 @@
+Lot T2 (30/11/2026) — relevés bruts. Aucune entrée injectée : lancement, capture de la fenêtre du jeu, arrêt.
+
+== Captures (RSS en ko, 20 s après l'ouverture de l'écran titre)
+-- avant-t1
+19:35:33 fenêtre 89537 ; rss_ko 658720
+LogTemp: Display: Strides écran titre : ouvert (page=title ; *continue=Continuer ; new=Nouvelle partie)
+-- avant-t1-b
+19:36:13 fenêtre 89577 ; rss_ko 625648
+LogTemp: Display: Strides écran titre : ouvert (page=title ; *continue=Continuer ; new=Nouvelle partie)
+-- apres-t2
+20:12:21 fenêtre 89699 ; rss_ko 385968
+LogTemp: Error: Strides textes de l'écran titre : title_screen.json : texte « Title » : identifiant inconnu de l'écran titre
+LogTemp: Error: Strides textes de l'écran titre : title_screen.json : texte « Subtitle » : identifiant inconnu de l'écran titre
+LogTemp: Error: Strides textes de l'écran titre : title_screen.json : texte « Foot » : identifiant inconnu de l'écran titre
+LogTemp: Error: Strides textes de l'écran titre : title_screen.json : texte « title » : manquant (l'écran titre en a besoin)
+LogTemp: Error: Strides textes de l'écran titre : title_screen.json : texte « subtitle » : manquant (l'écran titre en a besoin)
+LogTemp: Error: Strides textes de l'écran titre : title_screen.json : texte « foot » : manquant (l'écran titre en a besoin)
+LogTemp: Display: Strides écran titre : ouvert (page=title ; *continue=Continuer ; new=Nouvelle partie)
+-- apres-t2-v2
+20:34:03 fenêtre 89790 ; rss_ko 812464
+LogTemp: Display: Strides écran titre : ouvert (page=title ; *continue=Continuer ; new=Nouvelle partie)
+-- modif-sous-titre-24
+20:44:22 fenêtre 89853 ; rss_ko 868576
+LogTemp: Display: Strides écran titre : ouvert (page=title ; *continue=Continuer ; new=Nouvelle partie)
+-- shipping-t2
+21:03:52 fenêtre 89934 ; rss_ko 402912
+
+== Différences de pixels (difference-images.swift, rectangle x0 y0 x1 y1, seuil)
+avant-t1.png avant-t1-b.png 0 0 660 2160 8 : comparés 1425600 ; différents 0 (0.0000 %) ; écart max 8 ; seuil 8
+avant-t1.png apres-t2-v2.png 0 0 660 2160 8 : comparés 1425600 ; différents 0 (0.0000 %) ; écart max 8 ; seuil 8
+avant-t1.png apres-t2-v2.png 0 0 1440 2160 16 : comparés 3110400 ; différents 0 (0.0000 %) ; écart max 12 ; seuil 16
+avant-t1.png shipping-t2.png 0 0 660 2160 8 : comparés 1425600 ; différents 121 (0.0085 %) ; écart max 9 ; seuil 8 ; boîte x 542-659 y 1376-1645
+avant-t1.png shipping-t2.png 0 0 1440 2160 16 : comparés 3110400 ; différents 0 (0.0000 %) ; écart max 15 ; seuil 16
+apres-t2-v2.png modif-sous-titre-24.png 0 0 660 2160 8 : comparés 1425600 ; différents 144412 (10.1299 %) ; écart max 236 ; seuil 8 ; boîte x 0-659 y 60-1389
+
+== Génération
+Execution of commandlet took:  0.16 seconds, PeakPhysMemoryMB=1523 MB, PeakVirtMemoryMB=431466 MB
+Execution of commandlet took:  0.15 seconds, PeakPhysMemoryMB=1521 MB, PeakVirtMemoryMB=431423 MB
+Execution of commandlet took:  0.32 seconds, PeakPhysMemoryMB=1522 MB, PeakVirtMemoryMB=431446 MB
+Execution of commandlet took:  0.31 seconds, PeakPhysMemoryMB=1520 MB, PeakVirtMemoryMB=431441 MB
+Execution of commandlet took:  0.11 seconds, PeakPhysMemoryMB=1527 MB, PeakVirtMemoryMB=431459 MB
+sha256 origine : 96a7bb8c81879bb356cbe58233bfadd261bd1edbaa3137e4cc9efc1c4c9d153b
+octets différents 12 px -> 24 px : 21 sur 4687
+
+== Cuisson
+-- uat-Development-cuisson.log
+LogCook: Display: Packages Cooked: 1379, Packages Incrementally Skipped: 0, Packages Skipped by Platform: 7, Total Packages: 1386
+Took 342,31s to run UnrealEditor-Cmd, ExitCode=0
+BuildCookRun time: 1020.64 s
+-- uat-Development-modif.log
+LogCook: Display: Packages Cooked: 1, Packages Incrementally Skipped: 1378, Packages Skipped by Platform: 7, Total Packages: 1386
+Took 151,18s to run UnrealEditor-Cmd, ExitCode=0
+BuildCookRun time: 331.55 s
+-- uat-Shipping.log
+LogCook: Display: Packages Cooked: 1, Packages Incrementally Skipped: 1378, Packages Skipped by Platform: 7, Total Packages: 1386
+Took 315,64s to run UnrealEditor-Cmd, ExitCode=0
+BuildCookRun time: 666.15 s
+
+== ASan ctest titre
+==28892==ERROR: AddressSanitizer: heap-buffer-overflow on address  at pc  bp  sp 
+    #0  in JParser::str() MiniJson.h:61
+titre : 74 vérifications, 0 échec(s)
+-- final-dev (paquet Development reconstruit sur l'arbre du commit) : 0 erreur Strides textes ; colonne x<660 seuil 8 : 0 pixel différent ; rss_ko 643872

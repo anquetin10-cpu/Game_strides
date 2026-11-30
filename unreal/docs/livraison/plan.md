@@ -1457,9 +1457,9 @@ Preuves légères : `preuves/t1-20261130/` ; complètes : `.ue-cache/travail/liv
 
 ### Lots T2 et T3 (rappel, rapports à part)
 
-- **T2** — essai text-first des textes de l'écran titre : écrit et cœur testé sur la branche `claude/wip-t2` (`a41fad95`,
-  **non intégrée**) ; DataTable non générée, rien compilé dans Unreal (SSD interne à 5,3 Go). Rapport `text-first-essai.md`
-  sur cette branche.
+- **T2** — essai text-first des textes de l'écran titre : écrit et cœur testé sur la branche `claude/wip-t2` (`a41fad95`)
+  ; DataTable non générée, rien compilé dans Unreal (SSD interne à 5,3 Go). **Terminé et intégré le 30/11 au soir** : voir
+  « Lot T2b » ci-dessous et `text-first-essai.md`.
 - **T3** — J4 tactile préparée sans appareil (`81305465`, rapport `j4-tactile.md`) : audit et écarts classés, protocole
   de 15 à 20 min pour Julien ; rien lancé dans Unreal (même disque).
 
@@ -1491,7 +1491,7 @@ Les deux décisions reportées (choix n° 46, voiture en R) ne sont pas comptée
 |---|---|---|---|---|---|
 | **P0** | Aucun BOOST tenu au toucher (ni à la manette) : grand galop du Derby inaccessible, top 3 très improbable (modèle : 5e sur 6), l'histoire bloque | iOS | code [C] (T3) ; conséquence à confirmer [M] | jeu (parité du web manquante) | **ouvert**, correctif recommandé (bouton ALLURE + = BOOST/COURIR tenu) non appliqué : disque |
 | P1 | Chute à ~2 i/s après reconfiguration de l'écran HDMI, durable | Mac relié à ce téléviseur | [P] 4 reproductions (S2) | sous le jeu (`CAMetalLayer nextDrawable`), racine non prouvée | ouvert, aucun correctif ; non applicable iOS (à confirmer J6) |
-| P1 (conditionnel) | Écran titre sans textes si `claude/wip-t2` était intégrée sans DataTable générée | — | code (T2) | branche WIP | **ne pas intégrer** la branche en l'état |
+| ~~P1 (conditionnel)~~ | Écran titre sans textes si `claude/wip-t2` était intégrée sans DataTable générée | — | code (T2) | branche WIP | **clos (T2b)** : DataTable générée et versionnée, 0 erreur au journal du paquet |
 | P2 | Montée mémoire lente : 2,28 Mo/min Shipping, 12,1 Mo/min Development | Mac | [P] (S1, T1) | RHI Metal du moteur 5.8.4 | aucun correctif |
 | P2 | p95 ≈ 48 ms, p99 85 à 193 ms (seuils iPhone 33,3 / 50 ms) ; minutes à 22-27 i/s ; pointes de ±287 Mo d'une boucle à l'autre | Mac chargé | [P] (T1) | non prouvée | à remesurer sur poste au repos ou iPhone |
 | P2 | Plantage du traceur LLM au lancement, ~0,7 % des lancements | Mac Development sans `-llm` | [P] (S4) | moteur | contournement `-llm` ; Shipping non concerné |
@@ -1513,4 +1513,25 @@ Aucun P0 ni P1 sur le Shipping Mac joué jusqu'ici ; le seul P0 connu est **iOS 
 5. **Choix n° 46** (refus non compté : le cheval reste contre l'obstacle) et **voiture en R** (frein moteur qui pousse à
    reculer) : décisions de gameplay, comportement du web conservé d'ici là.
 6. Pour la porte de la semaine 4 (directeur technique) : appliquer ou non le correctif P0 BOOST (parité du web, pas une
-   fonction nouvelle) dès que le disque le permet ; généraliser ou non le text-first (T2 inachevé, sans chiffres).
+   fonction nouvelle) dès que le disque le permet ; text-first : mesuré en T2b (recommandation : ne pas généraliser la
+   génération de DataTable, généraliser source JSON + validateur C++ + tests).
+
+### Lot T2b — essai text-first terminé (30/11/2026 au soir, base `claude/wip-t2` + fusion de `1ccd45fe`, rapport `text-first-essai.md`)
+
+SSD interne 42-43 Go libres tout le lot, swap 8,8 à 10,6 Go (un seul processus lourd à la fois). Aucune entrée injectée.
+- **Fait [C] [M] [P]** : module Editor compilé, commandlet `StridesTitleData` → `/Game/Generated/DT_TitleScreen` (versionnée) ;
+  deux générations = **mêmes octets** ; Automation `Strides.Donnees.TitreEcran.*` verts ; paquet Development : textes lus
+  au runtime, **0 erreur**, capture identique au paquet T1 (0 pixel au-delà du bruit dans la colonne des textes) ;
+  sous-titre 12 → 24 px dans le JSON visible en paquet sans éditeur à la main (≈ 9 min de bout en bout), puis rétabli.
+- **Mesures** : diff JSON 1 ligne contre 21 octets illisibles dans un `.uasset` de 4 687 ; génération 60 à 185 s
+  (démarrage de l'éditeur ; travail utile 0,1 à 0,3 s) ; cuisson complète 342 s (1 379 paquets), itérative 151 s
+  (1 paquet) ; DataTable cuite 2 155 octets ; RSS non exploitable (bruit 386 à 869 Mo).
+- **Défauts trouvés et corrigés (cause prouvée)** : lecture hors tampon de `JParser::str()` sur JSON tronqué (SIGBUS
+  intermittent du ctest, reproduit sous ASan) ; casse des FName cuits (6 erreurs au journal du paquet) ; ordre
+  `RowStruct`/`EmptyTable` du commandlet ; `Equals(…, 0)` toujours faux dans un test.
+- **Contrôle sur l'arbre du commit** : éditeur, Shipping et Development reconstruits ; `matrice.sh` verte : oracles à jour,
+  autotest mémoire OK, ctest **24/24**, Automation Strides **90 succès, 0 échec**, Shipping **0 chaîne d'outils sur 45** ;
+  commandlet absent des binaires Shipping et Development ; jeu web inchangé.
+- **Conclusion** : ne pas généraliser la génération de DataTable pour du contenu lu seulement par le C++ ; généraliser
+  source JSON + validateur StridesCore + ctest + test de cohérence ; le JSON lu au runtime est à mesurer en comparaison
+  (à confirmer). Preuves : `preuves/t2-20261130/`.

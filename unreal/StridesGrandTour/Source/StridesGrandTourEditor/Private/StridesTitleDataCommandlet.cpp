@@ -45,8 +45,9 @@ int32 UStridesTitleDataCommandlet::Main(const FString& Params)
 	}
 	if (!Package) Package = CreatePackage(*PackageName);
 	if (!Table) Table = NewObject<UDataTable>(Package, TEXT("DT_TitleScreen"), RF_Public | RF_Standalone);
-	Table->EmptyTable();
+	// Type de ligne d'abord : EmptyTable sur une table neuve sans RowStruct écrit une erreur au journal (code 1).
 	Table->RowStruct = FStridesTitleTextRow::StaticStruct();
+	Table->EmptyTable();
 	for (const strides::TitleText& T : Data.texts) Table->AddRow(FName(UTF8_TO_TCHAR(T.id.c_str())), StridesTitleData::FromCore(T));
 	// Contrôle de la table telle qu'elle sera lue par le jeu (même validateur que la source).
 	const TArray<FString> TableErrors = StridesTitleData::Validate(Table);

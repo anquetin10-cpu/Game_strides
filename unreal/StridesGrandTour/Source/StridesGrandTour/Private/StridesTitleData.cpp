@@ -13,10 +13,21 @@ std::string Std(const FString& S) { return std::string(TCHAR_TO_UTF8(*S)); }
 FString Ue(const std::string& S) { return FString(UTF8_TO_TCHAR(S.c_str())); }
 }  // namespace
 
+FString CanonicalId(FName Id)
+{
+	// Un FName ne garde pas sa casse : dans un paquet cuit, les lignes « title », « subtitle », « foot » reviennent en
+	// « Title », « Subtitle », « Foot » (casse du premier FName de même nom chargé, constaté au journal du paquet
+	// Development du lot T2). La source JSON, elle, est contrôlée avec la casse exacte : ici, on rend l'identifiant attendu.
+	const FString S = Id.ToString();
+	for (const std::string& Want : strides::titleTextIds())
+		if (S.Equals(Ue(Want), ESearchCase::IgnoreCase)) return Ue(Want);
+	return S;
+}
+
 strides::TitleText ToCore(FName Id, const FStridesTitleTextRow& Row)
 {
 	strides::TitleText T;
-	T.id = Std(Id.ToString());
+	T.id = Std(CanonicalId(Id));
 	T.text = Std(Row.Text);
 	T.face = Std(Row.Face);
 	T.color = Std(Row.Color);
@@ -61,7 +72,7 @@ bool Load(TMap<FString, FStridesTitleTextRow>& Out, TArray<FString>& Errors)
 	Errors = Validate(Table);
 	if (Table && Table->GetRowStruct() == FStridesTitleTextRow::StaticStruct())
 		for (const auto& [Name, Ptr] : Table->GetRowMap())
-			if (Ptr) Out.Add(Name.ToString(), *reinterpret_cast<const FStridesTitleTextRow*>(Ptr));
+			if (Ptr) Out.Add(CanonicalId(Name), *reinterpret_cast<const FStridesTitleTextRow*>(Ptr));
 	for (const FString& E : Errors) UE_LOG(LogTemp, Error, TEXT("Strides textes de l'écran titre : %s"), *E);
 	return Errors.IsEmpty();
 }

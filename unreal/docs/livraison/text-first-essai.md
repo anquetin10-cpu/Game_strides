@@ -1,106 +1,117 @@
-# Lot T2 — essai hybride text-first mesuré (semaine 3, 30/11/2026, base `b7b901f3`)
+# Lot T2 — essai hybride text-first mesuré (semaine 3, 30/11/2026)
 
-Statut : **INCOMPLET, bloqué par le disque interne**. Le SSD interne (`/Users/julien`, `/System/Volumes/Data`)
-affichait **5,3 Go libres** de 17:58 à 18:34 (relevé `df -h` toutes les 30 s pendant 35 min, valeur constante),
-sous le seuil de 8 Go du mandat : toutes les étapes lourdes (UBT, éditeur, commandlet, cuisson, paquet) sont restées
-en PAUSE. Swap à 9,0 à 9,2 Go sur 10 Go au même moment (au-dessus du seuil de 8 Go : un seul processus lourd permis).
-Aucun fichier n'a été supprimé pour libérer de la place (rien de ce qui occupe le SSD n'est à l'agent).
+Base : `claude/wip-t2` (`a41fad95`, code écrit et cœur testé, rien compilé faute de disque), mise à niveau par la fusion
+de `claude/unreal-port` (`1ccd45fe`, lots T3 et T4), puis terminée le 30/11 au soir. SSD interne à 42-43 Go libres
+pendant tout le lot (`df -h /System/Volumes/Data` relevé avant chaque étape lourde) ; swap 8,8 à 10,6 Go : un seul
+processus lourd à la fois, jamais deux.
 
-Conséquence : le code est écrit ; la partie StridesCore est compilée et testée hors moteur ; **rien n'est compilé par
-UBT, rien n'est généré, rien n'est cuit, aucun paquet n'est construit ni joué**. Le lot n'est donc pas commité sur
-`claude/unreal-port` (matrice impossible) mais sur la branche `claude/wip-t2`.
+Statut : **terminé**. Chaîne générée, lue au runtime, identité prouvée [M] et [P], changement de valeur visible en paquet
+sans éditeur ouvert à la main, matrice complète verte avec Shipping reconstruit sur l'arbre du commit.
+**Conclusion chiffrée : ne pas généraliser la génération de DataTable ; généraliser la moitié texte de la chaîne
+(source JSON + validateur C++ commun + ctest + test Automation de cohérence).** Détail en fin de document.
 
-## Contenu choisi
+## Contenu et chaîne
 
-Les **9 textes fixes de l'écran titre et de la carte de création du personnage** (`StridesTitleScreen.cpp`, J4-A) :
-titre, sous-titre, mention de l'application (2), pied de page clavier, puis 4 textes de la carte « Qui monte en selle ? ».
-Pour chacun : texte, graisse, taille (px CSS), jeton de couleur du web, marge haute, largeur de retour à la ligne.
-Ils étaient écrits en dur dans le C++. Restent dans le code : la structure de l'écran, l'avertissement de sauvegarde
-(texte dynamique), les boutons (liés à la logique et à `Describe()`), les couleurs des jetons.
+Les **9 textes fixes de l'écran titre et de la carte « Qui monte en selle ? »** (`StridesTitleScreen.cpp`, J4-A) : texte,
+graisse, taille (px CSS), jeton de couleur du web, marge haute, largeur de retour. Restent dans le code : structure de
+l'écran, avertissement de sauvegarde (dynamique), boutons, valeurs des jetons de couleur. Aucune règle de jeu, aucun oracle
+du web touché, et visible au lancement **sans aucune entrée** (preuve [P] indépendante des fenêtres système).
 
-Pourquoi lui : contenu réel, petit, sans règle de jeu (aucun oracle du web touché), et surtout **visible au lancement
-sans aucune entrée** — la preuve [P] ne dépend pas des fenêtres système qui ont bloqué les entrées au lot T1 — et déjà
-journalisé (`Strides écran titre : ouvert (...)`).
+1. Source : `Content/Data/title_screen.json` (schéma `strides.title_screen/1`, une ligne par texte, 1 938 octets).
+2. Validateur sans type Unreal : `StridesCore/TitleScreen.{h,cpp}` (refus lisibles : schéma, champ inconnu, type, doublon,
+   manquant, bornes de taille, graisse, jeton, marge, retour ; le message nomme fichier, texte et champ).
+3. Générateur : commandlet `StridesTitleData` du module **Editor** `StridesGrandTourEditor` →
+   `/Game/Generated/DT_TitleScreen` (DataTable de `FStridesTitleTextRow`, revalidée avant écriture), versionnée.
+   Script : `scripts/unreal/donnees/generer-titre.sh <travail> [--deux]`. Aucun graphe Blueprint, aucun UMG binaire.
+4. Runtime : `StridesTitleData::Load` (même validateur, erreurs au journal) lu par `UStridesTitleScreen::Build` ;
+   cuisson par `+DirectoriesToAlwaysCook=(Path="/Game/Generated")`.
+5. Tests : ctest « titre » (identité avec les valeurs d'avant le lot + 14 mutations refusées) ; Automation
+   `Strides.Donnees.TitreEcran.AJour` (table = source, ligne à ligne), `.Identite` (widget construit : texte, police,
+   taille, couleur, marge, retour = valeurs écrites en dur avant le lot), `.Invalide` (refus lisibles ; table aux noms de
+   ligne en capitales acceptée).
+6. Outils du lot (hors jeu, hors paquet) : `scripts/unreal/donnees/capture-titre.sh` (lance le paquet, capture la seule
+   fenêtre du jeu, aucune entrée) et `difference-images.swift` (pixels différents dans un rectangle au-delà d'un seuil).
 
-## Chaîne écrite
+## Défauts trouvés et corrigés pendant le lot (cause prouvée pour chacun)
 
-1. Source : `unreal/StridesGrandTour/Content/Data/title_screen.json` (schéma `strides.title_screen/1`, une ligne JSON par
-   texte, 1 938 octets).
-2. Validateur C++ sans type Unreal : `StridesCore/TitleScreen.{h,cpp}` (`loadTitleScreen`, `validateTitleTexts`).
-   Refuse : JSON illisible, schéma, liste absente, champ inconnu (faute de frappe), type faux, identifiant inconnu,
-   doublon, texte manquant, texte vide ou > 200 caractères, graisse hors `Bold`/`Regular`, taille hors [6, 120] px,
-   jeton de couleur inconnu, marge hors [0, 64], retour ni 0 ni [80, 1200]. Chaque erreur nomme le fichier, le texte et
-   le champ, par ex. `title_screen.json : texte « title » : « size » vaut 0 px, hors de [6, 120]`.
-3. Générateur : commandlet `StridesTitleData` (`-run=StridesTitleData`) dans un **nouveau module Editor**
-   `StridesGrandTourEditor` (déclaré `Type: Editor` dans le `.uproject`, nommé par la seule cible éditeur : absent des
-   cibles Development, Shipping et iOS). Lit la source, valide, remplit `/Game/Generated/DT_TitleScreen` (DataTable de
-   `FStridesTitleTextRow`), revalide la table, sauve ; reprend le paquet existant pour garder son identité d'une
-   génération à l'autre ; `-dump=` relit la table en JSON. Aucun graphe Blueprint, aucun UMG binaire.
-   Script : `scripts/unreal/donnees/generer-titre.sh <travail> [--deux]` (garde disque 8 Go, une seule instance
-   d'éditeur, `--deux` = deux générations comparées octet par octet et valeur par valeur).
-4. Runtime : `StridesTitleData::Load` (chargement synchrone par chemin, même validateur, erreurs au journal) lu par
-   `UStridesTitleScreen::Build`. Cuisson : `+DirectoriesToAlwaysCook=(Path="/Game/Generated")` dans `DefaultGame.ini`.
-5. Tests : ctest « titre » (identité avec les valeurs d'avant le lot + 14 mutations invalides) ; Automation
-   `Strides.Donnees.TitreEcran.AJour` (source valide, DataTable = source ligne à ligne), `.Identite` (widget construit
-   dans le moteur : texte, police, taille, couleur, marge, retour identiques aux valeurs d'avant), `.Invalide`.
+| Prio | Défaut | Preuve de la cause | Correctif |
+|---|---|---|---|
+| P0 (matrice) | ctest « titre » rouge par intermittence (SIGBUS ; 1 fois dans la première matrice, 2 rapports `.ips`) : `JParser::str()` lit au-delà de la fin du tampon sur un JSON tronqué au milieu d'une chaîne | pile des deux `.ips` (`JParser::str` ← `loadTitleScreen`) ; **reproduction déterministe sous AddressSanitizer** : `heap-buffer-overflow … MiniJson.h:61` avec l'ancien `MiniJson.h` ; 74 vérifications, 0 échec avec le nouveau | `MiniJson.h` : bornes vérifiées dans `str()`, erreur levée (chemin des JSON valides inchangé). Concerne aussi les autres lecteurs JSON du cœur sur une donnée corrompue (P2 côté jeu : les fichiers du paquet sont valides) |
+| P1 | Paquet Development : 6 erreurs au journal (`identifiant inconnu` / `manquant`) pour `title`, `subtitle`, `foot`, relus « Title », « Subtitle », « Foot » ; textes affichés quand même (clé FString insensible à la casse) | journal du paquet `apres-t2.log` : un FName ne garde pas sa casse dans un paquet cuit | `StridesTitleData::CanonicalId` rétablit l'identifiant attendu ; `.Invalide` étendu ; paquet suivant : **0 erreur** |
+| P2 (outil) | Commandlet en code 1 à la première génération (`Missing RowStruct while emptying DataTable`) | journal `generer-titre-1.log` | `RowStruct` posé avant `EmptyTable` |
+| P2 (test) | `.Identite` rouge sur les 9 couleurs | `FLinearColor::Equals(…, 0.f)` compare en `< 0` : toujours faux (moteur, `Color.h:342`) | égalité exacte `==` |
 
 ## Niveaux de preuve
 
-| Critère | Niveau | État |
+| Critère | Niveau | Résultat |
 |---|---|---|
-| Validateur C++ et erreurs lisibles | [C] cmake | compilé (clang, `-Wall -Wextra -Wpedantic`, 0 avertissement), ctest « titre » 74 vérifications, 0 échec |
-| Test qui casse sur donnée invalide | [C] cmake | 14 mutations refusées avec le message attendu |
-| ctest toutes cibles | [C] | **24/24** (23 d'avant + « titre »), 227,5 s |
-| Oracles du web / jeu web | — | `npm run unreal:oracles` à jour ; `git diff --quiet HEAD -- src public tests` vrai |
-| Code Unreal (module jeu, module Editor, tests Automation) | aucun | **écrit, NON compilé** (UBT en pause disque) |
-| DataTable générée, déterminisme | aucun | **non mesuré** : `Content/Generated/DT_TitleScreen.uasset` n'existe pas encore |
-| Automation Strides complet | aucun | non lancé |
-| Identité [M] et [P] | aucun | non faite |
-| Shipping sans outil | aucun | non reconstruit (le commandlet est hors cibles de jeu par construction : à vérifier) |
+| Génération par script, sans graphe Blueprint | [C] [M] | commandlet en éditeur sans fenêtre (`-nullrhi`), code 0, 9 lignes, 4 687 octets |
+| Deux générations = mêmes valeurs | [M] | **mêmes octets** (sha256 `96a7bb8c…`) entre une génération depuis rien et une génération sur le paquet existant ; mêmes valeurs relues (`-dump`) ; aller-retour 12 → 24 → 12 px : mêmes octets qu'à l'origine |
+| Lecture au runtime | [M] [P] | `.AJour`, `.Identite`, `.Invalide` verts ; paquet Development : écran titre ouvert, **0** ligne d'erreur `Strides textes` |
+| Identité avant/après | [M] | `.Identite` : texte, graisse, taille, couleur, marge, retour des 9 textes = valeurs de `b7b901f3` |
+| Identité avant/après | [P] | paquet T1 (avant ; code d'écran identique depuis `458b0926`) contre paquet T2 : **0 pixel différent** au-delà de 8/255 dans la colonne des textes (x < 660 px sur 3 840) ; 0 au-delà de 16/255 sur x < 1 440. Bruit entre deux lancements du **même** paquet : écart maximal 8 dans cette colonne. Shipping T2 : 121 pixels à 9/255 (fond animé, x ≥ 542), 0 au-delà de 16 |
+| Source modifiée sans régénération détectée | [M] | JSON à 12 px, table à 24 px : `.AJour` rouge (« ligne 2 « subtitle » … régénérer ») et `.Identite` rouge (18 pt au lieu de 9) |
+| Changement d'une valeur JSON visible en paquet, sans éditeur à la main | [P] | `size` du sous-titre 12 → 24 par `sed`, génération, cuisson itérative, paquet : sous-titre deux fois plus grand à la capture (10,1 % des pixels de la colonne changent, mise en page recentrée) ; valeur remise à 12 ensuite |
+| Shipping sans outil | [M] | Shipping reconstruit : `check-shipping-tools` vert ; `StridesTitleDataCommandlet` et `LogStridesTitleData` : **0** occurrence dans les binaires Shipping et Development (module Editor absent des cibles de jeu) |
+| Matrice complète | [M] | voir « Contrôle » |
+| Jeu web inchangé | — | `git diff --quiet HEAD -- src public tests` vrai |
 | [H] | — | à confirmer par Julien |
 
-**Important** : tant que l'arbre n'est pas généré, l'écran titre de cette branche afficherait des textes VIDES
-(DataTable absente, erreur au journal) : la branche ne doit pas être intégrée avant la génération.
+Aucune entrée n'a été injectée dans ce lot : le jeu est seulement lancé, capturé (fenêtre du jeu seule) puis arrêté.
 
 ## Mesures
 
-Faites :
-- Diff texte du contenu : la source pèse 1 938 octets, 16 lignes ; changer une valeur = **1 ligne de diff lisible**.
-  Le diff de code du lot : 17 fichiers, +693 / −17 lignes (dont 233 de tests et 108 du module Editor).
-- Validation hors moteur : instantanée (le binaire ctest « titre » tourne en moins d'une seconde ; la suite complète,
-  227,5 s, est dominée par les autres cibles).
+| Mesure | Valeur |
+|---|---|
+| Diff texte d'un changement de valeur | `title_screen.json` : **1 ligne** (+1 / −1), lisible |
+| Diff binaire du même changement | `DT_TitleScreen.uasset` : 4 687 octets, **21 octets** différents, illisible en revue |
+| Temps de génération (démarrage de l'éditeur compris) | 97,1 s (depuis rien), 59,5 s, 185,4 s (poste chargé) ; travail du commandlet **0,11 à 0,32 s** ; pic mémoire du processus 1,52 Go |
+| Cuisson complète Development | 342,3 s d'éditeur de cuisson, **1 379 paquets** (1 378 avant + la DataTable) ; BuildCookRun complet 1 020,6 s |
+| Cuisson itérative après changement d'une valeur | **1 paquet cuit, 1 378 sautés** ; 151,2 s d'éditeur de cuisson ; BuildCookRun sans compilation 331,6 s (Shipping avec compilation : 315,6 s de cuisson, 666 s au total) |
+| Boucle « valeur JSON → paquet visible » | ≈ 3 min (édition + génération) + ≈ 5,5 min (cuisson + paquet) ≈ **9 min**, sans action manuelle dans l'éditeur |
+| Mémoire au runtime | DataTable cuite : **2 155 octets** (1 026 + 1 129) ; RSS à l'écran titre **non exploitable** : 386 à 869 Mo sur 6 lancements d'écrans identiques (bruit du démarrage très supérieur à l'effet attendu) |
+| Blocages « Waiting for ZenServer » | 0 (attentes normales, 54 s au premier lancement de Zen) |
 
-Non faites (disque), protocole prêt :
-- Temps de génération et déterminisme : `zsh scripts/unreal/donnees/generer-titre.sh .ue-cache/travail/livraison/t2 --deux`.
-- Taille du binaire généré et de son diff après changement d'une valeur (`git diff --stat` sur le .uasset).
-- Temps de cuisson : cuisson Development complète (référence J4 : 1 378 paquets) puis cuisson itérative après
-  changement d'une valeur ; comparer les lignes `LogCook: Display: Packages Cooked`.
-- Mémoire : taille du paquet cuit `DT_TitleScreen` dans l'IoStore ; RSS à l'écran titre avant/après (paquet T1
-  `builds/t1/staged-Development` = référence « avant », le code du jeu n'ayant pas changé depuis `458b0926`).
-- Identité : `Strides.Donnees.TitreEcran.*` + capture de l'écran titre du paquet avant/après, différence de pixels sur
-  la colonne de gauche ; journal `Strides écran titre : ouvert (...)` identique.
-- Effort d'un changement de valeur : modifier `size` du sous-titre dans le JSON → générer → cuire → paquet → capture,
-  chronométré, sans ouvrir l'éditeur à la main ; puis revenir à la valeur d'origine.
+## Conclusion : généraliser ou non
 
-## Conclusion provisoire (sans chiffres de moteur : à confirmer)
+À généraliser (preuves ci-dessus) :
+- **source texte versionnée + validateur C++ commun + ctest + test Automation de cohérence** : un changement = une ligne
+  de diff lisible ; validation hors moteur instantanée ; deux vrais défauts (lecture hors tampon du parseur JSON, casse des
+  FName cuits) n'ont été trouvés que grâce à cette chaîne et à la preuve en paquet.
 
-Ce qui est établi : la partie texte de la chaîne (source JSON + validateur C++ commun + ctest) est peu coûteuse et
-attrape les erreurs de saisie avant le moteur, avec des messages lisibles. Ce qui ne l'est pas : coût de la génération
-par l'éditeur, déterminisme du binaire, coût de cuisson, effet mémoire. **Recommandation : ne pas généraliser avant
-d'avoir ces mesures.**
+À ne pas généraliser :
+- **la génération d'une DataTable par l'éditeur** pour du contenu que seul le C++ lit : chaque changement coûte 1 à 3 min
+  d'éditeur pour 0,1 à 0,3 s de travail utile, ajoute un binaire versionné au diff illisible qui peut diverger de sa
+  source (seul `.AJour`, dans l'éditeur, le voit) et un piège propre aux FName (casse). Gain au runtime : nul
+  (2 155 octets, effet mémoire non mesurable).
+- Le jeu lit déjà 36 JSON de `Content/Data` directement au runtime (`StridesDataSubsystem`) : pour ce type de contenu,
+  **JSON lu au runtime + même validateur** sort l'éditeur de la boucle. Non mesuré dans ce lot : **à confirmer** (coût
+  attendu : mise en scène du JSON au lieu d'une cuisson, à chiffrer).
+- La DataTable générée reste pertinente pour du contenu qui **référence des assets Unreal** (maillages, sons, textures) :
+  au cas par cas, pas par défaut.
 
-Risques déjà visibles :
-- Un .uasset généré versionné reste un binaire : diff illisible, et une source modifiée sans régénération diverge
-  (le test `.AJour` le détecte, mais seulement dans l'éditeur).
-- Le jeu lit déjà 40 JSON de `Content/Data` directement au runtime (`StridesDataSubsystem`), stagés en UFS. Pour ce
-  type de contenu, l'étape DataTable ajoute un éditeur obligatoire dans la boucle sans gain prouvé ; l'alternative
-  « JSON lu au runtime + même validateur » est à mesurer en parallèle avant de trancher.
-- La référence d'identité du ctest fige les valeurs d'avant le lot : lors d'un vrai changement de texte, elle devra
-  être mise à jour (ou retirée une fois l'identité prouvée).
-- Ajout d'un module Editor : à vérifier qu'il ne change rien aux cibles de jeu ni au temps de démarrage de l'éditeur.
+Recommandation au directeur technique : garder la chaîne T2 telle quelle pour l'écran titre (vérifiée, déterministe), ne
+pas l'étendre ; pour le prochain contenu sorti du code, préférer le JSON lu au runtime avec validateur StridesCore, après
+une mesure comparative courte. Aucun choix irréversible : rien à trancher par Julien.
 
-## Reprise
+## Contrôle (arbre exact du commit, Shipping reconstruit)
 
-Dès que le SSD interne a ≥ 8 Go libres : compiler l'éditeur (UBT), lancer `generer-titre.sh --deux`, Automation
-Strides complet, paquets Development puis Shipping (avec cuisson), `check-shipping-tools`, captures avant/après, puis
-le changement de valeur chronométré ; si la matrice est verte, rebaser `claude/wip-t2` sur `claude/unreal-port`.
+Voir la section « Lot T2 » de `plan.md` (résultat de `matrice.sh` : oracles, autotest mémoire, ctest, Automation Strides
+complet, outils absents du Shipping).
+
+## Risques et dettes
+
+- La référence d'identité du ctest et de `.Identite` fige les valeurs d'avant le lot : un vrai changement de texte devra la
+  mettre à jour (ou la retirer, l'identité étant acquise).
+- Une divergence source/table n'est détectée que par `.AJour` (éditeur) : la matrice la couvre, pas un paquet construit
+  sans matrice.
+- Le correctif de `MiniJson.h` ne couvre que la lecture des chaînes ; les objets et listes tronqués étaient déjà rattrapés
+  par `std::string::at` (exception). Une campagne de mutations plus large du parseur reste à faire s'il sert davantage.
+
+## Preuves
+
+- Légères (versionnées) : `preuves/t2-20261130/` (colonne de textes avant T1, après T2 Development, Shipping T2, sous-titre
+  à 24 px ; écran entier après ; `mesures.txt`).
+- Complètes : `.ue-cache/travail/livraison/t2/` (journaux de génération et d'Automation, captures 3 840 × 2 160, masques
+  de différence, relevés `-dump`, binaires ASan) et `builds/t2/` (paquets Development, Development modifié, Shipping ;
+  journaux UAT).

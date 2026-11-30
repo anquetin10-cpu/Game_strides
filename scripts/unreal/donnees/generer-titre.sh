@@ -7,6 +7,7 @@
 # Le dossier de travail (hors dépôt, ex. .ue-cache/travail/livraison/t2) reçoit journaux et relevés. Une seule instance
 # d'éditeur à la fois ; garde disque : refus sous 8 Go libres sur le SSD interne ou sur le disque du projet.
 set -u
+zmodload zsh/datetime
 setopt pipefail
 R=${0:A:h:h:h:h}
 W=${1:?dossier de travail}; shift

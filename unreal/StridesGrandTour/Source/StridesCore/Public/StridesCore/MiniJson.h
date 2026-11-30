@@ -58,9 +58,14 @@ class JParser {
   std::string str() {
     std::string out;
     i_++;  // "
-    while (s_[i_] != '"') {
+    // Semaine 3, lot T2 : bornes vérifiées. Sur un JSON tronqué au milieu d'une chaîne, la boucle lisait au-delà de la
+    // fin du tampon (SIGBUS constaté dans le ctest « titre », mutation « JSON tronqué ») : erreur levée à la place.
+    for (;;) {
+      if (i_ >= s_.size()) throw std::runtime_error("chaîne JSON non terminée");
+      if (s_[i_] == '"') break;
       if (s_[i_] == '\\') {
         i_++;
+        if (i_ >= s_.size()) throw std::runtime_error("chaîne JSON non terminée");
         char e = s_[i_];
         if (e == 'u') { unsigned cp = std::stoul(s_.substr(i_ + 1, 4), nullptr, 16); i_ += 4;
           if (cp < 0x80) out += (char)cp; else if (cp < 0x800) { out += (char)(0xC0 | (cp >> 6)); out += (char)(0x80 | (cp & 0x3F)); }
