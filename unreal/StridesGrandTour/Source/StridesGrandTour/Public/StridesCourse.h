@@ -76,6 +76,9 @@ public:
 	int32 CrossFenceStart() const { return CrossFirst; }
 	// Lance l'épreuve d'une mission (« cross » ou « derby ») : faux si une mission est en cours ou sans données.
 	bool StartEvent(const FString& Id, const FString& PlayerName);
+	// Lot T3b (tests) : graine des vitesses des adversaires de l'épreuve suivante ; négative (défaut) : graine variable
+	// d'une course à l'autre, comme en jeu. Inerte hors des tests qui la posent.
+	double EventSeedForTest = -1;
 	// Épreuve lancée et pas finie ; épreuve (même finie, jusqu'à ClearEvent) et son identifiant.
 	bool EventActive() const { return EventPtr && !EventPtr->finished(); }
 	// ---- Jalon J4 (correction) : Grand Prix de Paris Indoor (StridesCore/Paris, mission « gpparis ») ----

@@ -1,0 +1,18 @@
+[2026.11.30-21.49.22:307][339]LogTemp: Display: Strides vie ambiante : joueur (277 ; -482), voiture la plus proche 135 m à 17.6 m/s, 2 voiture(s) affichée(s), passant le plus proche 229 m, 0 passant(s
+[2026.11.30-21.49.27:312][516]LogTemp: Display: Strides vie ambiante : joueur (277 ; -482), voiture la plus proche 160 m à 17.6 m/s, 2 voiture(s) affichée(s), passant le plus proche 233 m, 0 passant(s
+[2026.11.30-21.49.32:325][801]LogTemp: Display: Strides vie ambiante : joueur (279 ; -482), voiture la plus proche 134 m à 19.1 m/s, 2 voiture(s) affichée(s), passant le plus proche 239 m, 0 passant(s
+[2026.11.30-21.49.37:326][ 97]LogTemp: Display: Strides vie ambiante : joueur (305 ; -484), voiture la plus proche 149 m à 19.1 m/s, 2 voiture(s) affichée(s), passant le plus proche 267 m, 0 passant(s
+[2026.11.30-21.49.42:326][391]LogTemp: Display: Strides vie ambiante : joueur (331 ; -486), voiture la plus proche 190 m à 19.1 m/s, 2 voiture(s) affichée(s), passant le plus proche 287 m, 0 passant(s
+[2026.11.30-21.49.44:627][523]LogTemp: Display: Strides souris : bouton LeftMouseButton enfoncé à (960, 540), application active 1, capture non, focus SButton
+[2026.11.30-21.49.47:342][680]LogTemp: Display: Strides vie ambiante : joueur (362 ; -486), voiture la plus proche 172 m à 17.6 m/s, 2 voiture(s) affichée(s), passant le plus proche 274 m, 0 passant(s
+[2026.11.30-21.49.52:346][975]LogTemp: Display: Strides vie ambiante : joueur (398 ; -486), voiture la plus proche 133 m à 17.6 m/s, 2 voiture(s) affichée(s), passant le plus proche 263 m, 0 passant(s
+[2026.11.30-21.49.57:110][254]LogTemp: Display: Strides souris : bouton LeftMouseButton relâché à (960, 540), application active 1, capture oui, focus SButton
+[2026.11.30-21.49.57:359][269]LogTemp: Display: Strides vie ambiante : joueur (434 ; -486), voiture la plus proche 133 m à 19.1 m/s, 2 voiture(s) affichée(s), passant le plus proche 257 m, 0 passant(s
+[2026.11.30-21.50.02:376][564]LogTemp: Display: Strides vie ambiante : joueur (461 ; -486), voiture la plus proche 169 m à 19.1 m/s, 2 voiture(s) affichée(s), passant le plus proche 255 m, 0 passant(s
+[2026.11.30-21.50.07:392][853]LogTemp: Display: Strides vie ambiante : joueur (488 ; -486), voiture la plus proche 261 m à 19.1 m/s, 1 voiture(s) affichée(s), passant le plus proche 255 m, 0 passant(s
+22:49:02 relacher 13
+22:49:31 début du plan /Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/.ue-cache/travail/livraison/preuves/t3b-tactile/p4.txt (pid du jeu 86180)
+22:49:31 appuyer 13
+22:49:44 poser 694 342
+22:49:57 lever 694 342
+22:50:09 relacher 13

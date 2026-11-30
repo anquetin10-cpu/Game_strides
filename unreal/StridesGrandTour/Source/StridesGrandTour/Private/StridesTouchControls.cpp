@@ -20,6 +20,7 @@
 #include "StridesDataSubsystem.h"
 #include "StridesHorse.h"
 #include "StridesPlayerController.h"
+#include "StridesVehicle.h"
 
 namespace
 {
@@ -153,11 +154,17 @@ void UStridesTouchControls::Build()
 	// Boutons du portage (mode tactile, hors épreuve). Jalon J5 : posés dans le calque en px CSS (comme SAUT et pause),
 	// donc à la même échelle sur iPhone, iPad et Mac ; ancrés au calque (taille du viewport en px CSS).
 	// Places et tailles des boutons du HUD du web (styles.css:255-270, bloc .actions à max(16 px) de la droite et
-	// max(10 px) du bas) : action = .btn-action (72 px, à 18 / 102 px du coin du bloc), allure + = BOOST (.btn-gallop,
-	// 68 px, 100 / 4 px), allure − à la place du sifflet (.btn-whistle, 108 / 86 px, porté à 56 px), téléphone à gauche
+	// max(10 px) du bas) : action = .btn-action (72 px, à 18 / 102 px du coin du bloc), BOOST (.btn-gallop, 68 px,
+	// 100 / 4 px), allure − à la place du sifflet (.btn-whistle, 108 / 86 px, porté à 56 px), téléphone à gauche
 	// de la pause comme le bouton du bandeau (.phone-btn, 48 px de haut). Le web n'a pas d'« allure − » (choix n° 41).
+	// Lot T3b : le bouton BOOST reprend son rôle du web (hud.js:119, 344-349 ; input.js:134-152) à la place de
+	// l'« allure + » du portage : appui tenu = « gallop » tenu (grand galop à cheval, course à pied), libellé BOOST à
+	// cheval, COURIR à pied, masqué au volant et en épreuve (.cso-ctl).
 	UButton* InteractButton = AddTouchButton(WidgetTree, CssCanvas, TEXT("Interact"), TEXT("MONTER"), BottomRight, FVector2D(-34, -112), FVector2D(72, 72), AlignRight, 10.f);
-	UButton* GaitUpButton = AddTouchButton(WidgetTree, CssCanvas, TEXT("GaitUp"), TEXT("ALLURE +"), BottomRight, FVector2D(-116, -14), FVector2D(68, 68), AlignRight, 10.f);
+	BoostButton = AddTouchButton(WidgetTree, CssCanvas, TEXT("Boost"), TEXT("BOOST"), BottomRight, FVector2D(-116, -14), FVector2D(68, 68), AlignRight, 10.f);
+	BoostButton->SetClickMethod(EButtonClickMethod::DownAndUp);
+	BoostButton->SetTouchMethod(EButtonTouchMethod::DownAndUp);
+	BoostButton->SetPressMethod(EButtonPressMethod::DownAndUp);
 	UButton* GaitDownButton = AddTouchButton(WidgetTree, CssCanvas, TEXT("GaitDown"), TEXT("ALLURE -"), BottomRight, FVector2D(-124, -96), FVector2D(56, 56), AlignRight, 10.f);
 	// SAUVER et CHARGER en haut au centre : le coin haut droit est celui du bouton pause du web.
 	// Jalon J3 (correction) : SAUVER, CHARGER et MISSION sont des outils du portage ; ils ne sont même pas construits en
@@ -178,7 +185,8 @@ void UStridesTouchControls::Build()
 	UButton* MissionButton = nullptr;
 #endif
 	InteractButton->OnClicked.AddDynamic(this, &UStridesTouchControls::Interact);
-	GaitUpButton->OnClicked.AddDynamic(this, &UStridesTouchControls::GaitUp);
+	BoostButton->OnPressed.AddDynamic(this, &UStridesTouchControls::BoostDown);
+	BoostButton->OnReleased.AddDynamic(this, &UStridesTouchControls::BoostUp);
 	GaitDownButton->OnClicked.AddDynamic(this, &UStridesTouchControls::GaitDown);
 	PhoneButton->OnClicked.AddDynamic(this, &UStridesTouchControls::Phone);
 
@@ -215,7 +223,7 @@ void UStridesTouchControls::Build()
 	PauseButton->OnPressed.AddDynamic(this, &UStridesTouchControls::PauseDown);
 	PauseButton->OnReleased.AddDynamic(this, &UStridesTouchControls::PauseUp);
 
-	Buttons = {JumpButton, PauseButton, InteractButton, GaitUpButton, GaitDownButton, PhoneButton};
+	Buttons = {JumpButton, PauseButton, InteractButton, BoostButton, GaitDownButton, PhoneButton};
 	for (UButton* Tool : {SaveButton, LoadButton, MissionButton}) if (Tool) Buttons.Add(Tool);
 	// Positions de base des boutons du portage (avant le décalage des zones sûres, voir ApplyStyle).
 	for (UButton* B : Buttons)
@@ -334,7 +342,9 @@ void UStridesTouchControls::ApplyStyle(const FVector2D& ViewCss)
 }
 
 void UStridesTouchControls::Interact() { if (Controller) Controller->TouchInteract(); }
-void UStridesTouchControls::GaitUp() { if (Controller) Controller->TouchGaitUp(); }
+// bindButton du web pour « gallop » : held tant que le doigt est posé.
+void UStridesTouchControls::BoostDown() { bBoostDown = true; if (Controller) Controller->ButtonDown(TEXT("gallop")); }
+void UStridesTouchControls::BoostUp() { bBoostDown = false; if (Controller) Controller->ButtonUp(TEXT("gallop")); }
 void UStridesTouchControls::GaitDown() { if (Controller) Controller->TouchGaitDown(); }
 void UStridesTouchControls::Save() { if (Controller) Controller->TouchSave(); }
 void UStridesTouchControls::Load() { if (Controller) Controller->TouchLoad(); }
@@ -350,6 +360,7 @@ void UStridesTouchControls::PressForTest(const FString& Name, bool bDown)
 {
 	if (Name == TEXT("Jump")) { if (bDown) JumpDown(); else JumpUp(); }
 	else if (Name == TEXT("Pause")) { if (bDown) PauseDown(); else PauseUp(); }
+	else if (Name == TEXT("Boost")) { if (bDown) BoostDown(); else BoostUp(); }
 }
 
 bool UStridesTouchControls::ButtonVisible(const FString& Name, const strides::CsoHud* RaceHud)
@@ -364,7 +375,7 @@ bool UStridesTouchControls::ButtonVisible(const FString& Name, const strides::Cs
 	using E = strides::CsoHudElement;
 	if (Name == TEXT("Jump")) return !RaceHud->masked(E::Jump);
 	if (Name == TEXT("Interact")) return !RaceHud->masked(E::Action);  // action contextuelle (monter, descendre)
-	if (Name == TEXT("GaitUp") || Name == TEXT("GaitDown")) return !RaceHud->masked(E::Boost);  // allure (BOOST au web)
+	if (Name == TEXT("Boost") || Name == TEXT("GaitDown")) return !RaceHud->masked(E::Boost);  // BOOST du web, allure −
 	if (Name == TEXT("Phone")) return !RaceHud->masked(E::PhoneButton);
 	return !RaceHud->csoCtl();  // SAUVER, CHARGER, MISSION : outils du portage, sans équivalent au web
 }
@@ -375,6 +386,14 @@ TArray<FString> UStridesTouchControls::VisibleButtons() const
 	for (const UButton* B : Buttons)
 		if (B && B->GetVisibility() != ESlateVisibility::Collapsed) L.Add(B->GetName());
 	return L;
+}
+
+FString UStridesTouchControls::ButtonText(const FString& Name) const
+{
+	for (const UButton* B : Buttons)
+		if (B && B->GetName() == Name)
+			if (const UTextBlock* L = Cast<UTextBlock>(B->GetContent())) return L->GetText().ToString();
+	return FString();
 }
 
 FVector4 UStridesTouchControls::BoxOf(const FString& Name) const
@@ -435,6 +454,26 @@ void UStridesTouchControls::Sync()
 	{
 		if (!B || B == JumpButton || B == PauseButton) continue;
 		B->SetVisibility(bTouchMode && ButtonVisible(B->GetName(), H) ? Show : Hide);
+	}
+	// BOOST (hud.js:268-275, 344-349 ; styles.css:263-265) : masqué au volant ; libellé BOOST à cheval, COURIR à pied ;
+	// à cheval, fond doré pendant le grand galop tenu, bouton estompé (0,55) quand le cheval est essoufflé. L'anneau
+	// d'endurance du web n'est pas porté (écart P3). Un appui en cours est rendu si le bouton disparaît (lostpointercapture).
+	if (BoostButton)
+	{
+		const AStridesHorse* Horse = !TestCommands && Controller ? Cast<AStridesHorse>(Controller->GetPawn()) : nullptr;
+		const bool bDriving = !TestCommands && Controller && Cast<AStridesVehicle>(Controller->GetPawn()) != nullptr;
+		if (bDriving) BoostButton->SetVisibility(Hide);
+		if (bBoostDown && BoostButton->GetVisibility() == Hide) BoostUp();
+		const bool bRide = Riding();
+		if (UTextBlock* L = Cast<UTextBlock>(BoostButton->GetContent()))
+		{
+			const FString Want = bRide ? TEXT("BOOST") : TEXT("COURIR");
+			if (L->GetText().ToString() != Want) L->SetText(FText::FromString(Want));
+		}
+		const bool bExhausted = bRide && Horse && Horse->Stamina().exhausted;
+		const bool bBoosting = bRide && bBoostDown && !bExhausted;
+		BoostButton->SetBackgroundColor(bBoosting ? FLinearColor(0.672f, 0.402f, 0.069f, 0.88f) : FLinearColor(0.04f, 0.05f, 0.06f, 0.82f));
+		BoostButton->SetRenderOpacity(bExhausted ? 0.55f : 1.f);
 	}
 	// Bouton d'action : libellé de l'action proposée par le poteau (t('Chrono'), tranche T10), sinon celui du portage.
 	for (UButton* B : Buttons)

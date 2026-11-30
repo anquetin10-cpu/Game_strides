@@ -42,7 +42,7 @@ bool AStridesCourse::StartEvent(const FString& Id, const FString& PlayerName)
 	ClearEvent();
 	const strides::EventRun::Kind K = Id == TEXT("cross") ? strides::EventRun::Kind::Cross : strides::EventRun::Kind::Race;
 	// Vitesses des adversaires : tirage du web (0,98 + 0,04 × hasard) à graine variable d'une course à l'autre.
-	EventPtr = std::make_unique<strides::EventRun>(K, *E, TCHAR_TO_UTF8(*PlayerName), std::vector<double>{}, (double)(FPlatformTime::Cycles() % 100000));
+	EventPtr = std::make_unique<strides::EventRun>(K, *E, TCHAR_TO_UTF8(*PlayerName), std::vector<double>{}, EventSeedForTest >= 0 ? EventSeedForTest : (double)(FPlatformTime::Cycles() % 100000));
 	EventName = Id;
 	SyncHudClock(WallSeconds());
 	// missions.start : grand message du titre et son « notify » (missions.js:470-471), puis la première étape.

@@ -311,7 +311,7 @@ bool FStridesCsoRunInGameTest::RunTest(const FString&)
 		TestTrue(FString::Printf(TEXT("HUD d'épreuve : grand message « %hs » reçu"), H.bigTitle().c_str()), H.bigTitle() == "CLOCHE");
 		TestFalse(TEXT("HUD de débogage masqué en épreuve"), AStridesHUD::DebugVisible(&H));
 		TestTrue(TEXT("boutons tactiles en épreuve : SAUT seul"), UStridesTouchControls::ButtonVisible(TEXT("Jump"), &H) && !UStridesTouchControls::ButtonVisible(TEXT("Save"), &H) &&
-			!UStridesTouchControls::ButtonVisible(TEXT("Interact"), &H) && !UStridesTouchControls::ButtonVisible(TEXT("GaitUp"), &H) && !UStridesTouchControls::ButtonVisible(TEXT("Phone"), &H) &&
+			!UStridesTouchControls::ButtonVisible(TEXT("Interact"), &H) && !UStridesTouchControls::ButtonVisible(TEXT("Boost"), &H) && !UStridesTouchControls::ButtonVisible(TEXT("Phone"), &H) &&
 			!UStridesTouchControls::ButtonVisible(TEXT("Mission"), &H) && !UStridesTouchControls::ButtonVisible(TEXT("Load"), &H));
 	}
 	// Effets réels (contrôle adverse de T7) : DrawHUD du HUD de débogage appelé en épreuve sur une toile de 844 × 390 (retour

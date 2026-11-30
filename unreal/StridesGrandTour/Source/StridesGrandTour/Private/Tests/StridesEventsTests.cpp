@@ -31,6 +31,8 @@
 #include "StridesRider.h"
 #include "StridesRivalHorse.h"
 #include "StridesSaveSubsystem.h"
+#include "StridesTouchControls.h"
+#include "Blueprint/UserWidget.h"
 #include "StridesUnits.h"
 #include "StridesWorldDirector.h"
 
@@ -324,6 +326,180 @@ bool FStridesEventsDerbyTest::RunTest(const FString&)
 	}
 	else TestTrue(TEXT("échec expliqué (« Il faut finir dans le top 3 » ou « Course terminée sans toi »)"), P->LastMessage.Contains(TEXT("top 3")) || P->LastMessage.Contains(TEXT("sans toi")));
 	TestTrue(TEXT("adversaires retirés"), G.Course->RivalActors().Num() == 0);
+	return true;
+}
+
+namespace StridesEventsTest
+{
+// Lot T3b : Derby joué par les entrées du joueur, graine des adversaires fixée (EventSeedForTest) pour une reproduction
+// déterministe. Direction et cadence au clavier (Z tenu, Q / D vers un point 14 m devant sur l'ovale du couloir, comme
+// Strides.Events.Derby) ; BOOST par à-coups (tenu au-delà de 40 % d'endurance, relâché sous 10 %) par Boost(bool), ou
+// jamais si Boost est nul. Before(G) est appelé une fois la course partie (contrôles du widget).
+struct FDerbyOut
+{
+	bool bStarted = false, bMission = false, bWon = false;
+	int32 Frames = 0, FinishPos = 0;
+	double MaxSpeed = 0, FinishT = 0;
+	FString End, Order;
+};
+FDerbyOut RunDerby(FTestWorld& W, double Seed, TFunctionRef<void(FGame&)> Before, TFunction<void(bool)> Boost)
+{
+	FDerbyOut O;
+	const UStridesDataSubsystem* Data = W.GI->GetSubsystem<UStridesDataSubsystem>();
+	UStridesProgressionSubsystem* P = W.GI->GetSubsystem<UStridesProgressionSubsystem>();
+	if (!Data || !P || !Data->Events()) return O;
+	FGame G;
+	if (!G.Make(W.World, *Data)) return O;
+	G.Course->EventSeedForTest = Seed;
+	const strides::RaceData& R = Data->Events()->race;
+	PrepCareer(P, {TEXT("tuto"), TEXT("m1"), TEXT("m2"), TEXT("m3"), TEXT("groom"), TEXT("livraison"), TEXT("transport"), TEXT("fugueur"), TEXT("plage"), TEXT("fer"), TEXT("cross")});
+	if (!P->StartMission(TEXT("derby"))) return O;
+	G.Dir->Tick(0.3f);
+	if (!G.Ev()) return O;
+	G.Horse->PlaceAt(R.meetX + 2, R.meetZ, PI / 2, 0);
+	for (int32 K = 0; K < 20 && !G.Course->DialogOpen(); ++K) G.Frame();
+	G.Tap(TEXT("KeyE"));
+	for (int32 K = 0; K < 400 && G.Ev() && G.Ev()->step() != strides::EventRun::Step::Race; ++K) G.Frame();
+	O.bStarted = G.Ev() && G.Ev()->step() == strides::EventRun::Step::Race;
+	if (!O.bStarted) return O;
+	Before(G);
+	const double Lane = strides::stallRadius(R.hippo, R.playerStall);
+	G.Key(TEXT("KeyW"), true);
+	bool bBoost = false, bKeyL = false, bKeyR = false;
+	int32 K = 0;
+	for (; K < 30 * 150 && G.Ev() && !G.Ev()->finished(); ++K)
+	{
+		double S, Off;
+		strides::ovalProject(R.hippo, G.Horse->WebX(), G.Horse->WebZ(), S, Off);
+		double Ax, Az;
+		strides::ovalPoint(R.hippo, S + 14, Lane, Ax, Az);
+		const double D = strides::wrapAngle(FMath::Atan2(Ax - G.Horse->WebX(), Az - G.Horse->WebZ()) - G.Horse->Heading());
+		const bool L = D > 0.04, Rr = D < -0.04;
+		if (L != bKeyL) { G.Key(TEXT("KeyA"), L); bKeyL = L; }
+		if (Rr != bKeyR) { G.Key(TEXT("KeyD"), Rr); bKeyR = Rr; }
+		if (Boost)
+		{
+			const double St = G.Horse->Stamina().v;
+			const bool Want = bBoost ? St > 10 : St > 40;
+			if (Want != bBoost) { Boost(Want); bBoost = Want; }
+		}
+		G.Frame();
+		O.MaxSpeed = FMath::Max(O.MaxSpeed, G.Horse->CsoState().speed);
+		if (G.Ev())
+		{
+			O.FinishPos = G.Ev()->race().finishPos;
+			O.FinishT = G.Ev()->race().t;
+			TArray<FString> L2;
+			for (const std::string& N : G.Ev()->race().order) L2.Add(UTF8_TO_TCHAR(N.c_str()));
+			O.Order = FString::Join(L2, TEXT(", "));
+		}
+	}
+	O.Frames = K;
+	if (Boost && bBoost) Boost(false);
+	for (const TCHAR* Key : {TEXT("KeyW"), TEXT("KeyA"), TEXT("KeyD")}) G.Key(Key, false);
+	for (int32 J = 0; J < 30 && !P->ActiveMissionId.IsEmpty(); ++J) G.Frame();
+	O.bMission = P->ActiveMissionId.IsEmpty();
+	O.bWon = P->CompletedMissions.Contains(TEXT("derby"));
+	O.End = P->LastMessage;
+	return O;
+}
+const double DerbySeeds[] = {7, 4242, 99991};
+}  // namespace StridesEventsTest
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStridesEventsDerbyNoBoostTest, "Strides.Events.DerbyNoBoost", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
+bool FStridesEventsDerbyNoBoostTest::RunTest(const FString&)
+{
+	// Lot T3b : effet du BOOST sur le Derby, mesuré au moteur (le modèle simplifié du lot T3, derby-sans-boost.py,
+	// annonçait 5e sur 6 sans BOOST). Même course, mêmes graines, sans BOOST puis avec BOOST au clavier (Maj) : place,
+	// temps, vitesse maximale. Le contrôle porte sur le sens de l'effet (sans BOOST : hors du top 3, plafond de 9,72 m/s ;
+	// avec : grand galop et top 3) ; les places exactes sont relevées dans le journal.
+	using namespace StridesEventsTest;
+	for (const double Seed : DerbySeeds)
+	{
+		FDerbyOut A, B;
+		{
+			FTestWorld W(TEXT("StridesEventsDerbyNoBoostA"));
+			A = RunDerby(W, Seed, [](FGame&) {}, nullptr);
+		}
+		{
+			FTestWorld W(TEXT("StridesEventsDerbyNoBoostB"));
+			FGame* GP = nullptr;
+			B = RunDerby(W, Seed, [&](FGame& G) { GP = &G; }, [&](bool bOn) { if (GP) GP->Key(TEXT("ShiftLeft"), bOn); });
+		}
+		const FString Msg = FString::Printf(TEXT("graine %.0f : sans BOOST %de (%.2f s, max %.2f m/s, ordre %s, « %s ») ; avec BOOST (Maj) %de (%.2f s, max %.2f m/s, « %s »)"),
+			Seed, A.FinishPos, A.FinishT, A.MaxSpeed, *A.Order, *A.End, B.FinishPos, B.FinishT, B.MaxSpeed, *B.End);
+		AddInfo(Msg);
+		UE_LOG(LogTemp, Display, TEXT("Strides.Events.DerbyNoBoost : %s"), *Msg);
+		TestTrue(FString::Printf(TEXT("graine %.0f : courses parties et missions finies"), Seed), A.bStarted && B.bStarted && A.bMission && B.bMission);
+		TestTrue(FString::Printf(TEXT("graine %.0f : sans BOOST, plafond 9,72 m/s (max %.2f)"), Seed, A.MaxSpeed), A.MaxSpeed <= 9.73);
+		TestTrue(FString::Printf(TEXT("graine %.0f : sans BOOST, hors du top 3 (%de), mission échouée"), Seed, A.FinishPos), (A.FinishPos == 0 || A.FinishPos > 3) && !A.bWon);
+		TestTrue(FString::Printf(TEXT("graine %.0f : avec BOOST, grand galop (max %.2f) et top 3 (%de)"), Seed, B.MaxSpeed, B.FinishPos), B.MaxSpeed > 12 && B.FinishPos >= 1 && B.FinishPos <= 3 && B.bWon);
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStridesEventsDerbyTouchBoostTest, "Strides.Events.DerbyTouchBoost", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
+bool FStridesEventsDerbyTouchBoostTest::RunTest(const FString&)
+{
+	// Lot T3b : BOOST tactile (parité de .btn-gallop, hud.js:119-121, 268-275, 344-349 ; styles.css:255-266 ; input.js:134-152).
+	// En mode tactile, à cheval pendant le Derby : bouton « Boost » visible, libellé BOOST, à la place et à la taille du
+	// web (68 px) ; appui tenu = « gallop » tenu (bindButton : held tant que le doigt est posé) ; course jouée avec le
+	// BOOST tactile seul (aucune touche Maj) : grand galop et top 3. À pied : COURIR. Avant le correctif, ce test échoue
+	// (aucun bouton « Boost », appui sans effet).
+	using namespace StridesEventsTest;
+	for (const double Seed : DerbySeeds)
+	{
+		FTestWorld W(TEXT("StridesEventsDerbyTouchBoost"));
+		UStridesTouchControls* Touch = CreateWidget<UStridesTouchControls>(W.World, UStridesTouchControls::StaticClass());
+		if (!TestNotNull(TEXT("widget des commandes"), Touch)) return false;
+		bool bShown = false, bHeld = false, bReleased = false;
+		FString Label, Shown;
+		FVector4 Box(0, 0, 0, 0);
+		AStridesPlayerController* PC = nullptr;
+		const FDerbyOut O = RunDerby(W, Seed, [&](FGame& G)
+		{
+			PC = G.PC;
+			Touch->SetControllerForTest(G.PC);
+			Touch->SetViewCssForTest(FVector2D(844, 390));
+			Touch->SetTouchMode(true);
+			Touch->Sync();
+			Shown = FString::Join(Touch->VisibleButtons(), TEXT(", "));
+			bShown = Touch->VisibleButtons().Contains(TEXT("Boost"));
+			Label = Touch->ButtonText(TEXT("Boost"));
+			if (const FVector4* B = Touch->VisibleButtonBoxes().Find(TEXT("Boost"))) Box = *B;
+		}, [&](bool bOn)
+		{
+			Touch->PressForTest(TEXT("Boost"), bOn);
+			if (PC && bOn) bHeld |= PC->Commands().isHeld("gallop");
+			if (PC && !bOn) bReleased |= !PC->Commands().isHeld("gallop");
+		});
+		const FString Msg = FString::Printf(TEXT("graine %.0f : boutons « %s », BOOST « %s » en (%.0f ; %.0f) %.0f × %.0f px CSS ; course %de (%.2f s, max %.2f m/s, « %s »)"),
+			Seed, *Shown, *Label, Box.X, Box.Y, Box.Z, Box.W, O.FinishPos, O.FinishT, O.MaxSpeed, *O.End);
+		AddInfo(Msg);
+		UE_LOG(LogTemp, Display, TEXT("Strides.Events.DerbyTouchBoost : %s"), *Msg);
+		TestTrue(TEXT("course partie"), O.bStarted);
+		TestTrue(TEXT("à cheval pendant le Derby : bouton BOOST visible au toucher"), bShown && Label == TEXT("BOOST"));
+		// Place de .btn-gallop retenue au choix n° 41 (celle du bouton ALLURE + qu'il remplace) : 68 px, à 116 / 14 px du
+		// coin bas droit, soit (660 ; 308) en 844 × 390 sans encoche. Le web l'affiche réduit à 0,88 (.actions sous 420 px
+		// de haut) en (680,2 ; 316,6), 59,84 px ; le portage garde 68 px un peu plus à gauche parce que son SAUT garde hors
+		// épreuve la taille d'épreuve (104 px × 0,88) et le recouvrirait (écart P3 documenté, j4-tactile.md).
+		TestTrue(FString::Printf(TEXT("BOOST à la place du choix n° 41 (%.1f ; %.1f) %.1f × %.1f"), Box.X, Box.Y, Box.Z, Box.W),
+			FMath::IsNearlyEqual(Box.X, 660.0, 0.05) && FMath::IsNearlyEqual(Box.Y, 308.0, 0.05) && FMath::IsNearlyEqual(Box.Z, 68.0, 0.05) && FMath::IsNearlyEqual(Box.W, 68.0, 0.05));
+		TestTrue(TEXT("appui tenu = « gallop » tenu ; relâché = rendu"), bHeld && bReleased);
+		TestTrue(FString::Printf(TEXT("BOOST tactile seul : grand galop (max %.2f m/s) et top 3 (%de), mission réussie"), O.MaxSpeed, O.FinishPos), O.MaxSpeed > 12 && O.FinishPos >= 1 && O.FinishPos <= 3 && O.bWon);
+	}
+	// À pied : libellé COURIR (hud.js:348), même bouton.
+	{
+		FTestWorld W(TEXT("StridesEventsTouchRun"));
+		UStridesTouchControls* Touch = CreateWidget<UStridesTouchControls>(W.World, UStridesTouchControls::StaticClass());
+		if (!TestNotNull(TEXT("widget des commandes"), Touch)) return false;
+		strides::CsoInput Cmd;
+		Touch->SetCommandsForTest(&Cmd, false);
+		Touch->SetViewCssForTest(FVector2D(844, 390));
+		Touch->SetTouchMode(true);
+		Touch->Sync();
+		TestTrue(FString::Printf(TEXT("à pied : bouton « %s »"), *Touch->ButtonText(TEXT("Boost"))), Touch->VisibleButtons().Contains(TEXT("Boost")) && Touch->ButtonText(TEXT("Boost")) == TEXT("COURIR"));
+	}
 	return true;
 }
 

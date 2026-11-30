@@ -11,7 +11,7 @@ views = json.load(open(J))['views']
 # Constantes recopiées de StridesTouchControls.cpp (Build) : nom, ancre (x, y), position, taille, alignement, Shipping ?
 PORT = [
     ('Interact', (1, 1), (-34, -112), (72, 72), (1, 1), True),
-    ('GaitUp', (1, 1), (-116, -14), (68, 68), (1, 1), True),
+    ('Boost', (1, 1), (-116, -14), (68, 68), (1, 1), True),
     ('GaitDown', (1, 1), (-124, -96), (56, 56), (1, 1), True),
     ('Phone', (1, 0), (-68, 10), (76, 48), (1, 0), True),
     ('Save', (.5, 0), (4, 10), (76, 36), (0, 0), False),

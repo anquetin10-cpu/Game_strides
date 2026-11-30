@@ -1075,6 +1075,10 @@ de l'`.ipa`) en J6, la partie en paquet de J4 / J3b et l'endurance de 60 min (pa
 41. **Boutons tactiles du portage** (28/11, J5) : aux places et tailles des boutons du HUD du web (`.btn-action`,
     `.btn-gallop`, `.btn-whistle`, `.phone-btn`) ; « allure − », sans équivalent au web, prend la place du sifflet (non
     porté). Mini-carte à la taille du web mais en haut à droite (le portage y garde ses lignes d'état en haut à gauche).
+    **Révisé au lot T3b (30/11)** : le bouton de `.btn-gallop` reprend le rôle du web (BOOST à cheval, COURIR à pied,
+    tenu = « gallop ») au lieu de l'« allure + » du portage ; place et taille du choix n° 41 gardées (68 px, non réduit à
+    0,88 : le SAUT du portage, à sa taille d'épreuve hors épreuve, recouvrirait la place exacte du web) ; anneau
+    d'endurance non porté (P3).
 42. **Nuages et flaques de lumière des lampadaires** : hors V1, PROPOSÉ (coût mobile, matériau et export à créer).
 43. **Défi de Paris dans l'app Activités et chevaux d'ambiance** : hors V1, PROPOSÉ.
 44. **A1 — Pieds posés stricts à pied** (28/11, étape A, écart VOLONTAIRE au web, demande de Julien « glissement d'un pied
@@ -1489,7 +1493,7 @@ Les deux décisions reportées (choix n° 46, voiture en R) ne sont pas comptée
 
 | Prio | Écart | Plateforme | Preuve | Cause | État |
 |---|---|---|---|---|---|
-| **P0** | Aucun BOOST tenu au toucher (ni à la manette) : grand galop du Derby inaccessible, top 3 très improbable (modèle : 5e sur 6), l'histoire bloque | iOS | code [C] (T3) ; conséquence à confirmer [M] | jeu (parité du web manquante) | **ouvert**, correctif recommandé (bouton ALLURE + = BOOST/COURIR tenu) non appliqué : disque |
+| ~~P0~~ | Aucun BOOST tenu au toucher : Derby perdu (**5e sur 6 confirmé au moteur**, T3b) | iOS | [M] avant / après (T3b) | jeu (parité du web manquante) | **clos (T3b)** : BOOST / COURIR tactile porté ; [P] COURIR 7,2 m/s au toucher simulé ; [H] iPhone à confirmer. Manette : toujours sans BOOST (choix n° 40) |
 | P1 | Chute à ~2 i/s après reconfiguration de l'écran HDMI, durable | Mac relié à ce téléviseur | [P] 4 reproductions (S2) | sous le jeu (`CAMetalLayer nextDrawable`), racine non prouvée | ouvert, aucun correctif ; non applicable iOS (à confirmer J6) |
 | ~~P1 (conditionnel)~~ | Écran titre sans textes si `claude/wip-t2` était intégrée sans DataTable générée | — | code (T2) | branche WIP | **clos (T2b)** : DataTable générée et versionnée, 0 erreur au journal du paquet |
 | P2 | Montée mémoire lente : 2,28 Mo/min Shipping, 12,1 Mo/min Development | Mac | [P] (S1, T1) | RHI Metal du moteur 5.8.4 | aucun correctif |
@@ -1535,3 +1539,21 @@ SSD interne 42-43 Go libres tout le lot, swap 8,8 à 10,6 Go (un seul processus 
 - **Conclusion** : ne pas généraliser la génération de DataTable pour du contenu lu seulement par le C++ ; généraliser
   source JSON + validateur StridesCore + ctest + test de cohérence ; le JSON lu au runtime est à mesurer en comparaison
   (à confirmer). Preuves : `preuves/t2-20261130/`.
+
+### Lot T3b — toucher simulé et BOOST tactile (30/11/2026 au soir, base `7b7bf961`, rapport `j4-tactile.md` § 8)
+
+SSD interne 43 Go libres, swap 8,8 à 9,0 Go ; fenêtre `UserNotificationCenter` refermée : garde acceptée.
+- **Écart prouvé** : web `hud.js:119-121, 268-275, 344-349`, `input.js:134-152`, `styles.css:255-266, 986-989` ; portage
+  [M] : `Strides.Events.DerbyTouchBoost` lancé avant correctif = aucun bouton BOOST, échec.
+- **Effet confirmé [M]** (`Strides.Events.DerbyNoBoost`, graines fixées) : sans BOOST **5e sur 6** (88,33 s, 9,72 m/s) ;
+  avec BOOST, clavier ou toucher, 1er (73,37 s, 14 m/s).
+- **Correctif [C] [M] [P]** : BOOST / COURIR tenu à la place de l'« allure + » tactile (choix n° 41 révisé) ; tests
+  `Strides.Events.DerbyNoBoost` et `.DerbyTouchBoost` (3 graines, BOOST tactile seul : top 3) ; paquet Development au
+  toucher simulé (`-faketouches`, 844 × 390) : COURIR tenu = 7,2 m/s contre 5,2 / 5,4 m/s sans (journal du jeu).
+- **Limite** : la souris adressée au pid est reçue mais lue à la position du curseur du système ; un point touchable par
+  lancement (fenêtre placée par `-WinX/-WinY`), sans déplacer le curseur partagé. BOOST à cheval vu au moteur seulement.
+
+- **Contrôle sur l'arbre du commit** : éditeur, Development (cuisson itérative, BuildCookRun 1 219 s) et Shipping
+  (458 s) reconstruits ; `matrice.sh` verte : oracles à jour, autotest mémoire OK, ctest **24/24**, Automation Strides
+  **92 succès, 0 échec** (90 + les deux tests du lot), Shipping **0 chaîne d'outils sur 45** ; jeu web inchangé ;
+  sauvegarde de Julien inchangée (md5). Aucun blocage ZenServer. Preuves : `preuves/t3b-20261130/`.

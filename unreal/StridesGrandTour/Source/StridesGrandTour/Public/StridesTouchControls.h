@@ -2,7 +2,7 @@
 // styles.css:118, 137, 212-232, 990-992), joystick flottant tactile (input.js, styles.css:84-97, 854), à la place des
 // joysticks virtuels du moteur ; styles, boîtes et icônes relevés dans la page tactile du navigateur
 // (Content/Data/cso_controls_style.json, Content/Data/ui/). Une unité de mise en page = un px CSS.
-// Boutons du portage (MONTER, ALLURE ±, SAUVER, CHARGER, TÉLÉPHONE, MISSION) : mode tactile seulement, masqués en
+// Boutons du portage (MONTER, BOOST, ALLURE −, SAUVER, CHARGER, TÉLÉPHONE, MISSION) : mode tactile seulement, masqués en
 // épreuve (tranche T7). Le widget existe sur toutes les plateformes : SAUT et pause sont des boutons du HUD du web
 // (visibles aussi sur ordinateur) ; le joystick n'est dessiné qu'en mode tactile (body.desktop du web le masque).
 #pragma once
@@ -27,6 +27,8 @@ public:
 	static bool ButtonVisible(const FString& Name, const strides::CsoHud* RaceHud);
 	// Noms des boutons visibles (tests, journal des captures en partie réelle).
 	TArray<FString> VisibleButtons() const;
+	// Libellé affiché d'un bouton du portage (tests) ; vide si le bouton n'existe pas.
+	FString ButtonText(const FString& Name) const;
 	// Visibilités, joystick et mise en page : appelé à chaque image par NativeTick (et par les tests : sans joueur
 	// propriétaire, widget construit au premier appel).
 	void Sync();
@@ -37,6 +39,9 @@ public:
 	// Tests sans joueur : commandes lues (joystick) et cheval monté ou non.
 	void SetCommandsForTest(const strides::CsoInput* Commands, bool bRiding) { TestCommands = Commands; bTestRiding = bRiding; }
 	void SetViewCssForTest(const FVector2D& V) { TestView = V; }
+	// Lot T3b (tests sans joueur local) : contrôleur qui reçoit les appuis des boutons (CreateWidget exige sinon un
+	// contrôleur local).
+	void SetControllerForTest(class AStridesPlayerController* PC) { Controller = PC; }
 	// Jalon J5 : zones sûres forcées en px CSS (gauche, haut, droite, bas), comme celles d'un iPhone à encoche (tests).
 	void SetSafeInsetsForTest(const FMargin& M) { TestSafe = M; }
 	// Boîtes en px CSS [x, y, largeur, hauteur] de tous les boutons visibles (tests de mise en page iPhone / iPad).
@@ -75,7 +80,9 @@ private:
 	const strides::CsoInput* Commands() const;
 	bool Riding() const;
 	UFUNCTION() void Interact();
-	UFUNCTION() void GaitUp();
+	// Lot T3b : BOOST du web (.btn-gallop, bindButton « gallop ») : tenu tant que le doigt est posé.
+	UFUNCTION() void BoostDown();
+	UFUNCTION() void BoostUp();
 	UFUNCTION() void GaitDown();
 	UFUNCTION() void Save();
 	UFUNCTION() void Load();
@@ -104,6 +111,8 @@ private:
 	UPROPERTY() TArray<TObjectPtr<class UTexture2D>> JumpTextures;
 	UPROPERTY() TObjectPtr<class UImage> PauseShadow;
 	UPROPERTY() TObjectPtr<class UButton> PauseButton;
+	UPROPERTY() TObjectPtr<class UButton> BoostButton;
+	bool bBoostDown = false;  // appui en cours sur BOOST (relâché si le bouton disparaît)
 	UPROPERTY() TObjectPtr<class UImage> PauseIcon;
 	UPROPERTY() TArray<TObjectPtr<class UTexture2D>> Textures;
 	TWeakObjectPtr<class AStridesCourse> Course;

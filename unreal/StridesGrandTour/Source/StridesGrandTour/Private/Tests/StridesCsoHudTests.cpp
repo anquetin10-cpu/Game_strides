@@ -161,7 +161,7 @@ bool FStridesPariteCsoHudTest::RunTest(const FString&)
 	TestFalse(TEXT("épreuve : HUD de débogage (minicarte, lignes) masqué"), AStridesHUD::DebugVisible(&Race));
 	const strides::CsoHud Idle;
 	TestTrue(TEXT("hors épreuve : HUD de débogage affiché"), AStridesHUD::DebugVisible(nullptr) && AStridesHUD::DebugVisible(&Idle));
-	const TCHAR* Names[] = {TEXT("Jump"), TEXT("Pause"), TEXT("Interact"), TEXT("GaitUp"), TEXT("GaitDown"), TEXT("Save"), TEXT("Load"), TEXT("Phone"), TEXT("Mission")};
+	const TCHAR* Names[] = {TEXT("Jump"), TEXT("Pause"), TEXT("Interact"), TEXT("Boost"), TEXT("GaitDown"), TEXT("Save"), TEXT("Load"), TEXT("Phone"), TEXT("Mission")};
 	TArray<FString> InRace;
 	for (const TCHAR* N : Names)
 		if (UStridesTouchControls::ButtonVisible(N, &Race)) InRace.Add(N);

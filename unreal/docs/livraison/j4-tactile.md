@@ -150,7 +150,7 @@ OK ou KO et, si KO, faire une capture (bouton latéral + volume haut).
 | 1 | 1 min | Lancer le jeu, toucher « Jouer » | Rien sous l'encoche ni dans les coins arrondis ; boutons lisibles | écran titre complet |
 | 2 | 1 min | Choisir la cavalière ou le cavalier, toucher « C'est parti » | Le prénom ne se tape pas (connu) | « Alex » par défaut |
 | 3 | 2 min | À pied : pouce gauche posé n'importe où dans le bas gauche, glisser ; pouce droit glissé ailleurs | La base du joystick vient sous le pouce et le suit ; la caméra tourne ; rien ne reste « collé » au relâché | marche, course légère si poussé à fond |
-| 4 | 1 min | Toucher ALLURE + puis ALLURE − | Connu : aucun effet (P2) | rien ne change |
+| 4 | 1 min | Joystick à fond, puis doigt tenu sur COURIR (T3b) ; toucher ALLURE − | COURIR tenu : course plus rapide ; ALLURE − : connu, aucun effet (P2) | course à 7,2 m/s tant que COURIR est tenu |
 | 5 | 2 min | Toucher le bandeau d'objectif, puis la mini-carte, puis TÉLÉPHONE | Connu : bandeau et mini-carte sans effet (P2) ; TÉLÉPHONE ouvre | téléphone ouvert |
 | 6 | 3 min | Dans le téléphone : Strides, accepter « Premiers pas » ; toucher hors du téléphone | Taille des cibles (doigt sans viser), un seul toucher suffit, défilement possible ou non | mission lancée, téléphone fermé |
 | 7 | 2 min | Rejoindre le cheval, toucher MONTER ; joystick peu poussé puis à fond | Pas, trot, galop au joystick ; SAUT apparaît | allures sans bouton |
@@ -159,8 +159,8 @@ OK ou KO et, si KO, faire une capture (bouton latéral + volume haut).
 | 10 | 1 min | Pendant que le pouce tient le joystick, glisser la barre d'accueil d'iOS (sortir), revenir | Le cheval ou le personnage ne repart pas seul | aucune commande collée |
 | 11 | 1 min | Pause, quitter, relancer le jeu | « Continuer » proposé, partie reprise | sauvegarde reprise |
 
-Ne pas chercher le Derby : en partie neuve il n'est pas accessible en 20 min, et sans BOOST au toucher il est très
-probablement perdu (P0 connu, § 2).
+Ne pas chercher le Derby : en partie neuve il n'est pas accessible en 20 min. (Le BOOST tactile manquant, P0 du § 2, est
+corrigé au lot T3b, § 8.)
 
 **Comment rapporter** (vocal ou message à Tom, une ligne par étape) : « étape 8 : KO, SAUT sans effet quand le pouce
 gauche est posé, P0, capture 14:32 ». Ajouter : impression générale (taille des boutons, pouce gêné, chaleur,
@@ -178,3 +178,64 @@ fluidité), et toute boîte de dialogue d'iOS apparue. Tom classe P0 à P3 et ma
 | Correction d'un écart prouvé | non fait | P0 prouvé au code ; aucune compilation ni matrice possible |
 | Protocole J4 tactile pour Julien | atteint | § 6 |
 | Validation humaine | à confirmer par Julien [H] | — |
+
+## 8. Lot T3b — BOOST tactile porté et vérifié (30/11/2026 au soir, base `7b7bf961`)
+
+SSD interne 43 Go libres pendant tout le lot, swap 8,8 à 9,0 Go (un seul processus lourd à la fois). La fenêtre
+`UserNotificationCenter` n'était plus affichée : la garde a accepté toutes les rafales.
+
+**Écart prouvé des deux côtés.**
+- Web : `src/ui/hud.js:119-121` (bouton `btn-gallop`, entrée `gallop`, libellé « Boost », anneau d'endurance),
+  `:268-275` (état `boosting` au grand galop, `empty` essoufflé), `:344-349` (masqué au volant, « Boost » à cheval,
+  « Courir » à pied) ; `src/core/input.js:134-152` (`bindButton` : tenu tant que le doigt est posé) ;
+  `src/styles.css:255-266` (68 px, à 100 / 4 px du coin du bloc d'actions), `:986-989` (masqué seulement en concours,
+  `.cso-ctl`) ; la course du Derby (`courses.js:684-800`) ne pose pas `controls: 'cso'` : BOOST visible, et l'astuce de la
+  course dit « Maintiens BOOST par à-coups ».
+- Portage avant correctif [M] : `Strides.Events.DerbyTouchBoost` écrit d'abord et lancé sur l'arbre non corrigé
+  (journal `t3b/journaux/automation-avant.log`) : boutons visibles à cheval pendant le Derby « Jump, Pause, Interact,
+  GaitUp, GaitDown, Phone, Save, Load, Mission », **aucun BOOST**, appui sans effet, 5e, **échec**.
+
+**Effet sur le Derby confirmé au moteur [M]** (`Strides.Events.DerbyNoBoost`, graine des adversaires fixée par
+`AStridesCourse::EventSeedForTest`, inerte hors des tests ; course pilotée par les entrées du joueur : Z tenu, Q / D) :
+
+| Graine | Sans BOOST | Avec BOOST (Maj) | Avec BOOST tactile (après correctif) |
+|---|---|---|---|
+| 7, 4242, 99991 (identiques) | **5e sur 6**, 88,33 s, 9,72 m/s max, mission échouée « Tu termines 5e » | 1er, 73,37 s, 14,00 m/s | 1er, 73,37 s, 14,00 m/s, « Victoire ! » |
+
+Le modèle simplifié de T3 annonçait 5e (86,5 s) sans BOOST : la place est confirmée, le temps diffère de 1,8 s (le
+modèle n'était pas une reproduction). Les trois graines donnent le même classement (écart des adversaires de ±2 %).
+
+**Correctif (parité, pas de fonction nouvelle) [C] [M] [P]** — `StridesTouchControls.cpp` : le bouton placé à la place de
+BOOST (choix n° 41) reprend le rôle du web : appui → `ButtonDown("gallop")`, levée → `ButtonUp("gallop")` (Slate, même
+construction que les autres boutons du portage) ; libellé BOOST à cheval, COURIR à pied ; masqué au volant et en épreuve
+(`.cso-ctl`) ; fond doré pendant le grand galop tenu, estompé (0,55) quand le cheval est essoufflé ; appui rendu si le
+bouton disparaît. L'« allure + » tactile du portage disparaît (sans effet durable, P2 de T3) ; l'allure ± reste au
+clavier (Maj / Ctrl) et à la manette (choix n° 40) ; ALLURE − reste à la place du sifflet.
+Écarts restants, **choisis et signalés** : (1) place et taille : 68 px en (660 ; 308) en 844 × 390, celles retenues au
+choix n° 41 ; le web l'affiche réduit à 0,88 en (680 ; 317), 59,8 px, mais le SAUT du portage garde hors épreuve sa taille
+d'épreuve et le recouvrirait : choix le plus simple, ne pas déplacer (P3) ; (2) anneau d'endurance du web non porté (P3) ;
+(3) hors de la course, le grand galop à cheval reste celui du portage (BOOST lu par la course de l'hippodrome seulement,
+comme Maj avant ce lot) : inchangé, gel fonctionnel.
+
+**Vérification sur Mac, paquet Development `builds/t3b` (même arbre que le commit), joué par l'agent [P].**
+Lancement : `-windowed -ResX=844 -ResY=390 -TouchControls -faketouches` (fenêtre de 844 × 390 points, aucun réglage
+d'écran touché), sauvegarde de Julien protégée (`chflags uchg`, md5 `8d46a855…` identique avant et après), entrées au
+**seul pid du jeu** (`CGEventPostToPid`, modificateurs à 0), garde avant chaque rafale, captures de la seule fenêtre.
+Outils : `scripts/unreal/tactile/jouer-tactile.sh` et `toucher-simule.py`.
+- **Limite trouvée** : un événement souris adressé au pid est bien reçu (`Strides souris : bouton LeftMouseButton
+  enfoncé`), mais le moteur prend la position du **curseur du système** (960 ; 540), pas celle de l'événement. Déplacer
+  le curseur partagé du poste a été écarté (règles du poste partagé). Contournement sans effet de bord : la fenêtre du
+  jeu est ouverte par `-WinX=266 -WinY=198` pour que COURIR tombe sous le curseur (journal : « sous le pointeur SButton »,
+  fenêtre à (266 ; 198)). Un seul point touchable par lancement : les autres zones n'ont pas été touchées, seulement vues.
+- **COURIR tenu au toucher simulé, à pied, Z tenu** (positions du journal du jeu toutes les 5 s) : sans doigt
+  26 m en 5 s = **5,2 m/s** ; doigt posé sur COURIR 36 m puis 36 m en 5 s = **7,2 m/s** (valeur du web) ; doigt levé
+  27 m en 5 s = **5,4 m/s**. Journal et captures : `preuves/t3b-20261130/`.
+- **Zones tactiles vues en 844 × 390** (capture `paquet-dev-224724-monde-a-pied.jpg`, relevé à l'œil ±1 pt) :
+  COURIR 67 × 68 en (660 ; 308), ALLURE − 56 × 55, MONTER 72 × 71, TÉLÉPHONE 76 × 47, pause 44 × 48, SAUT absent à pied
+  (comme le web) : toutes ≥ 44 pt ; SAUVER, CHARGER, MISSION 76 × 36 (outils hors Shipping).
+- **Non fait au paquet** : BOOST à cheval (cheval hors de portée de la reprise de la sauvegarde ; à cheval hors course,
+  BOOST ne change pas la vitesse dans le portage) ; deux doigts (joystick + BOOST) impossibles à la souris : couverts au
+  moteur seulement. 0 erreur ni assertion au journal du jeu.
+
+Niveaux : écart et effet [M] ; correctif [C] [M] [P] (COURIR) ; BOOST à cheval [M] seulement ; [H] à confirmer par
+Julien (iPhone, protocole § 6 : l'étape « ALLURE + » devient « COURIR tenu : course plus rapide »).
