@@ -1437,3 +1437,20 @@ Preuves légères : `preuves/s4-20261130/` ; complètes : `.ue-cache/travail/liv
 - **Changé [C][M]** : repères de sonde `paris_*` et `scenario` (inertes, absents du Shipping, cherchés par
   `check-shipping-tools.py`), test, scénario, `paris-zone.py`. Décisions de gameplay reportées : inchangées (voir plus haut).
 
+
+## Semaine 3 (mandat du 29/11/2026, reprise depuis `458b0926`)
+
+### Lot T1 — endurance Mac mesurée (30/11/2026, base `458b0926`, rapport `endurance-semaine3.md`)
+
+Preuves légères : `preuves/t1-20261130/` ; complètes : `.ue-cache/travail/livraison/t1/` (paquets `builds/t1`).
+- **Mesuré [P]** : paquets Shipping et Development reconstruits sur `458b0926` (Shipping : 0 chaîne d'outils sur 45) ;
+  4 sessions de 30 min, **0 plantage, 0 fermeture**, aucune reconnexion HDMI. Development en jeu (Prix STRIDES en boucle,
+  2 × 28 arrivées identiques) : 32,4 et 33,4 i/s, pic 3 537 Mo, **12,1 Mo/min** sans Instruments. Shipping, **écran
+  titre seulement** : pic 2 959 Mo, **2,28 Mo/min**. Retenu par boucle du parcours : médiane 13,2 Mo (= pente du moteur).
+- **Temps d'image** (Instruments « Metal Application », mesure externe, échantillons) : p95 ≈ 48 ms, p99 85 à 193 ms,
+  au-dessus des seuils iPhone, sur un poste chargé par d'autres programmes : **P2, cause non prouvée, aucun correctif**.
+  Instruments gonfle la pente mémoire (+7 Mo/min Development, +2,7 Shipping).
+- **Non joué** : session Shipping **en jeu** (deux fenêtres `UserNotificationCenter` ouvertes tout le lot ; garde du
+  poste : aucune entrée envoyée) : à confirmer. Batterie : sans objet (Mac sur secteur).
+- **Changé [C]** : bancs `scripts/unreal/mesure/endurance.sh`, `endurance.py`, `xctrace-images.py` ; `joueur-sur.py`
+  (`STRIDES_PID`, `STRIDES_PATIENCE`). Aucun code du jeu modifié.

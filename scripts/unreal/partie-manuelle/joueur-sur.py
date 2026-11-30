@@ -17,7 +17,12 @@ cg.CGEventPostToPid.argtypes = [ctypes.c_int32, ctypes.c_void_p]
 cg.CGEventSetFlags.argtypes = [ctypes.c_void_p, ctypes.c_uint64]
 cf = ctypes.CDLL(ctypes.util.find_library('CoreFoundation')); cf.CFRelease.argtypes = [ctypes.c_void_p]
 OUT, PLAN = sys.argv[1], sys.argv[2]
-PID = int(subprocess.run(['/usr/bin/pgrep', '-xn', 'StridesGrandTour'], capture_output=True, text=True).stdout.strip() or 0)
+# Semaine 3, lot T1 : STRIDES_PID désigne le pid du jeu (le Shipping s'appelle StridesGrandTour-Mac-Shipping, que
+# « pgrep -x StridesGrandTour » ne trouve pas) ; STRIDES_PATIENCE (s) borne l'attente de la garde (défaut 600 s).
+PID = int(os.environ.get('STRIDES_PID') or subprocess.run(['/usr/bin/pgrep', '-xn', 'StridesGrandTour'], capture_output=True, text=True).stdout.strip() or 0)
+PATIENCE = float(os.environ.get('STRIDES_PATIENCE') or 600)
+if PID and 'StridesGrandTour' not in subprocess.run(['ps', '-p', str(PID), '-o', 'comm='], capture_output=True, text=True).stdout:
+    PID = 0  # refus : le pid donné n'est pas le jeu (aucune entrée ne part ; « ABANDON : jeu absent » plus bas)
 T = '/Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/.ue-cache/travail/livraison/outils'
 os.makedirs(OUT, exist_ok=True)
 log = open(os.path.join(OUT, 'drive.log'), 'a')
@@ -28,7 +33,8 @@ def tap(c): key(c, True); time.sleep(0.07); key(c, False)
 def hold(c, s): key(c, True); time.sleep(s); key(c, False)
 GARDE = os.path.join(T, 'garde')
 WIN = [0]
-def front(patience=600):
+def front(patience=None):
+    patience = PATIENCE if patience is None else patience
     # Attend (sans rien taper) que le jeu soit au premier plan et qu'aucune fenêtre système modale ne soit ouverte.
     t0 = time.time(); said = None
     while True:

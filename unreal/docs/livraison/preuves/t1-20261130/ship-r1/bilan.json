@@ -1,0 +1,19 @@
+{
+ "passe": "/Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/.ue-cache/travail/livraison/t1/sessions/ship-r1",
+ "exclusions_s": [],
+ "depuis_s": 120.0,
+ "seuils_iphone13": {
+  "p95_ms": 33.3,
+  "p99_ms": 50.0,
+  "ips_min": 30.0
+ },
+ "arret_seul": false,
+ "plantage_signale": false,
+ "footprint_releves": 32,
+ "footprint_pic_mo": 2959.0,
+ "footprint_debut_mo": 2879.0,
+ "footprint_fin_mo": 2959.0,
+ "duree_releves_s": 1800,
+ "footprint_pente_mo_min": 2.28,
+ "footprint_pic_utile_mo": 2959.0
+}
