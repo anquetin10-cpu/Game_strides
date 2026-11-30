@@ -15,6 +15,10 @@
 # l'arrêt (2 plantages sur 3 arrêts précoces le 30/11), ce qui n'est pas le plantage au lancement étudié. Colonne pret_s :
 # secondes jusqu'au motif (vide sans STRIDES_PRET, -1 si jamais vu). Les .ips arrivent jusqu'à ~45 s après le plantage :
 # le rattachement fiable se fait après la série, par pid (scripts/unreal/mesure/ips-lancements.py).
+# Lot T4 (P3 « arrêt demandé avant la fin de l'initialisation ») : STRIDES_ARRET_SUR=<motif> (ex. « Initializing Engine »)
+# envoie le SIGTERM DÈS que le journal du jeu contient ce motif (sondé toutes les 0,1 s), au lieu d'un délai fixe : la
+# fenêtre visée (entre « Initializing Engine... » et « Starting Game. », 0,5 à 2,5 s le 30/11) devient atteignable à
+# coup sûr. <secondes> est alors ignoré. Chaque plantage ouvre une boîte système : à lancer seulement quand c'est accepté.
 set -u
 APP=${1:?app}; OUT=${2:?dossier}; LAB=${3:?étiquette}; N=${4:?N}; DUR=${5:?secondes}; shift 5
 D=$OUT/$LAB; mkdir -p $D
@@ -50,6 +54,15 @@ for i in $(seq 1 $N); do
         [[ -f $J ]] && grep -q -- "$STRIDES_PRET" "$J" 2>/dev/null && { pret=$(( k / 4 )); break; }
         /bin/sleep 0.25
       done
+    fi
+    if [[ -n ${STRIDES_ARRET_SUR:-} ]]; then
+      pret=-1
+      for k in {1..1200}; do
+        kill -0 $PID 2>/dev/null || { plante=1; break; }
+        [[ -f $J ]] && grep -q -- "$STRIDES_ARRET_SUR" "$J" 2>/dev/null && { pret=$(( k / 10 )); break; }
+        /bin/sleep 0.1
+      done
+      vivant=$DUR
     fi
     while (( plante == 0 && vivant < DUR )); do
       /bin/sleep 1; (( vivant += 1 ))
