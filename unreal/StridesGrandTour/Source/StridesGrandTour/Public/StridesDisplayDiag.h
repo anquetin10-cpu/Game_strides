@@ -14,6 +14,13 @@
 //                                 changement d'écran du moteur (FMacApplication::OnDisplayReconfiguration, début puis fin
 //                                 de configuration, drapeaux de -StridesSimEcranFlags=, défaut SetMode | DesktopShapeChanged) ;
 //   -StridesSimEcranMode=cadre    variante : ramène le cadre de la fenêtre à la zone utile de l'écran, comme AppKit.
+//   -StridesEcranRemede=a+b+…     remèdes d'ESSAI appliqués un par un (30 s d'écart) quand la présentation reste bloquée
+//                                 (au moins 3 nextDrawable > 100 ms sur 5 s pendant 20 s) : sync (bascule de
+//                                 displaySyncEnabled), drawables (bascule de maximumDrawableCount), avant (fenêtre ramenée
+//                                 au premier plan), rattache (couche Metal retirée puis remise dans sa couche parente), fin (fin de
+//                                 reconfiguration d'écran livrée au moteur par FMacApplication::OnDisplayReconfiguration).
+// La géométrie relevée comprend aussi l'occultation (fenêtre, application), l'écran de la fenêtre, l'état « reconfiguration
+// d'écran en cours » du moteur, la synchro d'affichage et le nombre maximal de drawables de la couche.
 #pragma once
 #include "CoreMinimal.h"
 #include "StridesMemoryProbe.h"

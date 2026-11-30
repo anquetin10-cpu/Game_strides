@@ -1379,3 +1379,10 @@ Preuves légères : `preuves/s2-20261129/` ; complètes : `.ue-cache/travail/liv
 - **Changé [C][M]** : diagnostic `-StridesDisplayDiag` (Mac hors Shipping, inerte par défaut, absent du Shipping) avec
   chronométrage de `nextDrawable`, géométrie fenêtre/vue/couche/viewport et simulations `-StridesSimEcran`. Aucun
   correctif du jeu tant que le mécanisme n'est pas prouvé.
+- **Suite (nuit du 30/11) [P]** : 3 événements réels instrumentés (01:48, 05:48, 06:18) : la taille redevient cohérente
+  en ~4 s, mais `nextDrawable` reste bloqué ~1 s un appel sur deux après le remplacement transitoire de l'écran HDMI
+  (nouvel identifiant 162 à 165) ; persiste après le retour de l'écran d'origine. 7 hypothèses réfutées par remèdes
+  d'essai (mode et taille de fenêtre, état de reconfiguration du moteur, synchro, drawables, ordre, rattachement de la
+  couche). Cause racine sous le jeu (Core Animation / RHI Metal binaire), **non prouvée** : **aucun correctif** ; Mac relié
+  à cet écran seulement, non applicable à iOS (à confirmer J6). Recréation du viewport RHI non tentée (risque de
+  plantage) : à arbitrer par le directeur technique.

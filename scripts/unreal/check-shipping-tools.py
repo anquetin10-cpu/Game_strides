@@ -39,7 +39,7 @@ CHAINES = [
     # Semaine 2, lot S2 : diagnostic de la présentation Metal et simulation du changement d'écran, hors Shipping. Le nom
     # nu « StridesDisplayDiag » n'est pas cherché : il figure en Shipping comme NOM DU FICHIER SOURCE (StridesDisplayDiag.mm,
     # unité vide) dans la table de symboles de débogage, sans code ; on cherche l'option et le message d'activation.
-    'StridesDisplayDiag=', 'diagnostic actif (simulation', 'StridesSimEcran', 'Strides mesure écran', 'nextDrawable lent',
+    'StridesDisplayDiag=', 'diagnostic actif (simulation', 'StridesSimEcran', 'StridesEcranRemede', 'Strides mesure écran', 'nextDrawable lent',
 ]
 
 

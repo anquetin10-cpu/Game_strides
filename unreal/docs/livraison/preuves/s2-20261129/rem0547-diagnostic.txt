@@ -1,0 +1,238 @@
+# rem0547 (30/11, paquet Development builds/s2, -StridesDisplayDiag, remèdes d'essai ; heures UTC du moteur, Paris = UTC+1). Fenêtre de 4 min autour de l'événement ; doublons consécutifs retirés.
+[2026.11.30-04.35.44:130][  0]LogTemp: Display: Strides mesure écran : diagnostic actif (simulation à -1 s, mode cg, 4 remède(s))
+04.47.04:120 écran : nextDrawable sur 5.1 s : 191 appels, moyenne 0.37 ms, max 29.3 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.47.04:120 écran : fenêtre (0, 0) 1920 x 1080 style 0x400f, vue 1920 x 1080, écran 1920 x 1080 zone utile (0, 0) 1920 x 1050, couche Metal 1920 x 1080 drawable 1920 x 1080 échelle 1.0, viewport 1920 x 1080, mode 1, occultation fenêtre 0x2002 application 0x2002, écran n° 2 (1 écran(s)), reconfiguration moteur 0, synchro 1, drawables max 3
+04.47.09:255 écran : nextDrawable sur 5.1 s : 185 appels, moyenne 0.02 ms, max 0.5 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.47.14:448 écran : nextDrawable sur 5.2 s : 170 appels, moyenne 0.01 ms, max 0.0 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.47.19:569 écran : nextDrawable sur 5.1 s : 170 appels, moyenne 0.01 ms, max 0.0 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.47.24:620 écran : nextDrawable sur 5.1 s : 170 appels, moyenne 0.01 ms, max 0.1 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.47.29:653 écran : nextDrawable sur 5.0 s : 170 appels, moyenne 0.02 ms, max 0.2 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.47.34:878 écran : nextDrawable sur 5.2 s : 178 appels, moyenne 0.02 ms, max 0.1 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.47.40:146 écran : nextDrawable sur 5.3 s : 180 appels, moyenne 0.02 ms, max 0.1 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.47.45:388 écran : nextDrawable sur 5.2 s : 180 appels, moyenne 0.01 ms, max 0.0 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.47.50:597 écran : nextDrawable sur 5.2 s : 180 appels, moyenne 0.02 ms, max 0.3 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.47.55:763 écran : nextDrawable sur 5.2 s : 180 appels, moyenne 0.01 ms, max 0.0 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.48.00:883 écran : nextDrawable sur 5.1 s : 178 appels, moyenne 0.02 ms, max 0.1 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.48.06:013 écran : nextDrawable sur 5.1 s : 180 appels, moyenne 0.02 ms, max 0.0 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.48.11:082 écran : nextDrawable sur 5.1 s : 180 appels, moyenne 0.02 ms, max 0.1 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.48.16:298 écran : nextDrawable sur 5.2 s : 189 appels, moyenne 0.02 ms, max 0.2 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.48.21:494 écran : nextDrawable sur 5.2 s : 190 appels, moyenne 0.02 ms, max 0.6 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.48.26:673 écran : nextDrawable sur 5.2 s : 190 appels, moyenne 0.02 ms, max 0.2 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.48.31:844 écran : nextDrawable sur 5.2 s : 190 appels, moyenne 0.02 ms, max 1.2 ms, 0 au-delà de 100 ms, drawable 1920 x 1080
+04.48.35:989 écran : reconfiguration CoreGraphics écran 164 drapeaux 0x1 (début 1, mode 0, forme du bureau 0, ajout 0, retrait 0)
+04.48.35:989 écran : reconfiguration CoreGraphics écran 2 drapeaux 0x1 (début 1, mode 0, forme du bureau 0, ajout 0, retrait 0)
+04.48.36:019 écran : reconfiguration CoreGraphics écran 164 drapeaux 0x1110 (début 0, mode 0, forme du bureau 1, ajout 1, retrait 0)
+04.48.36:272 écran : nextDrawable lent 340 ms, drawable obtenu, taille de la couche 1920 x 1080
+04.48.36:369 écran : fenêtre (0, 0) 1920 x 1050 style 0x400f, vue 1920 x 1050, écran 1920 x 1080 zone utile (0, 0) 1920 x 1050, couche Metal 1920 x 1050 drawable 1920 x 1080 échelle 1.0, viewport 1920 x 1080, mode 1, occultation fenêtre 0x2002 application 0x2002, écran n° 2 (1 écran(s)), reconfiguration moteur 0, synchro 1, drawables max 3
+04.48.36:965 LogMetal: Display: Viewport Size Mismatch: Drawable W:1920.000000 H:1080.000000, Viewport W:1920 H:1050
+04.48.36:965 LogMetal: Display: Viewport Size Mismatch: Drawable W:1920.000000 H:1080.000000, Texture W:1080 H:1080, Viewport W:1920.000000 H:1050.000000, layer frame W:1920.000000, H:1080.000000
+04.48.36:971 écran : nextDrawable sur 5.1 s : 158 appels, moyenne 2.18 ms, max 339.5 ms, 1 au-delà de 100 ms, drawable 1920 x 1080
+04.48.36:971 écran : fenêtre (0, 0) 1920 x 1080 style 0x400f, vue 1920 x 1080, écran 1920 x 1080 zone utile (0, 0) 1920 x 1050, couche Metal 1920 x 1080 drawable 1920 x 1080 échelle 1.0, viewport 1920 x 1080, mode 1, occultation fenêtre 0x2002 application 0x2002, écran n° 164 (1 écran(s)), reconfiguration moteur 0, synchro 1, drawables max 3
+04.48.37:987 écran : nextDrawable lent 1001 ms, drawable obtenu, taille de la couche 1920 x 1080
+04.48.39:000 écran : nextDrawable lent 1001 ms, drawable obtenu, taille de la couche 1920 x 1080
+04.48.40:180 écran : reconfiguration CoreGraphics écran 2 drapeaux 0x1 (début 1, mode 0, forme du bureau 0, ajout 0, retrait 0)
+04.48.40:348 fenêtre : viewport 1920 x 1050
+04.48.41:022 écran : fenêtre (0, 0) 1920 x 1050 style 0x400f, vue 1920 x 1050, écran 1920 x 1080 zone utile (0, 0) 1920 x 1050, couche Metal 1920 x 1050 drawable 1920 x 1050 échelle 1.0, viewport 1920 x 1050, mode 1, occultation fenêtre 0x2002 application 0x2002, écran n° 2 (1 écran(s)), reconfiguration moteur 1, synchro 1, drawables max 3
+04.48.42:038 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.42:070 écran : nextDrawable sur 5.1 s : 204 appels, moyenne 15.17 ms, max 1001.5 ms, 3 au-delà de 100 ms, drawable 1920 x 1050
+04.48.43:074 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.44:109 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.45:145 écran : nextDrawable lent 1001 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.46:156 écran : nextDrawable lent 1001 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.47:251 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.47:253 écran : nextDrawable sur 5.2 s : 7 appels, moyenne 715.41 ms, max 1001.6 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.48.48:296 écran : nextDrawable lent 1001 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.49:304 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.50:343 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.51:355 écran : nextDrawable lent 1001 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.52:399 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.52:433 écran : nextDrawable sur 5.2 s : 9 appels, moyenne 556.62 ms, max 1001.6 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.48.53:439 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.54:473 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.55:513 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.56:568 écran : nextDrawable lent 1023 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.57:635 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.57:671 écran : nextDrawable sur 5.2 s : 10 appels, moyenne 506.24 ms, max 1030.4 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.48.58:701 écran : nextDrawable lent 1027 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.48.59:768 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.00:835 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.01:901 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.02:968 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.03:003 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 515.52 ms, max 1033.2 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.49.03:003 écran : REMÈDE sync
+04.49.03:003 écran : remède sync : appliqué
+04.49.04:034 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.05:101 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.06:192 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.07:290 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.08:357 écran : nextDrawable lent 1001 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.08:404 écran : nextDrawable sur 5.4 s : 11 appels, moyenne 464.05 ms, max 1031.8 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.49.09:420 écran : nextDrawable lent 1005 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.10:537 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.11:602 écran : nextDrawable lent 1013 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.12:671 écran : nextDrawable lent 1011 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.13:743 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.13:783 écran : nextDrawable sur 5.4 s : 10 appels, moyenne 503.85 ms, max 1013.5 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.49.14:804 écran : nextDrawable lent 1013 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.15:890 écran : nextDrawable lent 1025 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.16:976 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.18:038 écran : nextDrawable lent 1026 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.19:101 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.19:133 écran : nextDrawable sur 5.4 s : 11 appels, moyenne 463.88 ms, max 1028.6 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.49.20:167 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.21:234 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.22:300 écran : nextDrawable lent 1026 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.23:344 écran : nextDrawable lent 1006 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.24:401 écran : nextDrawable lent 1013 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.24:435 écran : nextDrawable sur 5.3 s : 9 appels, moyenne 567.78 ms, max 1032.0 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.49.25:467 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.26:534 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.27:601 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.28:671 écran : nextDrawable lent 1036 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.29:734 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.29:764 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 516.76 ms, max 1035.9 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.49.30:800 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.31:884 écran : nextDrawable lent 1042 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.32:961 écran : nextDrawable lent 1041 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.34:024 écran : nextDrawable lent 1021 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.35:085 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.35:119 écran : nextDrawable sur 5.4 s : 10 appels, moyenne 516.77 ms, max 1041.5 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.49.35:119 écran : REMÈDE drawables
+04.49.35:119 écran : remède drawables : appliqué
+04.49.36:151 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.37:216 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.38:284 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.39:350 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.40:417 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.40:447 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 515.39 ms, max 1032.6 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.49.41:484 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.42:567 écran : nextDrawable lent 1020 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.43:633 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.44:700 écran : nextDrawable lent 1034 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.45:767 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.45:797 écran : nextDrawable sur 5.4 s : 11 appels, moyenne 468.38 ms, max 1033.7 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.49.46:833 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.47:900 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.48:967 écran : nextDrawable lent 1024 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.50:033 écran : nextDrawable lent 1028 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.51:100 écran : nextDrawable lent 1023 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.51:139 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 513.86 ms, max 1032.2 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.49.52:167 écran : nextDrawable lent 1025 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.53:233 écran : nextDrawable lent 1025 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.54:300 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.55:367 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.56:433 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.56:463 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 514.58 ms, max 1033.0 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.49.57:500 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.58:566 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.49.59:633 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.00:699 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.01:766 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.01:798 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 516.19 ms, max 1032.8 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.50.02:833 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.03:900 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.04:966 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.06:033 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.07:099 écran : nextDrawable lent 1034 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.07:130 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 516.20 ms, max 1033.7 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.50.07:130 écran : REMÈDE avant
+04.50.07:132 écran : remède avant : appliqué
+04.50.08:166 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.09:233 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.10:300 écran : nextDrawable lent 1025 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.11:366 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.12:433 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.12:465 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 515.51 ms, max 1032.4 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.50.13:499 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.14:566 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.15:633 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.16:699 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.17:766 écran : nextDrawable lent 1025 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.17:796 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 515.41 ms, max 1033.0 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.50.18:833 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.19:921 écran : nextDrawable lent 1020 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.21:016 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.22:083 écran : nextDrawable lent 1007 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.23:156 écran : nextDrawable lent 1017 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.23:222 écran : nextDrawable sur 5.4 s : 10 appels, moyenne 511.72 ms, max 1032.2 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.50.24:269 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.25:368 écran : nextDrawable lent 1035 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.26:676 écran : nextDrawable lent 1002 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.27:768 écran : nextDrawable lent 1021 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.28:837 écran : nextDrawable lent 1020 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.28:868 écran : nextDrawable sur 5.6 s : 10 appels, moyenne 511.90 ms, max 1035.4 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.50.29:900 écran : nextDrawable lent 1028 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.30:966 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.32:053 écran : nextDrawable lent 1021 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.33:116 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.34:182 écran : nextDrawable lent 1027 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.34:220 écran : nextDrawable sur 5.4 s : 11 appels, moyenne 467.14 ms, max 1029.4 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.50.35:249 écran : nextDrawable lent 1027 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.36:315 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.37:382 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.38:449 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.39:515 écran : nextDrawable lent 1025 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.39:545 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 515.09 ms, max 1033.4 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.50.39:545 écran : REMÈDE rattache
+04.50.39:546 écran : remède rattache : appliqué
+04.50.40:599 écran : nextDrawable lent 1021 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.41:666 écran : nextDrawable lent 1027 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.42:732 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.43:799 écran : nextDrawable lent 1026 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.44:883 écran : nextDrawable lent 1010 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.44:915 écran : nextDrawable sur 5.4 s : 12 appels, moyenne 426.90 ms, max 1029.6 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.50.45:948 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.47:015 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.48:082 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.49:151 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.50:215 écran : nextDrawable lent 1023 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.50:253 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 515.07 ms, max 1032.9 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.50.51:282 écran : nextDrawable lent 1024 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.52:350 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.53:415 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.54:482 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.55:549 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.55:583 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 515.05 ms, max 1032.6 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.50.56:615 écran : nextDrawable lent 1028 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.57:682 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.58:748 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.50.59:815 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.00:903 écran : nextDrawable lent 1025 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.00:939 écran : nextDrawable sur 5.4 s : 11 appels, moyenne 468.54 ms, max 1032.9 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.51.01:999 écran : nextDrawable lent 1026 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.03:065 écran : nextDrawable lent 1020 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.04:131 écran : nextDrawable lent 1028 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.05:198 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.06:265 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.06:295 écran : nextDrawable sur 5.4 s : 11 appels, moyenne 467.39 ms, max 1031.8 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.51.07:332 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.08:398 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.09:465 écran : nextDrawable lent 1025 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.10:531 écran : nextDrawable lent 1025 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.11:598 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.11:631 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 514.84 ms, max 1032.8 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.51.12:664 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.13:731 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.14:798 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.15:864 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.16:931 écran : nextDrawable lent 1025 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.16:967 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 515.16 ms, max 1032.5 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.51.17:998 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.19:064 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.20:131 écran : nextDrawable lent 1030 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.21:198 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.22:264 écran : nextDrawable lent 1026 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.22:309 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 514.77 ms, max 1030.5 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.51.23:331 écran : nextDrawable lent 1015 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.24:397 écran : nextDrawable lent 1029 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.25:464 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.26:531 écran : nextDrawable lent 1023 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.27:598 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.27:631 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 513.24 ms, max 1031.7 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.51.28:664 écran : nextDrawable lent 1032 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.29:731 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.30:796 écran : nextDrawable lent 1027 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.31:864 écran : nextDrawable lent 1033 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.32:931 écran : nextDrawable lent 1031 ms, drawable obtenu, taille de la couche 1920 x 1050
+04.51.32:966 écran : nextDrawable sur 5.3 s : 10 appels, moyenne 515.64 ms, max 1033.1 ms, 5 au-delà de 100 ms, drawable 1920 x 1050
+04.51.33:998 écran : nextDrawable lent 1027 ms, drawable obtenu, taille de la couche 1920 x 1050
