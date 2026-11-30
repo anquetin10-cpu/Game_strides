@@ -1454,3 +1454,63 @@ Preuves légères : `preuves/t1-20261130/` ; complètes : `.ue-cache/travail/liv
   poste : aucune entrée envoyée) : à confirmer. Batterie : sans objet (Mac sur secteur).
 - **Changé [C]** : bancs `scripts/unreal/mesure/endurance.sh`, `endurance.py`, `xctrace-images.py` ; `joueur-sur.py`
   (`STRIDES_PID`, `STRIDES_PATIENCE`). Aucun code du jeu modifié.
+
+### Lots T2 et T3 (rappel, rapports à part)
+
+- **T2** — essai text-first des textes de l'écran titre : écrit et cœur testé sur la branche `claude/wip-t2` (`a41fad95`,
+  **non intégrée**) ; DataTable non générée, rien compilé dans Unreal (SSD interne à 5,3 Go). Rapport `text-first-essai.md`
+  sur cette branche.
+- **T3** — J4 tactile préparée sans appareil (`81305465`, rapport `j4-tactile.md`) : audit et écarts classés, protocole
+  de 15 à 20 min pour Julien ; rien lancé dans Unreal (même disque).
+
+### Lot T4 — dettes mineures des semaines 1 et 2 (30/11/2026, base `81305465`, rapport `dettes-semaine3.md`)
+
+Tout le lot : SSD interne à **5,3 Go libres** (seuil 8), swap 8,8 Go, deux fenêtres `UserNotificationCenter` ouvertes
+depuis T1 : **aucun paquet, éditeur ni compilation UBT lancé**, aucune entrée injectée. Aucun code du jeu modifié.
+- **(a) Pilote d'arrivée [C]** : `cso/pilote-t4.py` (v5 ; le v3 mesuré reste intact) attend une ligne neuve du relevé
+  `-StridesAnimLog` au lieu d'agir sur une position figée (seuil max(0,30 s, 3 images)), mesure l'arrêt en temps de jeu,
+  lit le refus et la fin d'épreuve au journal du jeu, reprend aussitôt puis relance franchement la cadence (correctif v4).
+  Test hors moteur OK. **Taux d'arrivée sur 5 parties : non mesuré** (blocages ci-dessus) ; référence v3 : 4 sur 5.
+  Série prête : `serie-t4.sh` (paquet Development `builds/t1`, `-llm`).
+- **(b) P3 arrêt pendant l'initialisation** : reproduction S4 relue [P] : 2 plantages sur 3 SIGTERM tombés avant
+  « Starting Game » (17 lancements) ; le plantage audio exige un arrêt dans les ~0,3 premières secondes de
+  `UEngine::Init` (arrêt à 1,45 s : propre). 0 cadre du jeu dans les piles ; gestionnaire de signal et collection
+  audio du moteur ; le jeu n'a aucun sous-système audio. **Cause moteur, aucun correctif, P3.** iOS (SIGKILL) non concerné,
+  à confirmer. Nouvelle reproduction ciblée préparée (`STRIDES_ARRET_SUR` dans `lancements.sh`), non lancée (disque, et
+  chaque plantage ouvre une boîte système chez Julien).
+- Contrôles du lot (pas de code du jeu changé, donc pas de Shipping reconstruit) : oracles du web à jour, autotest de
+  l'analyse mémoire OK, ctest **23/23**, Shipping `builds/t1` 0 chaîne d'outils sur 45, jeu web inchangé. Automation non
+  relancée (éditeur interdit sous 8 Go ; aucun fichier de `unreal/StridesGrandTour` modifié depuis `458b0926`, dernière
+  matrice verte).
+
+### État consolidé P0-P3 en fin de semaine 3 (pour la porte go/no-go de la semaine 4)
+
+Les deux décisions reportées (choix n° 46, voiture en R) ne sont pas comptées comme défauts : comportement du web conservé.
+
+| Prio | Écart | Plateforme | Preuve | Cause | État |
+|---|---|---|---|---|---|
+| **P0** | Aucun BOOST tenu au toucher (ni à la manette) : grand galop du Derby inaccessible, top 3 très improbable (modèle : 5e sur 6), l'histoire bloque | iOS | code [C] (T3) ; conséquence à confirmer [M] | jeu (parité du web manquante) | **ouvert**, correctif recommandé (bouton ALLURE + = BOOST/COURIR tenu) non appliqué : disque |
+| P1 | Chute à ~2 i/s après reconfiguration de l'écran HDMI, durable | Mac relié à ce téléviseur | [P] 4 reproductions (S2) | sous le jeu (`CAMetalLayer nextDrawable`), racine non prouvée | ouvert, aucun correctif ; non applicable iOS (à confirmer J6) |
+| P1 (conditionnel) | Écran titre sans textes si `claude/wip-t2` était intégrée sans DataTable générée | — | code (T2) | branche WIP | **ne pas intégrer** la branche en l'état |
+| P2 | Montée mémoire lente : 2,28 Mo/min Shipping, 12,1 Mo/min Development | Mac | [P] (S1, T1) | RHI Metal du moteur 5.8.4 | aucun correctif |
+| P2 | p95 ≈ 48 ms, p99 85 à 193 ms (seuils iPhone 33,3 / 50 ms) ; minutes à 22-27 i/s ; pointes de ±287 Mo d'une boucle à l'autre | Mac chargé | [P] (T1) | non prouvée | à remesurer sur poste au repos ou iPhone |
+| P2 | Plantage du traceur LLM au lancement, ~0,7 % des lancements | Mac Development sans `-llm` | [P] (S4) | moteur | contournement `-llm` ; Shipping non concerné |
+| P2 | Tactile : ALLURE ± sans effet durable, courir à pied, mini-carte et bandeau non touchables, prénom non saisissable, `action2` absente, carte du téléphone | iOS | code [C] (T3) | jeu | à confirmer [M] |
+| P3 | Plantage si SIGTERM dans les ~0,3 premières secondes de `UEngine::Init` | Mac | [P] (S4, relu T4) | moteur | aucun correctif |
+| P3 | Tactile : TÉLÉPHONE textuel, espacement SAUT de 3,2 pt, ligne de vie | iOS | code [C] (T3) | jeu | ouvert |
+| P3 | Tête du cheval au-delà de la barre d'un vertical après un refus | tous | [M] (S3) | rendu du choix n° 46 | à confirmer |
+| outil | Pilote d'arrivée injectée : 4 arrivées sur 5 (v3) ; v5 écrit, non mesuré | Mac | [P] cf2, [C] T4 | pilote | série T4 à jouer |
+
+Aucun P0 ni P1 sur le Shipping Mac joué jusqu'ici ; le seul P0 connu est **iOS tactile**, non vérifié au moteur.
+
+**Ce qui attend Julien (rien de cela n'est une dépense)**
+1. **Libérer au moins 8 Go sur le SSD interne** (5,3 Go libres depuis 17:58 le 30/11, hors du périmètre de l'agent) :
+   bloque T2 (génération, cuisson), T3 (recette Mac tactile, confirmation du P0), T4 (5 parties) et tout correctif.
+2. **Fermer les deux fenêtres « a quitté de manière imprévue »** (`UserNotificationCenter`, ouvertes depuis T1) : la
+   garde refuse toute entrée tant qu'elles sont là.
+3. **iPhone** : tests physiques reportés ; protocole J4 tactile prêt (`j4-tactile.md` § 6), baseline M2 et J6 en attente.
+4. **Partie à la main [H]** : jamais revendiquée par l'agent ; à faire sur le paquet Mac ou l'iPhone.
+5. **Choix n° 46** (refus non compté : le cheval reste contre l'obstacle) et **voiture en R** (frein moteur qui pousse à
+   reculer) : décisions de gameplay, comportement du web conservé d'ici là.
+6. Pour la porte de la semaine 4 (directeur technique) : appliquer ou non le correctif P0 BOOST (parité du web, pas une
+   fonction nouvelle) dès que le disque le permet ; généraliser ou non le text-first (T2 inachevé, sans chiffres).

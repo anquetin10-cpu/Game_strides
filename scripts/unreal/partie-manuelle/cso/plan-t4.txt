@@ -1,0 +1,32 @@
+# Plan du lot T4 (copie de plan-cf2.txt ; seule différence : bilan cherché depuis le début du plan, la course l'a déjà lu).
+# Plan de la correction finale 2 (copie de plan-complet.txt) : la sauvegarde de l'étape P place le cheval contre la barre
+# avant de l'oxer 6B (316,3 ; -196,9 ; barres à 316,7 et 317,9). Le trajet direct vers le poteau y restait coincé 120 s
+# (cf1 partie 4, contrôle final partie 1, cf2 partie 1) et la présentation échouait. Dégagement : recul vers l'ouest le
+# long de la barre, puis nord entre 6A et 6B, puis le poteau. L'épreuve doit être lancée (journal) avant la course.
+front
+wait 3
+tap enter
+wait 8
+state
+ride 313.0 -197.5 1.5 1.2
+ride 312.5 -189.5 1.5 1.5
+ride 327.5 -189 1.5 1.5
+shot 05-au-poteau
+tap e
+wait 4
+shot 06-presentation
+tap enter
+wait 1
+require_log activité_cso.train_lancée 8
+rec 150 v-parcours-arrivee-bilan
+course 140
+shot 07-apres-arrivee
+until_log_plan bilan 30
+wait 6
+shot 08-bilan
+wait 6
+tap enter
+wait 6
+shot 09-apres-quitter
+recwait
+state
