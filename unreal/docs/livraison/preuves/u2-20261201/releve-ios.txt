@@ -1,0 +1,31 @@
+Lot U2, 01/12/2026, paquets iOS non signes reconstruits sur l'arbre de 1173b201 (HEAD, aucun changement local du code)
+Debut 02:14:30, fin Development 02:29:21, fin Shipping 02:35:57 (Europe/Paris)
+SSD interne (df -h /System/Volumes/Data) : 43 Gi libres avant et apres ; disque externe 470 -> 469 Gi ; swap 9,3 Go (un seul processus lourd)
+== StridesGrandTour.app
+.ue-cache/travail/livraison/builds/ios-u2/Development/xcode/IOS/StridesGrandTour.app: code object is not signed at all
+executable StridesGrandTour : 394526704 octets, arm64, minOS 16.0
+du -sk 531120 Ko ; du -sAk 513999 Ko ; 26 fichiers ; cookeddata 136484 Ko
+  "CFBundleDisplayName" => "Equestrian Tour"
+  "CFBundleIdentifier" => "com.strides.equestriantour"
+  "CFBundleShortVersionString" => "1.0.0"
+  "CFBundleVersion" => "58902052.0.13"
+  "ITSAppUsesNonExemptEncryption" => false
+  "MinimumOSVersion" => "16.0"
+pixelstreaming (strings, insensible a la casse) : 0
+== StridesGrandTour-IOS-Shipping.app
+.ue-cache/travail/livraison/builds/ios-u2/Shipping/xcode/IOS/StridesGrandTour-IOS-Shipping.app: code object is not signed at all
+executable StridesGrandTour-IOS-Shipping : 236709440 octets, arm64, minOS 16.0
+du -sk 382248 Ko ; du -sAk 359689 Ko ; 23 fichiers ; cookeddata 135644 Ko
+  "CFBundleDisplayName" => "Equestrian Tour"
+  "CFBundleIdentifier" => "com.strides.equestriantour"
+  "CFBundleShortVersionString" => "1.0.0"
+  "CFBundleVersion" => "58902052.0.14"
+  "ITSAppUsesNonExemptEncryption" => false
+  "MinimumOSVersion" => "16.0"
+pixelstreaming (strings, insensible a la casse) : 0
+== contenu
+45 JSON de Content/Data suivis par git : 45 extraits du pak Shipping (UnrealPak -Extract), 45 identiques octet par octet (cmp), dont title_screen.json et cso_ride.json
+DT_TitleScreen (UTF-16) dans l'executable Shipping : 2 ; Development : 2
+Collision du relief : interrupteur -StridesTerrainCollision (pertile) present en Development (1), absent du Shipping (0) ; mode Normal = cuisson unique (StridesScenery.cpp:239, StridesMemoryProbe.cpp:241)
+Cuisson iOS (Development, -cook) : 1386 paquets, 'Success - 0 error(s), 0 warning(s)', commandlet 239 s (cuisson 56 s), pic physique 2196 MiB, 1 attente ZenServer franchie, 0 blocage ; Shipping -skipcook (meme cuisson)
+UBT : Development 9 avertissements (GMalloc deprecie dans StridesMemoryProbe.cpp, ForEachObjectWithOuter dans StridesMesureTests.cpp : code hors Shipping ; MetalShaderConverter et Vorbis du moteur) ; Shipping 2 (moteur) ; xcodebuild BUILD SUCCEEDED x2

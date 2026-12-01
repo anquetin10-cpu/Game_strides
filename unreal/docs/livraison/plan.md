@@ -1672,3 +1672,13 @@ Les deux décisions reportées (choix n° 46, voiture en R) ne sont pas des déf
 | P3 | Tête du cheval au-delà de la barre après un refus | tous | [M] (S3) | rendu du choix n° 46 | à confirmer |
 | ~~P3~~ | Fond doré du BOOST allumé sans effet hors course | iOS | [M] avant / après (U1) | jeu | **clos (U1)** ; [H] iPhone à confirmer |
 | ~~dette~~ | Crochets de test de T3b compilés en Shipping | tous | [C] Shipping compilé sans eux (U1) | jeu | **clos (U1)** |
+
+### Lot U2 — dossier go/no-go pour Julien (01/12/2026, base `1173b201`, dossier `porte-semaine4.md`)
+
+Documents seulement, aucun code du jeu modifié, aucune entrée injectée. La porte est une décision de Julien : le dossier
+la prépare (seuils et objectifs avec niveau de preuve, valeur, source et reste « à confirmer sur iPhone » ; actions de
+Julien avec durée estimée ; risques ; options A, B, C chiffrées en jours, sans trancher).
+- **Paquet iOS non signé reconstruit sur `1173b201` [C]** (`builds/ios-u2`, `ios.md` § 3 ter) : `builds/ios-cf2` était
+  périmé (S1 à U1). Cuisson iOS complète 1 386 paquets, 0 erreur ; Shipping **0 chaîne d'outils sur 45** (témoin
+  Development : 36) ; 45 JSON du pak identiques au dépôt ; collision du relief cuite une fois (seul chemin en Shipping) ;
+  Pixel Streaming 0. Aucun [P] ni [H] iOS. SSD interne 43 Gio avant et après, swap 9,2 à 9,3 Go, 0 blocage ZenServer.

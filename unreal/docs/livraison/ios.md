@@ -4,9 +4,13 @@
 aucun profil, aucun appareil, aucun envoi : rien n'a été signé ni installé. Relevé brut versionné :
 `preuves/m2-20261129/releve-ios.txt` ; journaux complets hors dépôt : `.ue-cache/journaux/m2-ios-*.log`.
 
-**Correction finale 2 (29/11, 14:16 à 14:48) : paquets reconstruits sur `398509da` + la correction finale 2** (mer
+**Lot U2 (01/12/2026, 02:14 à 02:36) : paquets reconstruits sur `1173b201` (HEAD de la semaine 4), sorties
+`builds/ios-u2/` ; c'est désormais CE paquet qu'il faut installer sur l'iPhone (section 3 ter).** `builds/ios-cf2` est
+périmé depuis les lots S1 à U1 (code du jeu changé). Relevé brut : `preuves/u2-20261201/releve-ios.txt`.
+
+Historique — **Correction finale 2 (29/11, 14:16 à 14:48) : paquets reconstruits sur `398509da` + la correction finale 2** (mer
 `Movable`, M3, M4, cuisson unique de la collision du relief), sorties `builds/ios-cf2/` ; **c'est ce paquet qu'il faut
-installer sur l'iPhone** (section 3 bis). Les chiffres du lot M2 ci-dessous restent comme historique ; `builds/ios-m2`
+installer sur l'iPhone** à la correction finale 2 (section 3 bis, **remplacée par la section 3 ter**). Les chiffres du lot M2 ci-dessous restent comme historique ; `builds/ios-m2`
 est périmé et ne doit plus servir. Relevé brut : `preuves/cf2-20261129/releve-ios.txt`.
 
 Niveaux de preuve : [C] compilé, [M] tests moteur, [P] paquet joué par l'agent, [H] validé par un humain.
@@ -125,6 +129,50 @@ version 1.0.0, orientation paysage seule et `ITSAppUsesNonExemptEncryption = fal
 `Strides mesure fen`), absentes des deux binaires du lot M2. La 33e, « Démo parcours », est absente des deux : ce
 témoin-là ne prouve toujours rien.
 
+## 3 ter. Paquets reconstruits au lot U2 sur `1173b201` [C] (à installer sur l'iPhone)
+
+Pourquoi : depuis `80ba6365` (code de `builds/ios-cf2`), le code du jeu a changé : sonde mémoire derrière un drapeau (S1),
+diagnostic d'affichage Mac (S2), DataTable de l'écran titre générée depuis `title_screen.json` (T2b, nouvel asset cuit
+`Content/Generated/DT_TitleScreen`), BOOST tactile (T3b), fond doré du BOOST sur le grand galop réel et crochets de test
+hors Shipping (U1). Cuisson iOS complète obligatoire (asset nouveau), Shipping mis en scène avec `--skipcook` sur la même
+cuisson. Commande : `STRIDES_IOS_OUT=ios-u2 STRIDES_IOS_LOG=u2 scripts/unreal/ios/paquet-sans-signature.sh Development`,
+puis `… Shipping --skipcook` ; journaux `.ue-cache/journaux/u2-ios-*.log`.
+
+| | Development (sonde M1 incluse, inerte sans `-StridesMemProbe`) | Shipping |
+|---|---|---|
+| `.app` | `builds/ios-u2/Development/xcode/IOS/StridesGrandTour.app` | `builds/ios-u2/Shipping/xcode/IOS/StridesGrandTour-IOS-Shipping.app` |
+| taille (du -sk / du -sAk) | 531 120 Ko / 513 999 Ko (26 fichiers) | 382 248 Ko / 359 689 Ko (23 fichiers) |
+| exécutable arm64, minOS 16.0 | 394 526 704 octets | 236 709 440 octets |
+| `cookeddata/` (du -sk) | 136 484 Ko | 135 644 Ko |
+| signature | « code object is not signed at all » | idem |
+| CFBundleVersion | 58902052.0.13 | 58902052.0.14 (P3 inchangé : à fixer avant tout envoi) |
+| chaînes `pixelstreaming` | 0 | 0 |
+
+Vérifications du contenu (relevé `preuves/u2-20261201/releve-ios.txt`) :
+- **Textes JSON** : les 45 JSON de `Content/Data` suivis par git sont dans le pak Shipping et **identiques octet par
+  octet** au dépôt (extraction `UnrealPak -Extract`, `cmp` : 45 sur 45), dont `title_screen.json` (T2b) et
+  `cso_ride.json`. La DataTable `DT_TitleScreen` est cuite (référencée 2 fois dans l'exécutable Shipping).
+- **Collision du relief cuite une fois** : en Shipping, la sonde et son interrupteur `-StridesTerrainCollision` sont
+  compilés hors (`pertile` : 0 dans le Shipping, 1 dans le Development) ; le seul chemin restant est le mode `Normal`,
+  qui diffère la collision et la cuit une seule fois en fin de construction (`StridesScenery.cpp:239`,
+  `StridesMemoryProbe.cpp:241`) [C].
+- **BOOST tactile** (T3b) et **fond doré** (U1) : compilés dans les deux binaires (code de HEAD) ; effet prouvé au moteur
+  sur Mac ([M] `Strides.Events.BoostLit`, `DerbyTouchBoost`), **jamais exécuté sur iOS** : à confirmer sur l'iPhone [H].
+- Cuisson : 1 386 paquets, « Success - 0 error(s), 0 warning(s) », commandlet 239 s (caches chauds), pic physique
+  2 196 Mio ; une attente « Waiting for ZenServer » franchie seule, **0 blocage**. UBT : avertissements de dépréciation
+  (`GMalloc` dans `StridesMemoryProbe.cpp`, `ForEachObjectWithOuter` dans un test : code hors Shipping) et deux du
+  moteur ; `xcodebuild` « BUILD SUCCEEDED » deux fois.
+- SSD interne : 43 Gio libres avant et après ; swap 9,2 à 9,3 Go, un seul processus lourd à la fois.
+
+**Outils absents du Shipping iOS** (`check-shipping-tools.py <Shipping> <Development>`, relevé
+`preuves/u2-20261201/check-shipping-ios.txt`) : **0 chaîne d'outils sur 45 dans le Shipping**, 36 présentes dans le
+témoin Development ; 9 absentes des deux, que le témoin iOS ne prouve donc pas : 6 du
+diagnostic d'affichage S2 (compilé pour Mac seulement), 2 du traceur LLM de S4 (`-StridesCourseLLM`), et « Démo parcours »
+(absente de tous les binaires depuis M2). Identifiant, nom affiché, version 1.0.0, orientation paysage seule et
+`ITSAppUsesNonExemptEncryption = false` : inchangés.
+
+Aucun de ces paquets n'a tourné sur un appareil ni sur un simulateur : **aucun [P] ni [H] iOS**.
+
 ## 4. Simulateur iOS : impossible avec le moteur installé (prouvé)
 
 Essai : `Build.sh StridesGrandTour IOS Development -architecture=iossimulator`. UBT accepte l'architecture et compile les
@@ -162,7 +210,7 @@ pas de TestFlight ni d'App Store. Identifiant d'app proposé : `com.strides.eque
 ```sh
 export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 R=/Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal
-O=$R/.ue-cache/travail/livraison/builds/ios-cf2/Development
+O=$R/.ue-cache/travail/livraison/builds/ios-u2/Development
 xcrun devicectl list devices                              # identifiant de l'iPhone (UDID) -> $DEV
 security find-identity -v -p codesigning                  # « Apple Development: … » ; équipe -> $TEAM
 # Signature : même projet généré, signature automatique de l'équipe personnelle, identifiant .dev.
@@ -233,4 +281,4 @@ vient après, quand le plateau sera sous le seuil.
 
 Signature, installation, mesure sur appareil (actions de Julien en section 5) ; archive de distribution, TestFlight et
 App Store (interdits sans décision explicite de Julien). Le correctif de la collision du relief est fait (correction
-finale 1) et inclus dans `builds/ios-cf2`.
+finale 1) et inclus dans `builds/ios-cf2`, puis dans `builds/ios-u2` (lot U2, code de `1173b201`).
