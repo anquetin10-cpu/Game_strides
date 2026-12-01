@@ -625,6 +625,155 @@ bool FStridesEventsBoostLitTest::RunTest(const FString&)
 	return true;
 }
 
+namespace StridesEventsTest
+{
+// Lot V2 (semaine 4) : une course de la mission « plage » montée au clavier, image par image (1/30 s), sans téléportation.
+struct FPlageRun
+{
+	bool bStarted = false, bTimerStarted = false, bArrived = false, bMissionDone = false, bMissionFailed = false;
+	double Limit = 0;          // compte à rebours posé au départ du galop (s)
+	double FailT = -1;         // instant de l'échec de la mission (s depuis le départ du compte à rebours)
+	int32 FailStep = -1;       // étape de l'itinéraire au moment de l'échec
+	double ArriveT = -1;       // itinéraire entier parcouru (7 anneaux puis écurie), mission ou non (s)
+	double Dist = 0, MaxSpeed = 0;
+	TArray<double> RingT;      // passage de chaque anneau (s)
+	FString End;
+	FString Sig() const
+	{
+		FString R;
+		for (double T : RingT) R += FString::Printf(TEXT("%.4f;"), T);
+		return FString::Printf(TEXT("%d%d%d%d %.6f %.6f %.6f %.6f %.6f %s"), bTimerStarted, bArrived, bMissionDone, bMissionFailed, FailT, ArriveT, Dist, MaxSpeed, Limit, *R);
+	}
+};
+
+// bFlying : départ lancé (cheval déjà à la cadence maximale, 25 m avant le point de l'écurie, cap sur le 1er anneau : cas le
+// plus favorable au joueur) ; sinon départ arrêté sur le point de l'écurie. bShift : Maj tenue (BOOST du clavier).
+FPlageRun RunPlage(FTestWorld& W, bool bFlying, bool bShift)
+{
+	FPlageRun O;
+	const UStridesDataSubsystem* Data = W.GI->GetSubsystem<UStridesDataSubsystem>();
+	UStridesProgressionSubsystem* P = W.GI->GetSubsystem<UStridesProgressionSubsystem>();
+	const strides::StoryData* St = Data ? Data->Story() : nullptr;
+	const strides::StoryMission* M = St ? St->find("plage") : nullptr;
+	if (!P || !M || M->route.size() != 9) return O;
+	FGame G;
+	if (!G.Make(W.World, *Data)) return O;
+	PrepCareer(P, {TEXT("tuto"), TEXT("m1"), TEXT("m2"), TEXT("m3"), TEXT("groom"), TEXT("livraison"), TEXT("fugueur")});
+	if (!P->StartMission(TEXT("plage"))) return O;
+	O.bStarted = true;
+	O.Limit = M->route[1].timer;
+	const strides::MissionStep& S0 = M->route[0];
+	const strides::MissionStep& R1 = M->route[1];
+	const double H0 = FMath::Atan2(R1.x - S0.x, R1.z - S0.z);
+	const double Cruise = 8.0;  // cadence plafonnée hors course (Strides.Events.BoostLit)
+	if (bFlying) G.Horse->PlaceAt(S0.x - FMath::Sin(H0) * 25, S0.z - FMath::Cos(H0) * 25, H0, Cruise);
+	else G.Horse->PlaceAt(S0.x, S0.z, H0, 0);
+	G.Key(TEXT("KeyW"), true);
+	if (bShift) G.Key(TEXT("ShiftLeft"), true);
+	// Compte à rebours de la mission exactement égal au temps simulé : directeur du monde appelé avec le temps écoulé.
+	double Acc = 0, T = 0;
+	int32 LastStep = 0;
+	int32 Ring = 1;  // prochaine étape visée de l'itinéraire (1..7 anneaux, 8 écurie), suivie par le test lui-même
+	bool bKeyL = false, bKeyR = false;
+	for (int32 K = 0; K < 30 * 400 && !O.bArrived; ++K)
+	{
+		const strides::MissionStep& Tg = M->route[Ring];
+		const double D = strides::wrapAngle(FMath::Atan2(Tg.x - G.Horse->WebX(), Tg.z - G.Horse->WebZ()) - G.Horse->Heading());
+		const bool L = D > 0.04, Rr = D < -0.04;
+		if (L != bKeyL) { G.Key(TEXT("KeyA"), L); bKeyL = L; }
+		if (Rr != bKeyR) { G.Key(TEXT("KeyD"), Rr); bKeyR = Rr; }
+		const double X0 = G.Horse->WebX(), Z0 = G.Horse->WebZ();
+		G.PC->StepCommands(1.0 / 30);
+		G.Horse->Tick(1.0 / 30);
+		Acc += 1.0 / 30;
+		if (Acc >= 0.25 - 1e-9) { G.Dir->Tick((float)Acc); Acc = 0; }
+		if (O.bTimerStarted)
+		{
+			T += 1.0 / 30;
+			O.Dist += FMath::Sqrt(FMath::Square(G.Horse->WebX() - X0) + FMath::Square(G.Horse->WebZ() - Z0));
+			O.MaxSpeed = FMath::Max(O.MaxSpeed, G.Horse->CsoState().speed);
+		}
+		if (!O.bTimerStarted && P->MissionTimeLeft >= 0) { O.bTimerStarted = true; T = 0; }
+		if (!O.bTimerStarted) continue;
+		if (!P->ActiveMissionId.IsEmpty()) LastStep = P->MissionStep;  // l'échec remet l'étape à 0 (failMission)
+		if (!O.bMissionFailed && !O.bMissionDone && P->ActiveMissionId.IsEmpty())
+		{
+			O.bMissionDone = P->CompletedMissions.Contains(TEXT("plage"));
+			O.bMissionFailed = !O.bMissionDone;
+			if (O.bMissionFailed) { O.FailT = T; O.FailStep = LastStep; O.End = P->LastMessage; }
+			if (O.bMissionDone) O.End = P->LastMessage;
+		}
+		// Itinéraire suivi image par image (même rayon que l'étape), poursuivi après un échec pour connaître l'arrivée.
+		if (FMath::Sqrt(FMath::Square(G.Horse->WebX() - Tg.x) + FMath::Square(G.Horse->WebZ() - Tg.z)) <= Tg.r)
+		{
+			if (Ring <= 7) O.RingT.Add(T);
+			if (Ring == 8) { O.bArrived = true; O.ArriveT = T; }
+			else ++Ring;
+		}
+	}
+	for (const TCHAR* Key : {TEXT("KeyW"), TEXT("KeyA"), TEXT("KeyD"), TEXT("ShiftLeft")}) G.Key(Key, false);
+	// Mission encore en cours à l'arrivée : quelques vérifications du directeur pour voir l'issue.
+	for (int32 J = 0; J < 8 && !O.bMissionDone && !O.bMissionFailed; ++J)
+	{
+		G.Frame();
+		if (P->ActiveMissionId.IsEmpty())
+		{
+			O.bMissionDone = P->CompletedMissions.Contains(TEXT("plage"));
+			O.bMissionFailed = !O.bMissionDone;
+			O.End = P->LastMessage;
+		}
+	}
+	return O;
+}
+}  // namespace StridesEventsTest
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStridesMesurePlageGalopTest, "Strides.Mesure.PlageGalop", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
+bool FStridesMesurePlageGalopTest::RunTest(const FString&)
+{
+	// Lot V2 (semaine 4) : MESURE déterministe du P1 candidat « Galop sur la plage » (story.js:298-385 ; itinéraire du
+	// portage story_missions.json : Écurie des Dunes, 7 anneaux de rayon 5,5 m, retour à l'écurie, compte à rebours de 95 s
+	// posé au départ du galop et arrêté à l'écurie). Aucune correction : gel jusqu'au 26/12, monte du monde ouvert non
+	// portée (choix n° 30). La mission est menée par les touches du joueur (Z tenue, Q / D pour le cap, Maj selon le cas),
+	// sans téléportation ; le compte à rebours de la mission avance exactement du temps simulé. Le cheval va droit au
+	// centre de chaque anneau : le monde du portage n'a aucun obstacle entre l'écurie et la plage (collisions du Pôle
+	// seulement), ce qui en fait le cas le PLUS favorable au joueur. Quatre cas (départ lancé ou arrêté, avec ou sans Maj),
+	// chacun joué deux fois : les deux exécutions doivent être identiques.
+	// Constat attendu (calcul de U1) : au plafond de 8 m/s, l'itinéraire (~1 054 m) demande ~132 s > 95 s. Le test vérifie
+	// le constat ; s'il échoue un jour sur « mission échouée », c'est que la vitesse du monde ouvert a changé : revoir le P1.
+	using namespace StridesEventsTest;
+	struct FCase { const TCHAR* Name; bool bFlying, bShift; };
+	const FCase Cases[] = {{TEXT("départ lancé, Z tenue"), true, false}, {TEXT("départ lancé, Z + Maj tenues"), true, true},
+		{TEXT("départ arrêté, Z tenue"), false, false}, {TEXT("départ arrêté, Z + Maj tenues"), false, true}};
+	for (const FCase& C : Cases)
+	{
+		FPlageRun A, B;
+		{
+			FTestWorld W(TEXT("StridesMesurePlageA"));
+			A = RunPlage(W, C.bFlying, C.bShift);
+		}
+		{
+			FTestWorld W(TEXT("StridesMesurePlageB"));
+			B = RunPlage(W, C.bFlying, C.bShift);
+		}
+		FString Rings;
+		for (double T : A.RingT) Rings += FString::Printf(TEXT("%s%.2f"), Rings.IsEmpty() ? TEXT("") : TEXT(", "), T);
+		const FString Msg = FString::Printf(TEXT("%s : limite %.0f s ; mission %s%s ; itinéraire entier parcouru en %.2f s (%.1f m, moyenne %.3f m/s, max %.3f m/s), %+.2f s par rapport à la limite ; anneaux à %s s ; « %s » ; 2e exécution identique : %s"),
+			C.Name, A.Limit, A.bMissionDone ? TEXT("RÉUSSIE") : A.bMissionFailed ? TEXT("ÉCHOUÉE") : TEXT("sans issue"),
+			A.bMissionFailed ? *FString::Printf(TEXT(" à %.2f s (étape %d sur 9 en cours)"), A.FailT, A.FailStep + 1) : TEXT(""),
+			A.ArriveT, A.Dist, A.ArriveT > 0 ? A.Dist / A.ArriveT : 0.0, A.MaxSpeed, A.ArriveT - A.Limit, *Rings, *A.End,
+			A.Sig() == B.Sig() ? TEXT("oui") : TEXT("NON"));
+		AddInfo(Msg);
+		UE_LOG(LogTemp, Display, TEXT("Strides.Mesure.PlageGalop : %s"), *Msg);
+		TestTrue(FString::Printf(TEXT("%s : mission lancée, compte à rebours posé, itinéraire entier parcouru"), C.Name), A.bStarted && A.bTimerStarted && A.bArrived && A.RingT.Num() == 7);
+		TestEqual(FString::Printf(TEXT("%s : deux exécutions identiques"), C.Name), A.Sig(), B.Sig());
+		TestEqual(FString::Printf(TEXT("%s : compte à rebours de 95 s (story_missions.json)"), C.Name), A.Limit, 95.0);
+		// Constat du portage (P1) : plafond de 8 m/s, Maj sans effet hors course, arrivée après la limite, mission échouée.
+		TestTrue(FString::Printf(TEXT("%s : constat P1, vitesse plafonnée à 8 m/s (max %.3f)"), C.Name, A.MaxSpeed), A.MaxSpeed <= 8.0 + 1e-6);
+		TestTrue(FString::Printf(TEXT("%s : constat P1, arrivée après la limite et mission échouée par le temps"), C.Name), A.ArriveT > A.Limit && A.bMissionFailed && !A.bMissionDone);
+	}
+	return true;
+}
+
 IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStridesChallengePoleTest, "Strides.Challenge.Pole", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
 bool FStridesChallengePoleTest::RunTest(const FString&)
 {

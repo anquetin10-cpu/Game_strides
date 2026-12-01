@@ -1753,3 +1753,72 @@ comportement du joueur changé, hors renommage interne en `ClickButton`, chemin 
 État P0-P3 : inchangé par rapport à celui après U1, plus deux dettes closes — « fond doré du BOOST et speedMul » (écart
 inatteignable dans le portage, règle du web portée dans le cœur, [C] [M]) et « crochets *ForTest compilés en Shipping »
 (clos, [C] symboles).
+
+### Lot V2 — mesure déterministe de « Galop sur la plage » (base `5e2dd8d8`)
+
+**Mesure seulement, aucun correctif** (gel jusqu'au 26/12 ; monte du monde ouvert non portée, choix n° 30). Aucune
+entrée injectée, aucune fenêtre touchée ; un seul processus lourd à la fois (swap 9,0 à 9,7 Go) ; SSD interne 42-43 Gio
+libres avant et après, disque externe ~462 Gio. Preuves légères : `unreal/docs/livraison/preuves/v2-20261201/` ; brutes :
+`.ue-cache/travail/livraison/v2/`.
+
+**(1) Jeu web (lecture seule) [mesure web].** Script `scripts/unreal/mesure/plage-web.mjs` (Vite sur un port libre,
+Playwright avec le Chrome du poste, sans fenêtre) : mise en place comme `runStory` jusqu'au départ du compte à rebours
+(`story.js:358-361`), puis galop **monté aux commandes** (joystick virtuel, entrée « gallop » du BOOST), image par image à
+1/30 s, sans téléportation ; points de passage pour contourner l'Écurie des Dunes (un joueur ne la traverse pas) et
+évitement local des obstacles du web sur le trajet (poste de secours en (200, -381), mâts de parasols, cabines :
+`colliders-plage.json`). Tornade : speedMul **1,05**, endurance max **110** ; vitesses mesurées : joystick à fond
+**10,206 m/s** (9,72 × 1,05), BOOST **14,70 m/s** (14 × 1,05).
+
+| Marée (même jour, heure fixe) | Limite | Tracé à vol d'oiseau | Joystick seul | BOOST tant que endurance > 30 % | BOOST tenu |
+|---|---|---|---|---|---|
+| −1,33 m (9 h) | 99 s | 1 093,4 m | échec × 2 (à ~100 m de l'écurie) | échec × 2 | **réussi × 2** : 95,93 s, **3,07 s** de marge, 2★ |
+| +2,09 m (15 h, anneaux à ~-384 comme le portage) | 95 s | 1 054,9 m | échec × 2 | échec × 2 | **1 réussite** (94,57 s, **0,43 s** de marge), **1 échec** (à ~20 m de l'écurie) |
+
+Essais exploratoires (jour non fixé, marées de −2,6 à +1,8 m) : BOOST tenu réussi 4 fois sur 4, marge 0,6 à 3,1 s ;
+joystick seul jamais. Le web n'est **pas strictement reproductible** à marée haute (aléa du jeu web : deux exécutions
+identiques en entrée ont donné 0,43 s de marge puis un échec). **Temps de référence d'un parcours idéal du web :
+94,3 à 96,5 s au BOOST tenu**, pour une limite de 95 à 100 s : la mission du web est faisable, **de justesse**, et
+seulement au grand galop (BOOST) sur Tornade.
+
+**(2) Portage [M].** Test `Strides.Mesure.PlageGalop` (`StridesEventsTests.cpp`, sous `WITH_DEV_AUTOMATION_TESTS` :
+absent du Shipping) : mission « plage » acceptée par la progression, menée par les touches du joueur (Z tenue, Q / D
+pour le cap, Maj selon le cas) jusqu'au centre de chaque anneau puis à l'écurie ; compte à rebours de la mission avancé
+exactement du temps simulé (directeur du monde appelé avec le temps écoulé) ; itinéraire suivi jusqu'au bout même après
+l'échec pour connaître l'arrivée. Le monde du portage n'a **aucun obstacle** sur ce trajet (collisions du Pôle
+seulement) : cas le plus favorable au joueur. Chaque cas joué deux fois dans le test, et le test lancé deux fois
+(`.ue-cache/journaux/v2-plage-2.log` et `-3.log`) : **résultats identiques au bit près**.
+
+| Cas | Itinéraire entier | Distance | Vitesse max | Écart à la limite (95 s) | Mission |
+|---|---|---|---|---|---|
+| départ lancé (8 m/s, 25 m avant l'écurie), Z | **136,50 s** | 1 092,0 m | 8,000 m/s | **+41,50 s** | échouée à 95,20 s, sur le retour (étape 9/9), « Trop lent : Tornade n’a pas eu le travail prévu. » |
+| départ lancé, Z + Maj | 136,50 s | 1 092,0 m | 8,000 m/s | +41,50 s | idem (Maj sans effet hors course) |
+| départ arrêté, Z | 137,23 s | 1 083,3 m | 8,000 m/s | +42,23 s | idem |
+| départ arrêté, Z + Maj | 137,23 s | 1 083,3 m | 8,000 m/s | +42,23 s | idem |
+
+(95,20 s : le directeur vérifie la mission toutes les ~0,27 s.) Il faudrait **11,4 m/s de moyenne** ; le plafond du
+portage hors course est 8 m/s.
+
+**Conclusion : P1 CONFIRMÉ [M]**, et plus grave que prévu : `fer` exige `plage` (`story_missions.json`, comme le web),
+donc **toute la suite de l'histoire (fer, cross, pension, derby, csi3, Grand Prix…) est inaccessible dans le portage**
+sans sauvegarde qui l'aurait déjà (les tests de ces missions posent `plage` comme faite). Selon la définition des
+priorités (P0 = bloque la partie), c'est un **P0 candidat** ; le reclassement est laissé à Tom / Julien. Causes :
+monte du monde ouvert non portée (choix n° 30 : 8 m/s au lieu de 9,72 / 14 m/s) **et** Tornade non portée (galop fait sur
+le cheval engagé, speedMul effectif 1 au lieu de 1,05, endurance 100 au lieu de 110). **Calcul, à confirmer** : même la
+monte du web portée, sur un cheval de speedMul 1 le parcours idéal du web (94,3 à 96,5 s à 1,05) passerait à ~99-101 s,
+au-dessus de 95 s : porter Tornade serait aussi nécessaire. **Aucun correctif** (gel) ; décision demandée (rapport du
+lot). Jeu web inchangé (`git diff --quiet HEAD -- src public tests`).
+
+**Contrôle sur l'arbre du commit** : éditeur reconstruit (118 s puis 68 s) ; Shipping Mac reconstruit sur ce même code
+(`builds/v2`, `-build -skipcook -stage -pak`, « BuildCookRun time » 222,19 s, code 0 ; empreinte du diff du code
+`9df9ba08…` identique avant le paquet et au commit) ; témoin Development `builds/t3b`. `matrice.sh` **verte** : oracles à
+jour, autotest mémoire OK, ctest **24/24**, Automation Strides **94 succès, 0 échec** (93 + `Strides.Mesure.PlageGalop`),
+Shipping **0 chaîne d'outils sur 45**. ZenServer : 1 attente passagère par lancement de l'éditeur, levée seule,
+**0 blocage**. [P] non joué (mesure seulement) ; [H] à confirmer.
+
+### État consolidé P0-P3 après V2 (remplace celui après U1 ; seule la ligne « plage » change)
+
+| Prio | Écart | Plateforme | Preuve | Cause | État |
+|---|---|---|---|---|---|
+| **P1 confirmé (P0 candidat)** | « Galop sur la plage » impossible : itinéraire en 136,5 s au mieux pour 95 s ; `fer` et toute la suite de l'histoire bloqués derrière | tous | [M] `Strides.Mesure.PlageGalop` (déterministe) ; web mesuré : 94,3-96,5 s au BOOST tenu, joystick seul jamais | monte du monde ouvert non portée (choix n° 30) et Tornade non portée | ouvert, **aucun correctif (gel)** ; décision de Julien / Tom demandée |
+
+Les autres lignes de l'état après U1 (P1 HDMI, P2 et P3, dettes closes en V1) sont inchangées.

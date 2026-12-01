@@ -44,8 +44,10 @@ Repris de `plan.md`, « État consolidé P0-P3 après U1 » (`1173b201`), sans c
 
 - **P0** : aucun ouvert (le BOOST tactile manquant, seul P0 de la semaine 3, est clos en T3b ; [H] iPhone à confirmer).
 - **P1** : chute à ~2 i/s après reconfiguration HDMI (Mac relié à ce téléviseur seulement, sous le jeu) ;
-  **P1 candidat** « Galop sur la plage » (95 s pour ~1 060 m, plafond du portage 8 m/s hors course : ~132 s ; calcul,
-  non mesuré, à confirmer par un scénario déterministe ; cause : monte du monde ouvert non portée, choix n° 30).
+  **P1 confirmé par V2 (P0 candidat)** « Galop sur la plage » : itinéraire en 136,5 s au mieux pour 95 s
+  (`Strides.Mesure.PlageGalop`, déterministe, [M]) ; `fer` l'exige, donc la suite de l'histoire est bloquée ; web :
+  94,3 à 96,5 s au BOOST tenu sur Tornade, joystick seul jamais ; causes : monte du monde ouvert non portée (choix n° 30)
+  et Tornade non portée.
 - **P2** : montée mémoire lente (moteur) ; centiles hauts du temps d'image (cause non prouvée) ; plantage du traceur LLM
   au lancement (Development seulement) ; grand galop hors course absent ; écarts tactiles (ALLURE −, mini-carte, bandeau,
   prénom, `action2`, carte du téléphone).
@@ -106,8 +108,11 @@ valable 7 jours, 3 apps au plus, pas de TestFlight ni d'App Store (`ios.md` § 5
 4. **Chute HDMI propre au Mac** (P1, ~2 i/s après reconfiguration de l'écran HDMI, `CAMetalLayer nextDrawable`) : ne
    concerne pas l'iPhone (pas d'écran externe dans le protocole) ; à confirmer en J6 seulement si un écran externe est un
    jour utilisé. Elle compte pour une démonstration sur Mac relié à ce téléviseur.
-5. **P1 candidat « Galop sur la plage »** : mission probablement impossible dans le portage (calcul) ; à mesurer ; la
-   correction (monte du monde ouvert) change la vitesse de tout le monde ouvert, donc attend la fin du gel.
+5. **P1 confirmé « Galop sur la plage » (V2, P0 candidat)** : mission impossible dans le portage, mesurée [M] :
+   136,5 s au mieux pour 95 s (+41,5 s), deux exécutions identiques ; `fer` exige `plage`, donc fer, cross, derby,
+   csi3 et Grand Prix sont inaccessibles dans une partie neuve. Au web, faisable de justesse (marge 0,4 à 3,1 s,
+   BOOST tenu sur Tornade). La correction fidèle (monte du monde ouvert et Tornade) change la vitesse de tout le monde
+   ouvert : décision de Julien / Tom (exception au gel, écart temporaire déclaré, ou report).
 6. **Signature avec l'équipe gratuite** : jamais essayée pour ce projet ; profil de 7 jours ; capacité « Increased
    Memory Limit » probablement indisponible (à confirmer) : elle aurait pu relever la limite mémoire.
 
