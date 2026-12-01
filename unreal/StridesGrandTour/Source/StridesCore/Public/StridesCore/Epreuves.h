@@ -238,7 +238,10 @@ STRIDESCORE_API void staminaStep(HorseStamina& s, double speed, double dt);
 STRIDESCORE_API int horseGaitIndex(double speed);
 // Lot U1 : fond doré « boosting » du bouton BOOST (hud.js:255, 274) : à cheval, allumé pendant le grand galop RÉEL
 // (gaitIndex = 4), pas sur le seul appui. Le web l'allume aussi quand Maj tenue fait le grand galop.
-STRIDESCORE_API bool boostButtonLit(bool riding, double horseSpeed);
+// Lot V1 : allure du cheval du web (horse.js:71, getter gait) = gaitIndex(vitesse / max(0,5, speedMul)) ; speedMul vaut
+// 1 dans le portage (locomotion sans multiplicateur de profil, voir StridesTouchControls.cpp), d'où la valeur par défaut.
+STRIDESCORE_API int horseGait(double speed, double speedMul);
+STRIDESCORE_API bool boostButtonLit(bool riding, double horseSpeed, double speedMul = 1.0);
 
 // ---- Grand Prix de Paris Indoor : concurrents simulés (parisGP.js:35-82) ----
 struct ParisRival { std::string rider, horse; double form = 1; };

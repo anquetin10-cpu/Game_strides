@@ -12,6 +12,9 @@
 #include "StridesCourse.h"
 #include "StridesCsoScreens.h"
 
+// Lot V1 : outil des tests et des captures (UStridesCsoScreens::ClickForTest), absent du Shipping.
+#if WITH_DEV_AUTOMATION_TESTS
+
 namespace StridesCsoRunReplay
 {
 // Une image de l'exécution ; faux si aucune mission n'y était en cours dans le jeu web (ep absent : rien à rejouer).
@@ -71,3 +74,5 @@ inline bool Frame(AStridesCourse* Course, const J& Fr, UStridesCsoScreens* Scree
 	return true;
 }
 }  // namespace StridesCsoRunReplay
+
+#endif  // WITH_DEV_AUTOMATION_TESTS

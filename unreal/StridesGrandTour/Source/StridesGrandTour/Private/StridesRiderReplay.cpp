@@ -12,6 +12,8 @@
 #include "StridesRiderRig.h"
 #include "StridesUnits.h"
 
+#if WITH_DEV_AUTOMATION_TESTS  // lot V1 : outil des tests et des captures, absent du Shipping
+
 using namespace strides::rider;
 
 namespace
@@ -249,3 +251,5 @@ bool FStridesRiderOnHorseReplay::Step(int32 I, FString* Err)
 	CostMs = (FPlatformTime::Seconds() - T0) * 1000.0;
 	return true;
 }
+
+#endif  // WITH_DEV_AUTOMATION_TESTS

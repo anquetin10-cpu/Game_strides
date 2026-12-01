@@ -63,7 +63,9 @@ public:
 	// Réglage « son » de la sauvegarde (audio.setEnabled : bus maître à 0).
 	bool SoundEnabled() const;
 	USoundWave* Wave(const FString& Key);
-	void AdvanceClockForTest(double Dt) { StepClock(Dt); }
+#if WITH_DEV_AUTOMATION_TESTS
+	void AdvanceClockForTest(double Dt) { StepClock(Dt); }  // absent du Shipping (lot V1)
+#endif
 	// Niveau du public de l'image (csoCrowdLevel : point suivi du joueur, épreuve en cours) ; bUpdate faux en pause ou sans
 	// joueur (ambience non appelée).
 	double CrowdLevelAt(const UWorld* World, bool& bUpdate);

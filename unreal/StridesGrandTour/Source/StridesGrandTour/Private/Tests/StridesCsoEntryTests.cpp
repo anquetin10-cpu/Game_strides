@@ -28,6 +28,9 @@
 #include "StridesRider.h"
 #include "StridesUnits.h"
 
+// Lot V1 : tests hors Shipping (les crochets *ForTest qu'ils appellent n'y sont plus compilés).
+#if WITH_DEV_AUTOMATION_TESTS
+
 namespace StridesEntryTest
 {
 struct FTestWorld
@@ -287,3 +290,5 @@ bool FStridesCsoEntryDialogTest::RunTest(const FString&)
 	TestTrue(TEXT("widget : carte de présentation, plus de dialogue"), S->CardShown() == 1 && !S->DialogShown());
 	return true;
 }
+
+#endif  // WITH_DEV_AUTOMATION_TESTS

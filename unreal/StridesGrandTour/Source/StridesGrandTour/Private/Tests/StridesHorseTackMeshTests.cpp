@@ -42,6 +42,9 @@
 #include "StridesRiderReplay.h"
 #include "StridesRiderRig.h"
 
+// Lot V1 : tests hors Shipping (les crochets *ForTest qu'ils appellent n'y sont plus compilés).
+#if WITH_DEV_AUTOMATION_TESTS
+
 namespace StridesHorseTackMeshTest
 {
 struct FTestWorld
@@ -512,3 +515,5 @@ bool FStridesHorseTackMeshTest::RunTest(const FString&)
 	AddInfo(FString::Printf(TEXT("coût de StepStraps (lanières, étriers, rubans) : moyenne %.4f ms, max %.4f ms (%s), %d images"), Frames ? CostSum / Frames : 0.0, WCost.V, *WCost.Where, Frames));
 	return true;
 }
+
+#endif  // WITH_DEV_AUTOMATION_TESTS

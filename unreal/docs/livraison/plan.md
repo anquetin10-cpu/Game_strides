@@ -1641,7 +1641,7 @@ passagères au démarrage de l'éditeur (86, 58 et 61 s, levées seules), **0 bl
 **(b) Crochets de test de T3b hors du Shipping [C].** `EventSeedForTest` (`StridesCourse.h`, lu dans
 `StridesCourseEvents.cpp`), `ButtonText`, `SetControllerForTest`, `PressForTest` et le nouveau `BoostLitForTest`
 (`StridesTouchControls.h/.cpp`) sont sous `#if WITH_DEV_AUTOMATION_TESTS` (0 en Shipping). Preuve : le Shipping se
-compile sans eux (BuildCookRun 642 s, code 0), et aucun code hors tests ne les appelle (`rg`). **Chaînes non ajoutées à
+compile sans eux (AutomationTool 11 min 11 s au journal `builds/u1/uat-Shipping.log`, dont « BuildCookRun time » 641,81 s ; code 0 ; durée corrigée par V1), et aucun code hors tests ne les appelle (`rg`). **Chaînes non ajoutées à
 `check-shipping-tools.py`** : ce sont des noms de fonctions sans chaîne littérale ; le binaire Shipping n'a pas de table
 de symboles lisible (« PressForTest », « EventSeedForTest », « SetControllerForTest » : 0 occurrence déjà dans le Shipping
 T3b, alors que le code y était) et « ButtonText » figure dans des styles Slate du moteur : rien de repérable.
@@ -1682,3 +1682,74 @@ Julien avec durée estimée ; risques ; options A, B, C chiffrées en jours, san
   périmé (S1 à U1). Cuisson iOS complète 1 386 paquets, 0 erreur ; Shipping **0 chaîne d'outils sur 45** (témoin
   Development : 36) ; 45 JSON du pak identiques au dépôt ; collision du relief cuite une fois (seul chemin en Shipping) ;
   Pixel Streaming 0. Aucun [P] ni [H] iOS. SSD interne 43 Gio avant et après, swap 9,2 à 9,3 Go, 0 blocage ZenServer.
+
+## Semaine 4, suite autonome (01/12/2026, reprise depuis `f060346c`)
+
+Signature, installation sur iPhone et envoi TestFlight **en pause** (Julien sans accès au Mac mini ni à TestFlight) ;
+porte go/no-go (options A/B/C de `porte-semaine4.md`) à Julien.
+
+### Lot V1 — remarques mineures du contrôle de la préparation (base `f060346c`)
+
+Aucune entrée injectée, aucune fenêtre touchée ; un seul processus lourd à la fois (swap 10,9 à 12 Go). SSD interne
+41-42 Gio, disque externe ~460 Gio.
+
+**(a) Fond doré du BOOST et speedMul du cheval.**
+- **Web** : `horse.js:71` `get gait() { return gaitIndex(this.speed / Math.max(0.5, this.speedMul)); }` ;
+  `horse.js:65` speedMul = speed du profil × équipement × boiterie (0,45) × état × fatigue du cavalier ; `horse.js:253`
+  vitesse visée = `SPEEDS[gi] * speedMul` ; `hud.js:274` doré si `gi === 4`. Vitesse et seuil sont donc mis à la même
+  échelle.
+- **Audit du portage [C]** : `FStridesHorseProfile::SpeedMul` est lu au chargement (`StridesDataSubsystem.cpp:61`) et
+  par **aucun pas du cheval** (`rg SpeedMul` : seule la vue du web, `StridesHorseView.cpp:156`, dont l'entrée reste à 1) ;
+  ni équipement, ni état, ni boiterie, ni fatigue portés. Un cheval de speed ≠ 1 ne peut être engagé que par une
+  sauvegarde qui le contient (`activeHorseId`, `StridesHorse.cpp:387`) : le portage n'a ni location ni achat de cheval,
+  `ImportWebExport` n'a **aucun appelant**, et « Galop sur la plage » se fait sur le cheval engagé (Tornade non portée,
+  `story_missions.json` « skipped »). **Mesure [M]** (`Strides.Events.BoostLit`, 3e bloc, journal
+  `.ue-cache/journaux/v1-boostlit.log`) : Comète, Onyx (1,13) et Ulysse (0,98) engagés vont **tous à 8,0000 m/s** au
+  joystick à fond (cadence de concours plafonnée, choix n° 30) : la vitesse du portage est déjà celle d'un cheval de
+  speedMul 1. La course de l'hippodrome n'a pas été mesurée avec Onyx (audit statique seulement : aucun pas ne lit
+  SpeedMul).
+- **Classement** : écart **inatteignable** dans le portage actuel ; diviser par le speed du profil sans multiplier la
+  vitesse fausserait au contraire le seuil. **Règle du web portée dans le cœur** : `strides::horseGait(speed, speedMul)`
+  et `boostButtonLit(riding, speed, speedMul = 1)` (`Epreuves.h`) ; `StridesTouchControls.cpp` passe un speedMul effectif
+  de 1, déclaré. **ctest** (`epreuves`, cas 5) : 17 cas dont l'oracle est rendu par le jeu web (node : `gaitIndex` de
+  `anim.js` et la formule de `horse.js:71`) — Tornade 1,05, Ulysse 0,98, Onyx 1,13, boiteux 0,45 (borné à 0,5), 0,6 ;
+  la règle de U1 (vitesse brute) en donnait **7 sur 17** faux, la nouvelle **0**. Le jour où le speed du profil sera porté
+  dans la locomotion (après le gel), il suffira de passer le speedMul du cheval au lieu de 1.
+
+**(b) Crochets *ForTest hors Shipping [C].** Inventaire par `rg ForTest Source/` (hors `Tests/`) : étaient compilés en
+Shipping `SetCommandsForTest`, `SetViewCssForTest`, `SetSafeInsetsForTest`, `SetLangForTest` (`StridesTouchControls.h`),
+`SetViewCssForTest` (`StridesPlayerController.h`, `StridesCsoScreens.h`, `StridesPauseMenu.h`), `ClickForTest`,
+`ScrollCardForTest`, `SetResultForTest`, `ClearResultForTest` (`StridesCsoScreens`), `ClickForTest` (`StridesPauseMenu`),
+`SetPixelRatioForTest` (`StridesCsoHud`), `SetCanvasForTest` (`StridesHUD.h`), `AdvanceClockForTest`
+(`StridesCsoAudio.h`, sans appelant), `SetJumpingForTests`, `SetTurnForTests`, `SetLeadForTests`,
+`ResetWebLeadForTests`, `SetWebViewActiveForTests` (`StridesHorse`). Tous sont désormais sous
+`#if WITH_DEV_AUTOMATION_TESTS` (0 en Shipping, 1 en Development et dans l'éditeur). Cas particuliers :
+- `UStridesPauseMenu::ClickForTest` était aussi le chemin du **joueur** (clavier / manette, `PressSelected`) :
+  l'implémentation s'appelle maintenant `ClickButton` (toujours compilée), `ClickForTest` n'en est qu'un relais de test.
+- Les rejeux d'outils qui appelaient ces crochets (`StridesCsoRunReplay.h`, `StridesRiderReplay.h/.cpp`, utilisés par
+  les tests et par `-StridesShots`, lui-même hors Shipping) et les 9 fichiers de tests qui n'avaient pas de garde
+  (`IMPLEMENT_SIMPLE_AUTOMATION_TEST` compile le corps des tests même en Shipping) sont entourés de la même garde.
+- Restent compilés, inertes : les **membres** `bTurnForTests` / `TurnForTests` (lus par l'animation, toujours faux en
+  Shipping faute de setter) ; aucun accesseur *ForTest hors garde (`rg`). Configuration « Test » d'Unreal non utilisée
+  par le projet (elle aurait `!UE_BUILD_SHIPPING` vrai et `WITH_DEV_AUTOMATION_TESTS` faux).
+
+**(c)** Durée du Shipping de U1 corrigée ci-dessus : AutomationTool **11 min 11 s** (`builds/u1/uat-Shipping.log`),
+dont « BuildCookRun time » 641,81 s.
+
+**Preuve dans le binaire [C].** La table de symboles du Shipping Mac (`nm`) listait en U1 deux crochets du jeu :
+`GPixelRatioForTest` et `UStridesPauseMenu::ClickForTest` (les autres setters, en ligne, n'y laissaient pas de nom) ;
+le Shipping de V1 (`builds/v1`) n'en a **plus aucun** (seuls restent 3 symboles « ForTest/ForTesting » du ControlRig
+du moteur). Development témoin (`builds/t3b`) : 12 946 symboles « ForTest ».
+
+**Contrôle sur l'arbre du commit** : éditeur reconstruit (847 s puis 59 s), Shipping Mac reconstruit sur ce même code
+(`builds/v1`, `-build -skipcook -stage -pak`, AutomationTool 11 min 59 s, code 0 ; empreinte du diff du code
+`01ab18e0…` identique avant le paquet et au commit) ; témoin Development `builds/t3b`. `matrice.sh` **verte** : oracles
+à jour, autotest mémoire OK, ctest **24/24**, Automation Strides **93 succès, 0 échec** (`Strides.Events.BoostLit`
+étendu), Shipping **0 chaîne d'outils sur 45** ; jeu web inchangé (`git diff --quiet HEAD -- src public tests`).
+ZenServer : 2 attentes passagères au démarrage de l'éditeur, levées seules, **0 blocage**. [P] non rejoué (aucun
+comportement du joueur changé, hors renommage interne en `ClickButton`, chemin clavier / manette couvert par `Strides.Cso.PauseKeys`, vert) ;
+[H] à confirmer.
+
+État P0-P3 : inchangé par rapport à celui après U1, plus deux dettes closes — « fond doré du BOOST et speedMul » (écart
+inatteignable dans le portage, règle du web portée dans le cœur, [C] [M]) et « crochets *ForTest compilés en Shipping »
+(clos, [C] symboles).

@@ -368,6 +368,7 @@ void UStridesCsoScreens::OnCardScrolled(float Offset)
 	UpdateMore();
 }
 
+#if WITH_DEV_AUTOMATION_TESTS
 void UStridesCsoScreens::ScrollCardForTest(double Offset)
 {
 	if (!CardScroll) return;
@@ -375,6 +376,7 @@ void UStridesCsoScreens::ScrollCardForTest(double Offset)
 	CardScroll->SetScrollOffset((float)O);
 	OnCardScrolled((float)O);
 }
+#endif
 
 // Classe more (screens.js:151 : contenu restant à faire défiler) : ombre et bordure du haut de la barre d'actions.
 void UStridesCsoScreens::UpdateMore()
@@ -1046,6 +1048,7 @@ bool UStridesCsoScreens::PressPrimary()
 	return bOk;
 }
 
+#if WITH_DEV_AUTOMATION_TESTS
 bool UStridesCsoScreens::ClickForTest(const FString& Id)
 {
 	Refresh();
@@ -1064,3 +1067,4 @@ bool UStridesCsoScreens::ClickForTest(const FString& Id)
 	else if (Id == TEXT("cso-done")) OnDone();
 	return true;
 }
+#endif

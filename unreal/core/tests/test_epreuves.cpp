@@ -234,6 +234,24 @@ int main(int argc, char** argv) {
           "BOOST doré au grand galop seulement");
     CHECK(!strides::boostButtonLit(false, 14.0), "BOOST jamais doré à pied (hud.js:347)");
   }
+  // 5. Lot V1 : allure d'un cheval de profil speed ≠ 1 (horse.js:71 : gaitIndex(vitesse / max(0,5, speedMul))). Oracle :
+  // valeurs rendues par le jeu web (node, gaitIndex de src/entities/horse/anim.js et la formule de horse.js:71) ; Tornade
+  // 1,05 (story.js:307), Ulysse 0,98, Onyx 1,13 (data.js:9-10), cheval boiteux 0,45 (horse.js:65, borné à 0,5), 0,6.
+  // La règle de U1 (vitesse brute comparée à 10,5) donnait un autre résultat sur 7 de ces 17 cas.
+  {
+    struct Case { double v, mul; int web; };
+    const Case cs[] = {{10.5, 1, 4},     {10.6, 1.05, 3},  {11.0, 1.05, 3},  {11.025, 1.05, 4}, {14.7, 1.05, 4}, {9.72, 1.05, 3},
+                       {10.5, 0.98, 4},  {10.29, 0.98, 4}, {10.28, 0.98, 3}, {15.82, 1.13, 4},  {11.8, 1.13, 3}, {11.9, 1.13, 4},
+                       {5.25, 0.45, 4},  {5.3, 0.45, 4},   {5.2, 0.45, 3},   {6.3, 0.6, 4},     {6.29, 0.6, 3}};
+    int rawDiff = 0;
+    for (const Case& c : cs) {
+      CHECK(strides::horseGait(c.v, c.mul) == c.web, "gait(%g, speedMul %g) = %d (web %d)", c.v, c.mul, strides::horseGait(c.v, c.mul), c.web);
+      CHECK(strides::boostButtonLit(true, c.v, c.mul) == (c.web == 4), "BOOST doré (%g, speedMul %g) comme le web", c.v, c.mul);
+      rawDiff += (strides::horseGaitIndex(c.v) == 4) != (c.web == 4) ? 1 : 0;
+    }
+    CHECK(rawDiff == 7, "règle de U1 (vitesse brute) : %d cas sur 17 différents du web (attendu 7)", rawDiff);
+    CHECK(strides::boostButtonLit(true, 10.5) && !strides::boostButtonLit(true, 10.49), "speedMul par défaut = 1 (portage)");
+  }
   CHECK(strides::formatMoneyFr(1500) == "1\xE2\x80\xAF" "500 €" && strides::formatMoneyFr(42) == "42 €", "formatMoney");
 
   std::printf("epreuves : %d vérifications, %d échecs\n", g_checks, g_fail);

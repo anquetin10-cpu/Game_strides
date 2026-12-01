@@ -144,7 +144,8 @@ public:
 	// Clip de saut de la vue (view.js:229-233), choisi au départ du dernier saut.
 	const strides::mirror::JumpView& JumpViewState() const { return JumpV; }
 	// Tests Strides.Parite.HorseMirror : entrées de l'animation hors simulation (saut en cours, virage vu par la main au
-	// galop à la place de lastTurn ou du lacet lissé, main remise à neuf). Le jeu ne les appelle pas.
+	// galop à la place de lastTurn ou du lacet lissé, main remise à neuf). Le jeu ne les appelle pas ; absentes du Shipping (lot V1).
+#if WITH_DEV_AUTOMATION_TESTS
 	void SetJumpingForTests(bool bJump) { bJumping = bJump; }
 	void SetTurnForTests(double Turn) { bTurnForTests = true; TurnForTests = Turn; }
 	// Main posée directement (maintien remis à zéro) ; avec un virage nul, leadStep la garde.
@@ -157,6 +158,7 @@ public:
 		bLastAnimationJumping = bJumping = false;
 		LastAnimationGait = INDEX_NONE;
 	}
+#endif
 	// Active l'option sur ce cheval (BeginPlay la lit dans la ligne de commande ; les tests l'appellent) ; faux si la cuisson échoue.
 	bool EnableWebLead(FString* Err = nullptr);
 	// Étape S3 : taille du cheval (StridesMonteOptions::ResolveWebHorseScale ; BeginPlay lit la ligne de commande, les tests
@@ -182,7 +184,9 @@ public:
 	// Tests (Strides.Parite.HorseView) : entrées de la vue, obstacle et sol imposés (nuls : ceux du jeu) ; vue du web
 	// active ou non (le cheval rejoue alors la vue du jeu, maillage sans repère du corps).
 	void SetViewTestHooks(const struct FStridesHorseViewTestHooks* InHooks) { ViewHooks = InHooks; }
-	void SetWebViewActiveForTests(bool bOn);
+#if WITH_DEV_AUTOMATION_TESTS
+	void SetWebViewActiveForTests(bool bOn);  // absent du Shipping (lot V1)
+#endif
 	// Captures du niveau B (-StridesShots=monte-b) : passe après la pose suspendue avec les autres ticks du cheval.
 	void SetViewPostTickEnabled(bool bOn);
 	// Une mise à jour de l'animation de pas Dt, hors simulation (tests Strides.Parite.HorseMirror).

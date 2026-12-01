@@ -38,6 +38,9 @@
 #include "StridesSaveSubsystem.h"
 #include "StridesTouchControls.h"
 
+// Lot V1 : tests hors Shipping (les crochets *ForTest qu'ils appellent n'y sont plus compilés).
+#if WITH_DEV_AUTOMATION_TESTS
+
 namespace StridesControlsTest
 {
 struct FTestWorld
@@ -394,3 +397,5 @@ bool FStridesPhysicalKeysTest::RunTest(const FString&)
 	TestEqual(TEXT("repli : touche non lue"), Code(EKeys::F8, 0, 0xFFFF), FString());
 	return true;
 }
+
+#endif  // WITH_DEV_AUTOMATION_TESTS

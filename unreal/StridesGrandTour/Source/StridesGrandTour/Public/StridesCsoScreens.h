@@ -57,8 +57,10 @@ public:
 	bool DialogShown() const { return bDialogShown; }
 	// Bouton par son identifiant du web (plan, plan-back, enter ; bilan : cso-retry, cso-train, cso-done ; dialog : toucher le
 	// dialogue) : mêmes gestionnaires
-	// qu'au toucher (tests, captures) ; faux si ce bouton n'est pas affiché.
+	// qu'au toucher (tests, captures) ; faux si ce bouton n'est pas affiché. Absent du Shipping (lot V1).
+#if WITH_DEV_AUTOMATION_TESTS
 	bool ClickForTest(const FString& Id);
+#endif
 	// Bouton principal de la carte affichée (« Entrer en piste », « Retour », « Continuer ») déclenché au clavier ou à la
 	// manette (Entrée / E / F, bouton X) : un bouton HTML du web garde le focus clavier ; la carte du portage n'en a pas.
 	// Faux sans carte ni bouton principal (jalon J1, correction, choix n° 8).
@@ -70,7 +72,9 @@ public:
 	FString SelectedButtonId() const { return SelectedId.IsEmpty() ? PrimaryId : SelectedId; }
 	// Éléments affichés (« partie=texte »), pour les tests et les captures.
 	TArray<FString> Describe() const { return Shown; }
-	void SetViewCssForTest(const FVector2D& V) { TestView = V; }
+#if WITH_DEV_AUTOMATION_TESTS
+	void SetViewCssForTest(const FVector2D& V) { TestView = V; }  // absent du Shipping (lot V1)
+#endif
 	// Met à jour tout de suite (sans attendre l'image suivante).
 	void Refresh();
 	const UStridesCoursePlanView* PlanView() const { return PlanW; }
@@ -78,14 +82,18 @@ public:
 	// « legend », « plan » / « plan-back » / « enter » (boutons), « dialog », « av », « line ».
 	FVector4 BoxOf(const FString& Part) const { const FVector4* B = Boxes.Find(Part); return B ? *B : FVector4(0, 0, 0, 0); }
 	// Bilan posé sans épreuve (tests de mise en page) : carte du cœur et langue de la vue ; ClearResultForTest le retire.
+#if WITH_DEV_AUTOMATION_TESTS
 	void SetResultForTest(const strides::CsoResultCard& Card, const FString& InLang) { TestCard = Card; TestLang = InLang; }
 	void ClearResultForTest() { TestCard.Reset(); }
+#endif
 	// Mise en page du bilan affiché (csoResultLayout) et ses entrées mesurées par le moteur ; nul hors du bilan.
 	const strides::CsoResultLayout* ResultLayoutShown() const { return bResultLay ? &ResultLay : nullptr; }
 	const strides::CsoResultLayoutIn* ResultLayoutInput() const { return bResultLay ? &ResultLayIn : nullptr; }
 	// Corps défilable de la carte affichée : défilement (px CSS), défilement maximal, classe more de la barre d'actions
 	// (scrollHeight − scrollTop − clientHeight > 4, screens.js:151) ; ScrollCardForTest défile comme le doigt.
-	void ScrollCardForTest(double Offset);
+#if WITH_DEV_AUTOMATION_TESTS
+	void ScrollCardForTest(double Offset);  // absent du Shipping (lot V1)
+#endif
 	double CardScrollOffset() const { return CardOffset; }
 	double CardMaxScroll() const { return FMath::Max(0.0, CardScrollH - CardClientH); }
 	bool CardMore() const { return bCardMore; }

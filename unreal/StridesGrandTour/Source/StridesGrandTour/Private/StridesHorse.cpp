@@ -222,6 +222,7 @@ void AStridesHorse::UpdateWebViewAnimation(double Dt)
 	Mesh->SetRelativeTransform(View->MeshRelative(Scale));
 }
 
+#if WITH_DEV_AUTOMATION_TESTS
 void AStridesHorse::SetWebViewActiveForTests(bool bOn)
 {
 	bViewWeb = bOn && View.IsValid();
@@ -229,6 +230,7 @@ void AStridesHorse::SetWebViewActiveForTests(bool bOn)
 	if (Mesh) Mesh->SetRelativeTransform(FTransform(FQuat::Identity, FVector::ZeroVector, Mesh->GetRelativeScale3D()));
 	if (View.IsValid()) View->Reset();
 }
+#endif
 
 void AStridesHorse::SetViewPostTickEnabled(bool bOn)
 {

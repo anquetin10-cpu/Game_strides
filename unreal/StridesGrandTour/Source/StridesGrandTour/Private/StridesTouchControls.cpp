@@ -480,7 +480,12 @@ void UStridesTouchControls::Sync()
 		// non l'appui seul : hors de la course de l'hippodrome, le portage (commandes de concours, choix n° 30) ne lance pas
 		// le grand galop ; le bouton s'allumait sans effet.
 		const double HorseSpeed = Horse ? (Horse->bCsoControls ? Horse->CsoState().speed : (double)Horse->SpeedMS) : 0.0;
-		const bool bBoosting = strides::boostButtonLit(bRide && Horse != nullptr, HorseSpeed);
+		// Lot V1 : le web divise la vitesse par max(0,5, speedMul) (horse.js:71). Dans le portage, la locomotion n'applique
+		// aucun multiplicateur (speed du profil, équipement, état, boiterie, fatigue : non portés ; SpeedMul de
+		// FStridesHorseProfile n'est lu par aucun pas du cheval) : la vitesse est déjà celle d'un cheval de speedMul 1, et
+		// diviser par le speed du profil sans multiplier la vitesse fausserait le seuil. speedMul effectif = 1, déclaré.
+		constexpr double PortSpeedMul = 1.0;
+		const bool bBoosting = strides::boostButtonLit(bRide && Horse != nullptr, HorseSpeed, PortSpeedMul);
 		bBoostLit = bBoosting;
 		BoostButton->SetBackgroundColor(bBoosting ? FLinearColor(0.672f, 0.402f, 0.069f, 0.88f) : FLinearColor(0.04f, 0.05f, 0.06f, 0.82f));
 		BoostButton->SetRenderOpacity(bExhausted ? 0.55f : 1.f);

@@ -34,6 +34,9 @@
 #include "StridesOracleRuns.h"
 #include "StridesSaveSubsystem.h"
 
+// Lot V1 : tests hors Shipping (les crochets *ForTest qu'ils appellent n'y sont plus compilés).
+#if WITH_DEV_AUTOMATION_TESTS
+
 namespace StridesResultTest
 {
 const TCHAR* TestSlot = TEXT("strides_test_t11");
@@ -394,3 +397,5 @@ bool FStridesCsoResultLayoutTest::RunTest(const FString&)
 	TestTrue(FString::Printf(TEXT("colonnes du tableau à moins de 9 px du navigateur (%.2f px)"), WorstX), WorstX < 9.0);
 	return true;
 }
+
+#endif  // WITH_DEV_AUTOMATION_TESTS

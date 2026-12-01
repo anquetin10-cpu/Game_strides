@@ -24,6 +24,9 @@
 #include "StridesCore/RiderPose.h"
 #include "StridesHorseView.h"
 
+// Lot V1 : outil des tests et des captures (Strides.Parite.RiderOnHorse, -StridesShots=monte-b), absent du Shipping.
+#if WITH_DEV_AUTOMATION_TESTS
+
 class AStridesHorse;
 class UStridesHorseTack;
 class UStridesRiderRig;
@@ -83,3 +86,5 @@ private:
 	double CostMs = 0;
 	strides::tack::Affine ToHolderLast;
 };
+
+#endif  // WITH_DEV_AUTOMATION_TESTS

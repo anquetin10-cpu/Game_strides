@@ -39,6 +39,9 @@
 #include "StridesUnits.h"
 #include "StridesOracleRuns.h"
 
+// Lot V1 : tests hors Shipping (les crochets *ForTest qu'ils appellent n'y sont plus compilés).
+#if WITH_DEV_AUTOMATION_TESTS
+
 namespace StridesRunTest
 {
 // Monde de test autonome (instance de jeu, sous-système de données lu dans Content/Data).
@@ -449,3 +452,5 @@ bool FStridesHudObjectiveLinesTest::RunTest(const FString&)
 	Expect(TEXT("hors épreuve, mission lancée : mission"), AStridesHUD::ObjectiveLines(false, FString(), TEXT("m1"), Mission), TArray<FString>{Mission});
 	return true;
 }
+
+#endif  // WITH_DEV_AUTOMATION_TESTS

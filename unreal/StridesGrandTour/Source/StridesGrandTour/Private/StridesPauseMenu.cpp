@@ -413,7 +413,7 @@ bool UStridesPauseMenu::PressSelected()
 	Refresh();
 	const FString Id = SelectedId;
 	UE_LOG(LogTemp, Display, TEXT("Strides pause : bouton « %s » au clavier / à la manette"), *Id);
-	return ClickForTest(Id);
+	return ClickButton(Id);
 }
 
 void UStridesPauseMenu::RefreshLabels()
@@ -473,7 +473,7 @@ FString UStridesPauseMenu::LineLabel() const { return LineText ? LineText->GetTe
 FString UStridesPauseMenu::AidLabel() const { return AidText ? AidText->GetText().ToString() : FString(); }
 bool UStridesPauseMenu::AidEnabled() const { return AidButton && AidButton->GetIsEnabled(); }
 
-bool UStridesPauseMenu::ClickForTest(const FString& Id)
+bool UStridesPauseMenu::ClickButton(const FString& Id)
 {
 	if (Id == TEXT("pause-line") && LineButton) { OnLine(); return true; }
 	if (Id == TEXT("pause-aid") && AidButton) { if (AidButton->GetIsEnabled()) OnAid(); return true; }

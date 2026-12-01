@@ -33,6 +33,9 @@
 #include "Animation/AnimSequence.h"
 #include "UObject/UObjectGlobals.h"
 
+// Lot V1 : tests hors Shipping (les crochets *ForTest qu'ils appellent n'y sont plus compilés).
+#if WITH_DEV_AUTOMATION_TESTS
+
 namespace StridesHorseViewTest
 {
 struct FTestWorld
@@ -358,3 +361,5 @@ bool FStridesHorseMirrorRetentionTest::RunTest(const FString&)
 		Weak.Num() == 11 && Lost == 0);
 	return true;
 }
+
+#endif  // WITH_DEV_AUTOMATION_TESTS

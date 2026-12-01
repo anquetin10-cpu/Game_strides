@@ -87,8 +87,10 @@ public:
 	FString CardButtonAt(const FVector2D& ViewportPx) const;
 	// Dernière carte dessinée (titre et boutons), pour les tests et le journal.
 	FString LastCardShown;
-	// Toile de dessin hors PostRender (tests : DrawHUD appelé dans un monde de test).
+#if WITH_DEV_AUTOMATION_TESTS
+	// Toile de dessin hors PostRender (tests : DrawHUD appelé dans un monde de test). Absent du Shipping (lot V1).
 	void SetCanvasForTest(class UCanvas* C) { Canvas = C; }
+#endif
 private:
 	// Dessin de base d'AHUD, sans effet sur une toile de test sans FCanvas (DrawHUD appelé hors rendu : la mise en page,
 	// les éléments du téléphone et les textes restent calculés).

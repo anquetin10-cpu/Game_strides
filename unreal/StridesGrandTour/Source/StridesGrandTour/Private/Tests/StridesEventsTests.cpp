@@ -593,6 +593,35 @@ bool FStridesEventsBoostLitTest::RunTest(const FString&)
 		TestTrue(TEXT("fond doré allumé pendant le grand galop"), Lit > 0);
 		TestEqual(TEXT("fond doré = grand galop réel (≥ 10,5 m/s), image par image"), Mismatch, 0);
 	}
+	{
+		// Lot V1 : le web compare vitesse / max(0,5, speedMul) (horse.js:71) ; le portage passe speedMul = 1. Constat moteur :
+		// un cheval de profil speed ≠ 1 (Onyx 1,13, Ulysse 0,98 ; data.js:9-10) engagé (ProfileId, comme une sauvegarde qui
+		// l'aurait) va exactement à la vitesse de Comète : la locomotion du portage n'applique pas le speed du profil, sa
+		// vitesse est donc déjà « normalisée » et speedMul = 1 est la règle du web appliquée à ce cheval-là.
+		TArray<FString> Ids = {TEXT("comete"), TEXT("onyx"), TEXT("ulysse")};
+		TArray<double> Speeds;
+		for (const FString& Id : Ids)
+		{
+			FTestWorld W(*FString::Printf(TEXT("StridesEventsBoostLitMul_%s"), *Id));
+			const UStridesDataSubsystem* Data = W.GI->GetSubsystem<UStridesDataSubsystem>();
+			if (!TestNotNull(TEXT("données"), Data)) return false;
+			const FStridesHorseProfile* Pr = Data->FindHorse(Id);
+			if (!TestNotNull(*FString::Printf(TEXT("profil %s"), *Id), Pr)) return false;
+			FGame G;
+			if (!TestTrue(TEXT("jeu monté"), G.Make(W.World, *Data))) return false;
+			G.Horse->ProfileId = Id;
+			G.Key(TEXT("KeyW"), true);
+			double Max = 0;
+			for (int32 K = 0; K < 150; ++K) { G.Frame(); Max = FMath::Max(Max, G.Horse->CsoState().speed); }
+			G.Key(TEXT("KeyW"), false);
+			Speeds.Add(Max);
+			const FString Msg = FString::Printf(TEXT("cheval %s (speed du profil %.2f) : vitesse max %.4f m/s au joystick à fond"), *Id, Pr->SpeedMul, Max);
+			AddInfo(Msg);
+			UE_LOG(LogTemp, Display, TEXT("Strides.Events.BoostLit : %s"), *Msg);
+		}
+		TestTrue(TEXT("Onyx et Ulysse à la vitesse de Comète (speed du profil non appliqué par le portage : speedMul effectif 1)"),
+			Speeds.Num() == 3 && FMath::IsNearlyEqual(Speeds[1], Speeds[0], 1e-9) && FMath::IsNearlyEqual(Speeds[2], Speeds[0], 1e-9));
+	}
 	return true;
 }
 

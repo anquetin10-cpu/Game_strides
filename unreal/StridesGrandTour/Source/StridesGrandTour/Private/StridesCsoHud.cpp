@@ -551,12 +551,16 @@ const strides::CsoHud* UStridesCsoHud::Source() const
 	return Course.IsValid() && Course->Run() ? &Course->HudModel() : nullptr;
 }
 
+#if WITH_DEV_AUTOMATION_TESTS
 namespace { double GPixelRatioForTest = 0; }
 void UStridesCsoHud::SetPixelRatioForTest(double Ratio) { GPixelRatioForTest = Ratio; }
+#endif
 
 double UStridesCsoHud::PixelRatio()
 {
+#if WITH_DEV_AUTOMATION_TESTS
 	if (GPixelRatioForTest > 0) return GPixelRatioForTest;
+#endif
 #if PLATFORM_IOS
 	// Jalon J5 : sur iOS, la plateforme générique rend 1 ; un px CSS du web = un point d'écran, et le rendu compte
 	// r.MobileContentScaleFactor pixels par point (1,5 dans DefaultDeviceProfiles.ini), borné par le facteur natif de

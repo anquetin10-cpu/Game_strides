@@ -666,7 +666,9 @@ int horseGaitIndex(double speed) {
   return 4;
 }
 
-bool boostButtonLit(bool riding, double horseSpeed) { return riding && horseGaitIndex(horseSpeed) == 4; }
+int horseGait(double speed, double speedMul) { return horseGaitIndex(speed / std::max(0.5, speedMul)); }
+
+bool boostButtonLit(bool riding, double horseSpeed, double speedMul) { return riding && horseGait(horseSpeed, speedMul) == 4; }
 
 void staminaStep(HorseStamina& s, double speed, double dt) {
   // HORSE.gallopDrain = 7, staminaRegen = 9 (config.js) ; GAIT_EDGES.canter = 10,5 (horse/anim.js) ; SPEEDS[3] = 6,5.

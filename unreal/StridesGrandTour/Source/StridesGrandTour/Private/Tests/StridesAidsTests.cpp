@@ -36,6 +36,9 @@
 #include "StridesSaveSubsystem.h"
 #include "StridesTouchControls.h"
 
+// Lot V1 : tests hors Shipping (les crochets *ForTest qu'ils appellent n'y sont plus compilés).
+#if WITH_DEV_AUTOMATION_TESTS
+
 namespace StridesAidsTest
 {
 struct FTestWorld
@@ -329,3 +332,5 @@ bool FStridesCsoAidsTest::RunTest(const FString&)
 	UGameplayStatics::DeleteGameInSlot(TestSlot, 0);
 	return true;
 }
+
+#endif  // WITH_DEV_AUTOMATION_TESTS

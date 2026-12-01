@@ -40,16 +40,19 @@ public:
 	// les captures (pose tactile du web) et les tests.
 	void SetTouchMode(bool bOn) { bTouchSet = true; bTouch = bOn; }
 	bool IsTouchMode() const;
-	// Tests sans joueur : commandes lues (joystick) et cheval monté ou non.
+#if WITH_DEV_AUTOMATION_TESTS
+	// Tests sans joueur : commandes lues (joystick) et cheval monté ou non. Absents du Shipping (lot V1).
 	void SetCommandsForTest(const strides::CsoInput* Commands, bool bRiding) { TestCommands = Commands; bTestRiding = bRiding; }
 	void SetViewCssForTest(const FVector2D& V) { TestView = V; }
-#if WITH_DEV_AUTOMATION_TESTS
 	// Lot T3b (tests sans joueur local) : contrôleur qui reçoit les appuis des boutons (CreateWidget exige sinon un
 	// contrôleur local). Absent du Shipping (lot U1).
 	void SetControllerForTest(class AStridesPlayerController* PC) { Controller = PC; }
 #endif
+#if WITH_DEV_AUTOMATION_TESTS
 	// Jalon J5 : zones sûres forcées en px CSS (gauche, haut, droite, bas), comme celles d'un iPhone à encoche (tests).
+	// Absent du Shipping (lot V1).
 	void SetSafeInsetsForTest(const FMargin& M) { TestSafe = M; }
+#endif
 	// Boîtes en px CSS [x, y, largeur, hauteur] de tous les boutons visibles (tests de mise en page iPhone / iPad).
 	TMap<FString, FVector4> VisibleButtonBoxes() const;
 	// Affichage (tests, captures) : boîte en px CSS [x, y, largeur, hauteur] d'un bouton ou du joystick (« Joystick »,
@@ -74,8 +77,11 @@ public:
 	FLinearColor JumpColor(const FString& Part) const;  // « background », « ring », « sign », « signText », « label »
 	bool JumpGlowShown() const;
 	FVector4 JumpPartBox(const FString& Part) const;    // « ring », « sign », « glow »
-	// Langue du libellé (textes du jeu, strings_cso.json) : celle de l'épreuve ; forcée par les captures et les tests.
+#if WITH_DEV_AUTOMATION_TESTS
+	// Langue du libellé (textes du jeu, strings_cso.json) : celle de l'épreuve ; forcée par les tests. Absent du Shipping
+	// (lot V1).
 	void SetLangForTest(const FString& InLang) { TestLang = InLang; }
+#endif
 
 protected:
 	virtual void NativeOnInitialized() override;

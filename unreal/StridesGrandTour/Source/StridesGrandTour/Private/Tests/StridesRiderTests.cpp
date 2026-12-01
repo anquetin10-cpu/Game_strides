@@ -34,6 +34,9 @@
 #include "StridesHorseMirror.h"
 #include "StridesCore/HorseMirror.h"
 
+// Lot V1 : tests hors Shipping (les crochets *ForTest qu'ils appellent n'y sont plus compilés).
+#if WITH_DEV_AUTOMATION_TESTS
+
 using namespace strides::tack;
 
 namespace StridesRiderTest
@@ -1227,3 +1230,5 @@ bool FStridesHorseScaleTest::RunTest(const FString&)
 	TestEqual(TEXT("échelle du jeu rendue (exacte)"), (double)Mesh->GetRelativeScale3D().X, (double)AStridesHorse::GameMeshScale);
 	return true;
 }
+
+#endif  // WITH_DEV_AUTOMATION_TESTS

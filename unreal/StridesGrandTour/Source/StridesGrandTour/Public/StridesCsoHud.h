@@ -53,8 +53,10 @@ public:
 	void SetCourseViewport(const FVector2D& ViewCss);
 	// Facteur de pixels de la plateforme (pixels physiques par px CSS) : 1 sur un écran de Mac non Retina.
 	static double PixelRatio();
-	// Tests : facteur de pixels imposé (iPhone : 3) ; 0 rend celui de l'écran.
+#if WITH_DEV_AUTOMATION_TESTS
+	// Tests : facteur de pixels imposé (iPhone : 3) ; 0 rend celui de l'écran. Absent du Shipping (lot V1).
 	static void SetPixelRatioForTest(double Ratio);
+#endif
 	// Style du viewport le plus proche (hauteur) dans le relevé du navigateur.
 	static FStridesCsoHudStyle StyleFor(const TSharedPtr<class FJsonObject>& Doc, const FVector2D& ViewCss);
 

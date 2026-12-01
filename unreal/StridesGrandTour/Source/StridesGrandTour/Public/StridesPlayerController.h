@@ -55,7 +55,9 @@ public:
 	void StepCommands(float Dt);
 	// Taille du viewport en px CSS (pixels / facteur de pixels) ; tests sans viewport : SetViewCssForTest.
 	FVector2D ViewCss() const;
-	void SetViewCssForTest(const FVector2D& V) { TestViewCss = V; }
+#if WITH_DEV_AUTOMATION_TESTS
+	void SetViewCssForTest(const FVector2D& V) { TestViewCss = V; }  // absent du Shipping (lot V1)
+#endif
 
 	// Téléphone (phone.js open / close / toggle) : commandes désactivées tant qu'il est ouvert.
 	bool IsPhoneOpen() const { return bPhoneOpen; }

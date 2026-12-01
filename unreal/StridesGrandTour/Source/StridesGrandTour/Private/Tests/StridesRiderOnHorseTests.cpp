@@ -44,6 +44,9 @@
 #include "StridesRiderReplay.h"
 #include "StridesRiderRig.h"
 
+// Lot V1 : tests hors Shipping (les crochets *ForTest qu'ils appellent n'y sont plus compilés).
+#if WITH_DEV_AUTOMATION_TESTS
+
 using namespace strides::rider;
 
 namespace StridesRiderOnHorseTest
@@ -647,3 +650,5 @@ bool FStridesRiderOnHorseTest::RunTest(const FString&)
 	}
 	return true;
 }
+
+#endif  // WITH_DEV_AUTOMATION_TESTS

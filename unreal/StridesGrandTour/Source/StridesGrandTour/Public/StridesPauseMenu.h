@@ -24,8 +24,12 @@ public:
 	FString AidLabel() const;
 	bool AidEnabled() const;
 	// Clic sur un bouton par son identifiant du web (pause-line, pause-aid, resume, title, strides, share) : mêmes
-	// gestionnaires qu'au toucher (tests).
-	bool ClickForTest(const FString& Id);
+	// gestionnaires qu'au toucher ; ClickButton sert au clavier / à la manette (PressSelected), ClickForTest aux tests
+	// (absent du Shipping, lot V1).
+	bool ClickButton(const FString& Id);
+#if WITH_DEV_AUTOMATION_TESTS
+	bool ClickForTest(const FString& Id) { return ClickButton(Id); }
+#endif
 	// Clavier / manette (choix n° 9, 2e correction J1 : la carte Pause piégeait le joueur au clavier) : bouton choisi,
 	// « Reprendre » d'office à l'ouverture ; gauche / droite parcourent les boutons d'action (Écran titre, Découvrir…,
 	// Partager, Reprendre) avec le liseré vert des cartes ; Entrée / E / F / X déclenchent le bouton choisi.
@@ -34,7 +38,9 @@ public:
 	bool PressSelected();
 	// Éléments affichés (« partie=texte »), pour les tests et les captures.
 	TArray<FString> Describe() const;
-	void SetViewCssForTest(const FVector2D& V) { TestView = V; }
+#if WITH_DEV_AUTOMATION_TESTS
+	void SetViewCssForTest(const FVector2D& V) { TestView = V; }  // absent du Shipping (lot V1)
+#endif
 	// Recalcule tout de suite la mise en page (sans attendre l'image suivante).
 	void Refresh();
 
