@@ -1,0 +1,4 @@
+[2026.11.29-21.08.45:469][  0]LogTemp: Display: Strides mesure fenêtre : viewport 1920 x 1080
+[2026.11.29-21.17.37:546][370]LogMetal: Display: Viewport Size Mismatch: Drawable W:1920.000000 H:1080.000000, Viewport W:1920 H:1050
+[2026.11.29-21.17.37:551][370]LogMetal: Display: Viewport Size Mismatch: Drawable W:1920.000000 H:1080.000000, Texture W:1080 H:1080, Viewport W:1920.000000 H:1050.000000, layer frame W:1920.000000, H
+[2026.11.29-21.17.40:754][408]LogTemp: Display: Strides mesure fenêtre : viewport 1920 x 1050

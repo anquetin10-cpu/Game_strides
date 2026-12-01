@@ -1,0 +1,51 @@
+======================================================================
+StridesGrandTour [1267]: 64-bit    Footprint: 6344 MB (16384 bytes per page)
+======================================================================
+
+  Dirty      Clean  Reclaimable    Regions    Category
+    ---        ---          ---        ---    ---
+3823 MB        0 B      2752 KB       2172    app-specific tag 2
+1185 MB        0 B      1408 KB       1956    IOAccelerator (graphics)
+1029 MB        0 B          0 B         23    Owned physical footprint (unmapped) (graphics)
+ 192 MB        0 B          0 B         57    MALLOC_SMALL
+  79 MB        0 B          0 B        637    Owned physical footprint (unmapped)
+  14 MB        0 B          0 B         19    IOSurface
+7438 KB      48 KB          0 B        978    __DATA
+4230 KB        0 B          0 B          1    page table
+1808 KB        0 B          0 B        871    __DATA_DIRTY
+1552 KB        0 B          0 B         14    MALLOC metadata
+1472 KB        0 B       112 KB        101    stack
+1118 KB        0 B          0 B       1015    __AUTH_CONST
+ 864 KB        0 B          0 B         38    untagged (VM_ALLOCATE)
+ 721 KB    4064 KB          0 B       1030    __DATA_CONST
+ 575 KB        0 B          0 B       2536    unused dyld shared cache area
+ 448 KB        0 B          0 B         24    CoreAnimation
+ 352 KB    6800 KB          0 B         29    mapped file
+ 352 KB        0 B          0 B          8    IOAccelerator
+ 325 KB        0 B          0 B        629    __AUTH
+ 256 KB        0 B          0 B          4    CoreUI image data
+ 240 KB        0 B          0 B          1    MALLOC_TINY
+ 128 KB        0 B          0 B          1    Accelerate image backing stores
+ 128 KB        0 B          0 B          2    __TPRO_CONST
+  80 KB        0 B          0 B          3    MALLOC_NANO
+  64 KB        0 B          0 B          4    IOKit
+  48 KB        0 B          0 B          3    CoreGraphics
+  32 KB        0 B          0 B          1    Activity Tracing
+  32 KB        0 B          0 B          3    app-specific tag 1
+  32 KB        0 B          0 B          1    CoreServices
+  16 KB        0 B          0 B          1    MALLOC_LARGE
+  16 KB        0 B          0 B          1    tag 22
+  16 KB        0 B          0 B          1    os_alloc_once
+  16 KB        0 B          0 B          1    Foundation
+  16 KB        0 B          0 B          1    ColorSync
+    0 B      41 MB          0 B       1052    __TEXT
+    0 B      48 KB          0 B         13    __LINKEDIT
+    0 B        0 B          0 B          1    __FONT_DATA
+    0 B        0 B          0 B          1    __CTF
+    ---        ---          ---        ---    ---
+6344 MB      51 MB      4272 KB      13235    TOTAL
+
+Auxiliary data:
+    phys_footprint: 6343 MB
+    phys_footprint_peak: 6380 MB
+

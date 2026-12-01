@@ -1,0 +1,160 @@
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26232.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26232.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 169(WindowServer) Created PreventSystemSleep "com.apple.WindowServer.PUIDS" 00:00:00  id:0x0x700009b4a [Syste
+2026-11-30 01:48:05 +0100 Assertions          	PID 169(WindowServer) Released PreventSystemSleep "com.apple.WindowServer.PUIDS" 00:00:00  id:0x0x700009b4a [Syst
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) TurnedOff PreventUserIdleSystemSleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.co
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) TurnedOff PreventUserIdleSystemSleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.co
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.co
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.con
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26217.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26217.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26215.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26215.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26207.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26207.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26216.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26216.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26218.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26218.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26208.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26208.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26209.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26209.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26210.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26210.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26206.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26206.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26213.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26213.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26214.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26214.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26203.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26203.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.co
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.con
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.co
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.con
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26219.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26219.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26222.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26222.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26221.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26221.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26234.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26234.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26233.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26233.preventuseridlesleep" 03:30
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26220.preventuseridledisplayslee
+2026-11-30 01:48:05 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26220.preventuseridlesleep" 03:30
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26226.preventuseridledisplayslee
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26226.preventuseridlesleep" 03:30
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26225.preventuseridledisplayslee
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26225.preventuseridlesleep" 03:30
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26224.preventuseridledisplayslee
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26224.preventuseridlesleep" 03:30
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26231.preventuseridledisplayslee
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26231.preventuseridlesleep" 03:30
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26223.preventuseridledisplayslee
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26223.preventuseridlesleep" 03:30
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26202.preventuseridledisplayslee
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26202.preventuseridlesleep" 03:30
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26227.preventuseridledisplayslee
+2026-11-30 01:48:06 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26227.preventuseridlesleep" 03:30
+2026-11-30 01:48:07 +0100 Assertions          	PID 169(WindowServer) Created PreventSystemSleep "com.apple.WindowServer.PUIDS" 00:00:00  id:0x0x700009b88 [Syste
+2026-11-30 01:48:09 +0100 Assertions          	PID 169(WindowServer) Released PreventSystemSleep "com.apple.WindowServer.PUIDS" 00:00:01  id:0x0x700009b88 [Syst
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26307.preventuseridlesleep" 00:29
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26307.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 169(WindowServer) Created PreventSystemSleep "com.apple.WindowServer.PUIDS" 00:00:00  id:0x0x700009c67 [Syste
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) TurnedOff PreventUserIdleSystemSleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.co
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) TurnedOff PreventUserIdleSystemSleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.co
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26299.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26299.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26297.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26297.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26295.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26295.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26296.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26296.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26298.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26298.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26292.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26292.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26301.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26301.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26293.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26293.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26286.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26286.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26287.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26287.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26290.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26290.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26288.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26288.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26294.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26294.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 169(WindowServer) Released PreventSystemSleep "com.apple.WindowServer.PUIDS" 00:00:00  id:0x0x700009c67 [Syst
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26300.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26300.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.co
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.con
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.co
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.con
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26310.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26310.preventuseridlesleep" 00:30
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26317.preventuseridledisplayslee
+2026-11-30 02:18:07 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26317.preventuseridlesleep" 00:30
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26311.preventuseridledisplayslee
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26311.preventuseridlesleep" 00:30
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26308.preventuseridledisplayslee
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26308.preventuseridlesleep" 00:30
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26313.preventuseridledisplayslee
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26313.preventuseridlesleep" 00:30
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26309.preventuseridledisplayslee
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26309.preventuseridlesleep" 00:30
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26315.preventuseridledisplayslee
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26315.preventuseridlesleep" 00:30
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26312.preventuseridledisplayslee
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26312.preventuseridlesleep" 00:30
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26305.preventuseridledisplayslee
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26305.preventuseridlesleep" 00:30
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26314.preventuseridledisplayslee
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26314.preventuseridlesleep" 00:30
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26316.preventuseridledisplayslee
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26316.preventuseridlesleep" 00:30
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26306.preventuseridledisplayslee
+2026-11-30 02:18:08 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26306.preventuseridlesleep" 00:30
+2026-11-30 02:18:09 +0100 Assertions          	PID 169(WindowServer) Created PreventSystemSleep "com.apple.WindowServer.PUIDS" 00:00:00  id:0x0x700009ca7 [Syste
+2026-11-30 02:18:11 +0100 Assertions          	PID 169(WindowServer) Released PreventSystemSleep "com.apple.WindowServer.PUIDS" 00:00:01  id:0x0x700009ca7 [Syst
+2026-11-30 02:20:59 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26043.preventuseridledisplayslee
+2026-11-30 02:20:59 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26043.preventuseridlesleep" 06:23
+2026-11-30 02:20:59 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26044.preventuseridledisplayslee
+2026-11-30 02:20:59 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26044.preventuseridlesleep" 06:23
+2026-11-30 02:20:59 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26045.preventuseridledisplayslee
+2026-11-30 02:20:59 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26045.preventuseridlesleep" 06:23
+2026-11-30 02:20:59 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26046.preventuseridledisplayslee
+2026-11-30 02:20:59 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26046.preventuseridlesleep" 06:23
+2026-11-30 02:20:59 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26347.preventuseridledisplayslee
+2026-11-30 02:20:59 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26347.preventuseridlesleep" 00:02
+2026-11-30 02:21:11 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26055.preventuseridledisplayslee
+2026-11-30 02:21:11 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26055.preventuseridlesleep" 06:14
+2026-11-30 02:21:11 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26056.preventuseridledisplayslee
+2026-11-30 02:21:11 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26056.preventuseridlesleep" 06:14
+2026-11-30 02:21:11 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26057.preventuseridledisplayslee
+2026-11-30 02:21:11 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26057.preventuseridlesleep" 06:14
+2026-11-30 02:21:11 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26058.preventuseridledisplayslee
+2026-11-30 02:21:11 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26058.preventuseridlesleep" 06:14
+2026-11-30 02:21:11 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26360.preventuseridledisplayslee
+2026-11-30 02:21:11 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26360.preventuseridlesleep" 00:03
+2026-11-30 02:40:24 +0100 Assertions          	PID 176(coreaudiod) TurnedOff PreventUserIdleSystemSleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.co
+2026-11-30 02:40:37 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26260.preventuseridledisplayslee
+2026-11-30 02:40:37 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26260.preventuseridlesleep" 01:04
+2026-11-30 02:40:37 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26261.preventuseridledisplayslee
+2026-11-30 02:40:37 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26261.preventuseridlesleep" 01:04
+2026-11-30 02:40:37 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.context26262.preventuseridledisplayslee
+2026-11-30 02:40:37 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.context26262.preventuseridlesleep" 01:04
+2026-11-30 02:40:37 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.BuiltInSpeakerDevice.context.preventuse
+2026-11-30 02:40:37 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.BuiltInSpeakerDevice.context.preventuser
+2026-11-30 02:40:37 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleDisplaySleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.co
+2026-11-30 02:40:37 +0100 Assertions          	PID 176(coreaudiod) Released PreventUserIdleSystemSleep "com.apple.audio.506C5396-0000-0000-1423-010380794478.con
+   pid 176(coreaudiod): [0x0011963a00019c6d] 00:22:32 PreventUserIdleSystemSleep named: "com.apple.audio.506C5396-0000-0000-1423-010380794478.context.preventuse

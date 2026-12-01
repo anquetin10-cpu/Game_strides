@@ -1,0 +1,19 @@
+{
+ "passe": "/Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/.ue-cache/travail/livraison/t1/sessions/dev-scenario-r2",
+ "exclusions_s": [],
+ "depuis_s": 120.0,
+ "seuils_iphone13": {
+  "p95_ms": 33.3,
+  "p99_ms": 50.0,
+  "ips_min": 30.0
+ },
+ "arret_seul": false,
+ "plantage_signale": false,
+ "footprint_releves": 32,
+ "footprint_pic_mo": 3537.0,
+ "footprint_debut_mo": 1413.0,
+ "footprint_fin_mo": 3535.0,
+ "duree_releves_s": 1800,
+ "footprint_pente_mo_min": 12.08,
+ "footprint_pic_utile_mo": 3537.0
+}

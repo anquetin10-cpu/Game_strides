@@ -1,0 +1,38 @@
+# Lot M4 (d) et (c) : Automation Strides.Mesure (éditeur -nullrhi), extrait du journal /Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/.ue-cache/journaux/m4-auto-mesure3.log
+[2026.11.29-05.12.16:710][526]LogAutomationController: Display: Test Completed. Result={Success} Name={MemoryProbe} Path={Strides.Mesure.MemoryProbe}
+[2026.11.29-05.12.16:769][529]LogAutomationController: Display: Test Completed. Result={Success} Name={SeaMobility} Path={Strides.Mesure.SeaMobility}
+[2026.11.29-05.12.16:769][529]LogAutomationController: monde de type jeu
+[2026.11.29-05.12.16:769][529]LogAutomationController: mer Static : départ 0.0 cm ; marée 3.33 m → relue 0.0 cm ; marée -3.75 m → relue 0.0 cm
+[2026.11.29-05.12.16:769][529]LogAutomationController: mer Movable : départ 0.0 cm ; marée 3.33 m → relue 333.0 cm ; marée -3.75 m → relue -374.5 cm
+[2026.11.29-05.12.16:811][532]LogAutomationController: Display: Test Completed. Result={Success} Name={TerrainCollisionDiag} Path={Strides.Mesure.TerrainCollisionDiag}
+[2026.11.29-05.12.16:927][535]LogAutomationController: Display: Test Completed. Result={Success} Name={VehicleSens} Path={Strides.Mesure.VehicleSens}
+[2026.11.29-05.12.16:927][535]LogAutomationController: P3008 garée du web : (100.0 ; -169.8), cap 1.571 ; départ (300.0 ; -169.8), pente 0.001
+[2026.11.29-05.12.16:927][535]LogAutomationController: S tenue 6 s : -13.90 m/s, R · 50 km/h · 32 l
+[2026.11.29-05.12.16:927][535]LogAutomationController: après le choc, aucune touche : 3.48 m/s, puis 4.56 m/s à 5 s, maximum 11.35 m/s (41 km/h) en R à 20.0 s, 11.35 m/s à 20 s, R · 41 km/h · 32 l, 128 m vers l'avant, 0 choc(s) ensuite
+# Relevé du véhicule (StridesVehicle.cpp, hors Shipping) pendant Strides.Mesure.VehicleSens
+[2026.11.29-05.12.16:907][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; -1.00), gaz 1.00, frein 0.00, rapport R, vx -0.14 m/s, régime 1721, pente 0.001, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:907][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; -1.00), gaz 1.00, frein 0.00, rapport R, vx -2.68 m/s, régime 1800, pente 0.002, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:907][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; -1.00), gaz 1.00, frein 0.00, rapport R, vx -5.50 m/s, régime 1808, pente 0.001, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:907][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; -1.00), gaz 1.00, frein 0.00, rapport R, vx -8.29 m/s, régime 2703, pente -0.000, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:907][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; -1.00), gaz 1.00, frein 0.00, rapport R, vx -11.05 m/s, régime 3627, pente -0.003, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:907][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; -1.00), gaz 1.00, frein 0.00, rapport R, vx -13.77 m/s, régime 4539, pente -0.002, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:907][533]LogTemp: Display: Strides mesure véhicule : SENS CONTRAIRE AU RAPPORT : p3008, entrée (0.00 ; 0.00), gaz 0.87, frein 0.00, rapport R, vx 3.38 m/s, régime 3485, pente -0.004, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:907][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 3.32 m/s, régime 1104, pente -0.002, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:907][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 3.61 m/s, régime 1199, pente -0.002, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 3.91 m/s, régime 1300, pente -0.003, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 4.24 m/s, régime 1409, pente -0.003, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 4.57 m/s, régime 1520, pente -0.001, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 4.92 m/s, régime 1635, pente 0.000, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 5.27 m/s, régime 1752, pente 0.000, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 5.63 m/s, régime 1872, pente 0.002, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 6.02 m/s, régime 2001, pente -0.001, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 6.45 m/s, régime 2144, pente -0.001, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 6.86 m/s, régime 2286, pente 0.035, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 5.90 m/s, régime 1991, pente 0.109, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 6.14 m/s, régime 2042, pente -0.000, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 6.78 m/s, régime 2233, pente -0.120, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 8.37 m/s, régime 2785, pente 0.006, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 8.87 m/s, régime 2952, pente 0.003, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 9.46 m/s, régime 3146, pente -0.005, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 10.10 m/s, régime 3361, pente -0.000, contacts légers 0, chocs 0
+[2026.11.29-05.12.16:908][533]LogTemp: Display: Strides mesure véhicule : p3008, entrée (0.00 ; 0.00), gaz 0.00, frein 0.00, rapport R, vx 10.72 m/s, régime 3568, pente 0.002, contacts légers 0, chocs 0

@@ -1,0 +1,33 @@
+# Paquet Development builds/cf2 (correction finale 2), partie 1 du 29/11 (heure UTC du journal du jeu) : relevés de la marée
+[2026.11.29-12.54.27:610][ 43]Strides mesure marée : heure du jeu 23.078 h, marée -3.628 m, mer demandée -362.8 cm, mer relue -362.8 cm (monde -362.8 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.54.37:625][425]Strides mesure marée : heure du jeu 23.279 h, marée -3.508 m, mer demandée -350.8 cm, mer relue -350.8 cm (monde -350.8 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.54.47:654][800]Strides mesure marée : heure du jeu 23.480 h, marée -3.337 m, mer demandée -333.7 cm, mer relue -333.7 cm (monde -333.7 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.54.57:675][169]Strides mesure marée : heure du jeu 23.680 h, marée -3.119 m, mer demandée -311.9 cm, mer relue -311.9 cm (monde -311.9 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.55.07:691][544]Strides mesure marée : heure du jeu 23.880 h, marée -2.859 m, mer demandée -285.9 cm, mer relue -285.9 cm (monde -285.9 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.55.17:713][865]Strides mesure marée : heure du jeu 24.081 h, marée -2.559 m, mer demandée -255.9 cm, mer relue -255.9 cm (monde -255.9 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.55.27:712][181]Strides mesure marée : heure du jeu 24.281 h, marée -2.228 m, mer demandée -222.8 cm, mer relue -222.8 cm (monde -222.8 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.55.37:725][556]Strides mesure marée : heure du jeu 24.481 h, marée -1.870 m, mer demandée -187.0 cm, mer relue -187.0 cm (monde -187.0 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.55.47:729][929]Strides mesure marée : heure du jeu 24.681 h, marée -1.492 m, mer demandée -149.2 cm, mer relue -149.2 cm (monde -149.2 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.55.57:749][294]Strides mesure marée : heure du jeu 24.881 h, marée -1.100 m, mer demandée -110.0 cm, mer relue -110.0 cm (monde -110.0 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.56.07:764][667]Strides mesure marée : heure du jeu 25.082 h, marée -0.700 m, mer demandée -70.0 cm, mer relue -70.0 cm (monde -70.0 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.56.17:831][989]Strides mesure marée : heure du jeu 25.283 h, marée -0.298 m, mer demandée -29.8 cm, mer relue -29.8 cm (monde -29.8 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.56.27:848][325]Strides mesure marée : heure du jeu 25.483 h, marée 0.098 m, mer demandée 9.8 cm, mer relue 9.8 cm (monde 9.8 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.56.37:865][695]Strides mesure marée : heure du jeu 25.684 h, marée 0.483 m, mer demandée 48.3 cm, mer relue 48.3 cm (monde 48.3 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.56.47:867][ 64]Strides mesure marée : heure du jeu 25.884 h, marée 0.852 m, mer demandée 85.2 cm, mer relue 85.2 cm (monde 85.2 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.56.57:883][405]Strides mesure marée : heure du jeu 26.084 h, marée 1.202 m, mer demandée 120.2 cm, mer relue 120.2 cm (monde 120.2 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.57.07:891][750]Strides mesure marée : heure du jeu 26.284 h, marée 1.529 m, mer demandée 152.9 cm, mer relue 152.9 cm (monde 152.9 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.57.17:965][ 59]Strides mesure marée : heure du jeu 26.486 h, marée 1.832 m, mer demandée 183.2 cm, mer relue 183.2 cm (monde 183.2 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.57.27:972][349]Strides mesure marée : heure du jeu 26.686 h, marée 2.104 m, mer demandée 210.4 cm, mer relue 210.4 cm (monde 210.4 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.57.37:972][670]Strides mesure marée : heure du jeu 26.886 h, marée 2.347 m, mer demandée 234.7 cm, mer relue 234.7 cm (monde 234.7 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.57.47:979][ 15]Strides mesure marée : heure du jeu 27.086 h, marée 2.561 m, mer demandée 256.1 cm, mer relue 256.1 cm (monde 256.1 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.57.57:980][337]Strides mesure marée : heure du jeu 27.286 h, marée 2.745 m, mer demandée 274.5 cm, mer relue 274.5 cm (monde 274.5 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.58.08:040][690]Strides mesure marée : heure du jeu 27.487 h, marée 2.901 m, mer demandée 290.1 cm, mer relue 290.1 cm (monde 290.1 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.58.18:065][ 27]Strides mesure marée : heure du jeu 27.688 h, marée 3.027 m, mer demandée 302.7 cm, mer relue 302.7 cm (monde 302.7 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.58.28:083][335]Strides mesure marée : heure du jeu 27.888 h, marée 3.127 m, mer demandée 312.7 cm, mer relue 312.7 cm (monde 312.7 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.58.38:108][677]Strides mesure marée : heure du jeu 28.089 h, marée 3.202 m, mer demandée 320.2 cm, mer relue 320.2 cm (monde 320.2 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.58.48:140][ 45]Strides mesure marée : heure du jeu 28.289 h, marée 3.252 m, mer demandée 325.2 cm, mer relue 325.2 cm (monde 325.2 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.58.58:149][402]Strides mesure marée : heure du jeu 28.489 h, marée 3.280 m, mer demandée 328.0 cm, mer relue 328.0 cm (monde 328.0 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.59.08:158][753]Strides mesure marée : heure du jeu 28.690 h, marée 3.286 m, mer demandée 328.6 cm, mer relue 328.6 cm (monde 328.6 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.59.18:168][998]Strides mesure marée : heure du jeu 28.890 h, marée 3.273 m, mer demandée 327.3 cm, mer relue 327.3 cm (monde 327.3 cm), écart 0.0 cm, mobilité Movable, monde jeu
+[2026.11.29-12.59.28:177][305]Strides mesure marée : heure du jeu 29.090 h, marée 3.240 m, mer demandée 324.0 cm, mer relue 324.0 cm (monde 324.0 cm), écart 0.0 cm, mobilité Movable, monde jeu
+# avertissements « has to be 'Movable' » dans ce journal : 1

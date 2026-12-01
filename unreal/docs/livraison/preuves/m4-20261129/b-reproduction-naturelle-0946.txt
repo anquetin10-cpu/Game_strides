@@ -1,0 +1,62 @@
+# Lot M4 (b) : reproduction naturelle du 29/11, paquet Development m4 plein écran (open), aucune entrée, aucune action sur la fenêtre
+09:43:15 pid 26342, swap total = 9216,00M  used = 8135,06M  free = 1080,94M  (encrypted)
+09:43:50 t=30 s, fenêtre 73657, mismatch au journal : 0
+09:44:26 t=60 s, fenêtre 73657, mismatch au journal : 0
+09:45:01 t=90 s, fenêtre 73657, mismatch au journal : 0
+09:45:36 t=120 s, fenêtre 73657, mismatch au journal : 0
+09:46:12 t=150 s, fenêtre 73657, mismatch au journal : 318
+09:46:46 t=180 s, fenêtre 73657, mismatch au journal : 318
+09:47:22 t=210 s, fenêtre 73657, mismatch au journal : 318
+09:47:56 t=240 s, fenêtre 73657, mismatch au journal : 318
+09:48:32 t=270 s, fenêtre 73657, mismatch au journal : 318
+09:49:07 t=300 s, fenêtre 73657, mismatch au journal : 318
+09:49:42 t=330 s, fenêtre 73657, mismatch au journal : 318
+09:50:17 t=360 s, fenêtre 73657, mismatch au journal : 318
+09:50:51 t=390 s, fenêtre 73657, mismatch au journal : 318
+09:51:26 t=420 s, fenêtre 73657, mismatch au journal : 318
+09:51:48 fin ecran-0946 ; lignes pmset :       89
+== pmset (WindowServer PUIDS)
+2026-11-29 09:46:01 +0100 Assertions          	PID 169(WindowServer) Created PreventSystemSleep "com.apple.WindowServer.PUIDS" 00:00:00  id:
+2026-11-29 09:46:02 +0100 Assertions          	PID 169(WindowServer) Released PreventSystemSleep "com.apple.WindowServer.PUIDS" 00:00:00  id
+2026-11-29 09:46:04 +0100 Assertions          	PID 169(WindowServer) Created PreventSystemSleep "com.apple.WindowServer.PUIDS" 00:00:00  id:
+2026-11-29 09:46:06 +0100 Assertions          	PID 169(WindowServer) Released PreventSystemSleep "com.apple.WindowServer.PUIDS" 00:00:01  id
+== journal du jeu (UTC)
+[2026.11.29-08.43.54:584][  0]LogTemp: Display: Strides mesure fenêtre : viewport 1920 x 1080
+[2026.11.29-08.46.06:216][525]LogTemp: Display: Strides mesure fenêtre : viewport 1920 x 1050
+mismatch : 318 lignes, de 2026.11.29-08.46.02:549 à 2026.11.29-08.46.06:159
+[2026.11.29-08.46.02:549][474]LogMetal: Display: Viewport Size Mismatch: Drawable W:1920.000000 H:1080.000000, Viewport W:1920 H:1050
+[2026.11.29-08.46.02:551][474]LogMetal: Display: Viewport Size Mismatch: Drawable W:1920.000000 H:1080.000000, Texture W:1080 H:1080, Viewport W:1920.000000 H:1050.000000, layer frame W:1920.000000, H:1080.000000
+== sonde M1 : temps d'image par 15 s
+t=32.4 s : viewport 1920 x 1080
+t=164.1 s : viewport 1920 x 1050
+   30-45    s :  33.1 i/s, image   33.5 ms (max  419.0), jeu   0.5, rendu  28.9, GPU  28.4 ms
+   45-60    s :  36.0 i/s, image   28.4 ms (max   34.2), jeu   0.5, rendu  28.4, GPU  28.0 ms
+   60-75    s :  36.9 i/s, image   27.6 ms (max   36.3), jeu   0.5, rendu  27.7, GPU  27.2 ms
+   75-90    s :  37.0 i/s, image   27.3 ms (max   29.5), jeu   0.5, rendu  27.4, GPU  26.9 ms
+   90-105   s :  37.0 i/s, image   27.6 ms (max   71.5), jeu   0.6, rendu  27.5, GPU  27.1 ms
+  105-120   s :  36.0 i/s, image   27.9 ms (max   29.9), jeu   0.5, rendu  28.1, GPU  27.5 ms
+  120-135   s :  35.4 i/s, image   28.6 ms (max   40.5), jeu   0.5, rendu  28.6, GPU  28.2 ms
+  135-150   s :  35.0 i/s, image   29.1 ms (max   39.4), jeu   0.5, rendu  29.1, GPU  28.8 ms
+  150-165   s :  29.9 i/s, image  125.2 ms (max 1292.0), jeu   0.8, rendu 181.5, GPU  52.3 ms
+  165-180   s :   3.1 i/s, image  577.9 ms (max 1038.7), jeu   1.7, rendu 203.4, GPU  37.1 ms
+  180-195   s :   2.4 i/s, image  471.7 ms (max 1059.8), jeu   1.2, rendu  31.0, GPU  35.5 ms
+  195-210   s :   2.2 i/s, image  496.2 ms (max 1038.6), jeu   1.2, rendu  30.8, GPU  32.5 ms
+  210-225   s :   2.1 i/s, image  508.7 ms (max 1045.0), jeu   1.9, rendu  32.0, GPU  32.4 ms
+  225-240   s :   2.1 i/s, image  520.9 ms (max 1053.8), jeu   1.1, rendu  32.2, GPU  32.5 ms
+  240-255   s :   2.1 i/s, image  509.2 ms (max 1041.1), jeu   1.3, rendu  32.8, GPU  34.1 ms
+  255-270   s :   2.1 i/s, image  517.0 ms (max 1041.0), jeu   1.2, rendu  31.2, GPU  34.2 ms
+  270-285   s :   2.1 i/s, image  522.1 ms (max 1052.4), jeu   2.7, rendu  34.4, GPU  34.9 ms
+  285-300   s :   2.0 i/s, image  533.3 ms (max 1041.5), jeu   1.1, rendu  35.3, GPU  36.6 ms
+  300-315   s :   2.1 i/s, image  522.0 ms (max 1043.6), jeu   1.2, rendu  36.2, GPU  36.9 ms
+  315-330   s :   2.0 i/s, image  533.3 ms (max 1050.8), jeu   1.2, rendu  34.4, GPU  37.3 ms
+  330-345   s :   2.0 i/s, image  533.6 ms (max 1038.4), jeu   1.9, rendu  34.4, GPU  36.3 ms
+  345-360   s :   2.0 i/s, image  533.1 ms (max 1039.2), jeu   1.6, rendu  35.3, GPU  35.8 ms
+  360-375   s :   2.0 i/s, image  533.7 ms (max 1043.2), jeu   1.4, rendu  35.6, GPU  37.9 ms
+  375-390   s :   2.0 i/s, image  533.0 ms (max 1036.8), jeu   1.4, rendu  34.5, GPU  36.1 ms
+  390-405   s :   2.0 i/s, image  533.3 ms (max 1037.7), jeu   1.9, rendu  33.1, GPU  35.5 ms
+  405-420   s :   2.0 i/s, image  533.3 ms (max 1044.0), jeu   1.1, rendu  33.2, GPU  35.2 ms
+  420-435   s :   2.0 i/s, image  534.5 ms (max 1070.1), jeu   1.4, rendu  35.0, GPU  35.5 ms
+  435-450   s :   2.0 i/s, image  533.3 ms (max 1036.8), jeu   1.2, rendu  35.0, GPU  35.5 ms
+  450-465   s :   2.0 i/s, image  533.3 ms (max 1037.5), jeu   1.9, rendu  33.7, GPU  34.8 ms
+  465-480   s :   2.0 i/s, image  533.3 ms (max 1037.6), jeu   1.2, rendu  35.0, GPU  34.6 ms
+  480-495   s :   2.0 i/s, image  533.8 ms (max 1041.9), jeu   1.3, rendu  37.6, GPU  36.0 ms

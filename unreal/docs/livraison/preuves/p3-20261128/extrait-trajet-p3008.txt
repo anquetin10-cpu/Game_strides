@@ -1,0 +1,42 @@
+# Extrait du journal brut du paquet Development j4d (57a2aab4), relance 1 du 28/11 (heures UTC du moteur).
+# Source non versionnée : .ue-cache/travail/livraison/preuves/p2-20261128/journal-jeu-relance1.log (numéros de ligne en tête).
+# Trajet en P3008 conduit par l'agent (entrées injectées au seul processus du jeu).
+20773:[2026.11.28-12.40.49:544][877]Strides véhicule : au volant (p3008) en (100.0 ; -169.8)
+20776:[2026.11.28-12.40.49:545][877]Strides vie ambiante : joueur (100 ; -170), voiture la plus proche 123 m à 14.7 m/s, 3 voiture(s) affichée(s), passant le plus proche 25 m, 2 passant(s) à moins de 80 m
+20938:[2026.11.28-12.40.54:551][ 38]Strides vie ambiante : joueur (100 ; -170), voiture la plus proche 59 m à 18.0 m/s, 3 voiture(s) affichée(s), passant le plus proche 19 m, 2 passant(s) à moins de 80 m
+21101:[2026.11.28-12.40.59:563][199]Strides vie ambiante : joueur (100 ; -170), voiture la plus proche 80 m à 18.0 m/s, 4 voiture(s) affichée(s), passant le plus proche 13 m, 2 passant(s) à moins de 80 m
+21267:[2026.11.28-12.41.04:593][364]Strides vie ambiante : joueur (100 ; -170), voiture la plus proche 158 m à 18.0 m/s, 7 voiture(s) affichée(s), passant le plus proche 8 m, 2 passant(s) à moins de 80 m
+21433:[2026.11.28-12.41.09:597][528]Strides vie ambiante : joueur (110 ; -170), voiture la plus proche 177 m à 17.1 m/s, 7 voiture(s) affichée(s), passant le plus proche 12 m, 2 passant(s) à moins de 80 m
+21594:[2026.11.28-12.41.14:622][688]Strides vie ambiante : joueur (180 ; -170), voiture la plus proche 50 m à 17.1 m/s, 6 voiture(s) affichée(s), passant le plus proche 75 m, 1 passant(s) à moins de 80 m
+21749:[2026.11.28-12.41.19:630][842]Strides vie ambiante : joueur (208 ; -170), voiture la plus proche 105 m à 17.1 m/s, 5 voiture(s) affichée(s), passant le plus proche 98 m, 0 passant(s) à moins de 80 m
+21909:[2026.11.28-12.41.24:631][  0]Strides vie ambiante : joueur (244 ; -170), voiture la plus proche 218 m à 17.1 m/s, 5 voiture(s) affichée(s), passant le plus proche 128 m, 0 passant(s) à moins de 80 m
+22070:[2026.11.28-12.41.29:641][160]Strides vie ambiante : joueur (301 ; -170), voiture la plus proche 173 m à 18.0 m/s, 2 voiture(s) affichée(s), passant le plus proche 139 m, 0 passant(s) à moins de 80 m
+22237:[2026.11.28-12.41.34:669][325]Strides vie ambiante : joueur (377 ; -170), voiture la plus proche 46 m à 18.0 m/s, 2 voiture(s) affichée(s), passant le plus proche 90 m, 0 passant(s) à moins de 80 m
+22408:[2026.11.28-12.41.39:691][495]Strides vie ambiante : joueur (470 ; -170), voiture la plus proche 183 m à 18.0 m/s, 1 voiture(s) affichée(s), passant le plus proche 95 m, 0 passant(s) à moins de 80 m
+22592:[2026.11.28-12.41.44:706][678]Strides vie ambiante : joueur (559 ; -170), voiture la plus proche 340 m à 17.1 m/s, 0 voiture(s) affichée(s), passant le plus proche 159 m, 0 passant(s) à moins de 80 m
+22779:[2026.11.28-12.41.49:728][863]Strides vie ambiante : joueur (560 ; -170), voiture la plus proche 414 m à 20.4 m/s, 0 voiture(s) affichée(s), passant le plus proche 158 m, 0 passant(s) à moins de 80 m
+22965:[2026.11.28-12.41.54:747][ 48]Strides vie ambiante : joueur (560 ; -170), voiture la plus proche 498 m à 20.4 m/s, 0 voiture(s) affichée(s), passant le plus proche 156 m, 0 passant(s) à moins de 80 m
+23148:[2026.11.28-12.41.59:766][229]Strides vie ambiante : joueur (560 ; -170), voiture la plus proche 587 m à 19.9 m/s, 0 voiture(s) affichée(s), passant le plus proche 154 m, 0 passant(s) à moins de 80 m
+23333:[2026.11.28-12.42.04:782][413]Strides vie ambiante : joueur (559 ; -170), voiture la plus proche 610 m à 7.8 m/s, 0 voiture(s) affichée(s), passant le plus proche 151 m, 0 passant(s) à moins de 80 m
+23518:[2026.11.28-12.42.09:784][596]Strides vie ambiante : joueur (511 ; -170), voiture la plus proche 504 m à 20.4 m/s, 0 voiture(s) affichée(s), passant le plus proche 105 m, 0 passant(s) à moins de 80 m
+23699:[2026.11.28-12.42.14:809][776]Strides vie ambiante : joueur (440 ; -170), voiture la plus proche 362 m à 20.4 m/s, 0 voiture(s) affichée(s), passant le plus proche 51 m, 1 passant(s) à moins de 80 m
+23873:[2026.11.28-12.42.19:837][949]Strides vie ambiante : joueur (383 ; -170), voiture la plus proche 267 m à 20.4 m/s, 1 voiture(s) affichée(s), passant le plus proche 54 m, 1 passant(s) à moins de 80 m
+24049:[2026.11.28-12.42.24:855][123]Strides vie ambiante : joueur (366 ; -170), voiture la plus proche 274 m à 13.2 m/s, 1 voiture(s) affichée(s), passant le plus proche 63 m, 1 passant(s) à moins de 80 m
+24223:[2026.11.28-12.42.29:869][296]Strides vie ambiante : joueur (354 ; -170), voiture la plus proche 261 m à 11.2 m/s, 1 voiture(s) affichée(s), passant le plus proche 72 m, 1 passant(s) à moins de 80 m
+24397:[2026.11.28-12.42.34:870][468]Strides vie ambiante : joueur (344 ; -170), voiture la plus proche 248 m à 20.4 m/s, 1 voiture(s) affichée(s), passant le plus proche 83 m, 0 passant(s) à moins de 80 m
+24567:[2026.11.28-12.42.39:886][637]Strides vie ambiante : joueur (341 ; -170), voiture la plus proche 260 m à 12.6 m/s, 4 voiture(s) affichée(s), passant le plus proche 89 m, 0 passant(s) à moins de 80 m
+24740:[2026.11.28-12.42.44:898][809]Strides vie ambiante : joueur (341 ; -170), voiture la plus proche 198 m à 17.1 m/s, 3 voiture(s) affichée(s), passant le plus proche 92 m, 0 passant(s) à moins de 80 m
+24914:[2026.11.28-12.42.49:917][981]Strides vie ambiante : joueur (341 ; -170), voiture la plus proche 118 m à 17.1 m/s, 3 voiture(s) affichée(s), passant le plus proche 95 m, 0 passant(s) à moins de 80 m
+25087:[2026.11.28-12.42.54:941][153]Strides vie ambiante : joueur (341 ; -170), voiture la plus proche 55 m à 17.1 m/s, 3 voiture(s) affichée(s), passant le plus proche 98 m, 0 passant(s) à moins de 80 m
+25258:[2026.11.28-12.42.59:963][322]Strides vie ambiante : joueur (341 ; -170), voiture la plus proche 79 m à 17.1 m/s, 3 voiture(s) affichée(s), passant le plus proche 102 m, 0 passant(s) à moins de 80 m
+25431:[2026.11.28-12.43.04:967][494]Strides vie ambiante : joueur (341 ; -170), voiture la plus proche 153 m à 17.1 m/s, 5 voiture(s) affichée(s), passant le plus proche 105 m, 0 passant(s) à moins de 80 m
+25605:[2026.11.28-12.43.09:972][666]Strides vie ambiante : joueur (341 ; -170), voiture la plus proche 210 m à 3.5 m/s, 5 voiture(s) affichée(s), passant le plus proche 109 m, 0 passant(s) à moins de 80 m
+25778:[2026.11.28-12.43.14:983][838]Strides vie ambiante : joueur (341 ; -170), voiture la plus proche 135 m à 18.0 m/s, 5 voiture(s) affichée(s), passant le plus proche 113 m, 0 passant(s) à moins de 80 m
+25818:[2026.11.28-12.43.16:237][878]Strides véhicule : descendu (p3008) en (340.9 ; -171.5)
+25950:[2026.11.28-12.43.19:991][  8]Strides vie ambiante : joueur (341 ; -172), voiture la plus proche 65 m à 18.0 m/s, 5 voiture(s) affichée(s), passant le plus proche 110 m, 0 passant(s) à moins de 80 m
+26127:[2026.11.28-12.43.24:996][183]Strides vie ambiante : joueur (341 ; -172), voiture la plus proche 49 m à 17.1 m/s, 5 voiture(s) affichée(s), passant le plus proche 106 m, 0 passant(s) à moins de 80 m
+26323:[2026.11.28-12.43.31:159][235]Strides véhicule : au volant (p3008) en (340.6 ; -169.8)
+26331:[2026.11.28-12.43.35:273][241]Strides vie ambiante : joueur (341 ; -170), voiture la plus proche 63 m à 17.1 m/s, 5 voiture(s) affichée(s), passant le plus proche 106 m, 0 passant(s) à moins de 80 m
+26352:[2026.11.28-12.43.48:800][260]Strides vie ambiante : joueur (341 ; -170), voiture la plus proche 73 m à 17.1 m/s, 5 voiture(s) affichée(s), passant le plus proche 105 m, 0 passant(s) à moins de 80 m
+26375:[2026.11.28-12.44.01:755][282]Strides vie ambiante : joueur (341 ; -170), voiture la plus proche 85 m à 17.1 m/s, 5 voiture(s) affichée(s), passant le plus proche 105 m, 0 passant(s) à moins de 80 m
+26400:[2026.11.28-12.44.14:644][306]Strides vie ambiante : joueur (341 ; -170), voiture la plus proche 99 m à 17.1 m/s, 4 voiture(s) affichée(s), passant le plus proche 104 m, 0 passant(s) à moins de 80 m

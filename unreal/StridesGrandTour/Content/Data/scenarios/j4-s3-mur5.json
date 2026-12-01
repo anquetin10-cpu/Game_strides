@@ -1,0 +1,17 @@
+{"schema": "strides.scenario/1",
+ "id": "j4-s3-mur5",
+ "doc": "Lot S3 (semaine 2) : reproduction du P1 de l'étape P « arrêté contre le mur 5 » (refus 5, sens -1, relevé à 11:55:00, cheval resté en (319 ; -223) environ 70 s). Départ du Prix STRIDES comme j4-p1-6b (E, présentation, Entrée en piste) ; gauche puis cadence au clavier, ligne de départ franchie (obstacle attendu : 1), puis droite : le cheval aborde par le sud, presque parallèlement, l'extrémité du mur 5 côté réception (sens -1). Entrées préparées dans le cœur (s3/trajet). Rien n'est touché jusqu'à l'image 1000 (mesure : reste-t-il contre l'obstacle ?), puis gauche 10 s, recul, gauche 10 s, avant 2 s, comme j4-p1-6b.",
+ "recordedBy": "écrit à la main (lot S3), préparé par simulation du cœur",
+ "seed": 20261130, "dt": 0.033333333333333333, "maxFrames": 2100, "stop": "frames", "endWait": 0,
+ "start": {"kind": "pole-post", "x": 330, "z": -187, "h": 3.1415926535897931},
+ "tolerance": {"pos": 0.05, "heading": 0.01, "speed": 0.05},
+ "inputs": [
+  [5, "KeyE", 1], [6, "KeyE", 0],
+  [35, "Enter", 1], [36, "Enter", 0],
+  [36, "KeyA", 1], [39, "KeyW", 1], [81, "KeyA", 0], [144, "KeyW", 0],
+  [241, "KeyD", 1], [286, "KeyD", 0],
+  [1000, "KeyA", 1], [1300, "KeyA", 0],
+  [1500, "KeyS", 1], [1650, "KeyS", 0],
+  [1650, "KeyA", 1], [1950, "KeyA", 0],
+  [1960, "KeyW", 1], [2020, "KeyW", 0]
+ ]}

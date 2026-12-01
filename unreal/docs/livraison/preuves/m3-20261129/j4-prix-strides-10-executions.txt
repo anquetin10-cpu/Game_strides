@@ -1,0 +1,11 @@
+exécution 2 contre 1 : IDENTIQUE ; écart physique max x 0 m, z 0 m, cap 0 rad, vitesse 0 m/s ; journal : identique image par image ; pas du moteur [0.033333]
+exécution 3 contre 1 : IDENTIQUE ; écart physique max x 0 m, z 0 m, cap 0 rad, vitesse 0 m/s ; journal : identique image par image ; pas du moteur [0.033333]
+exécution 4 contre 1 : IDENTIQUE ; écart physique max x 0 m, z 0 m, cap 0 rad, vitesse 0 m/s ; journal : identique image par image ; pas du moteur [0.033333]
+exécution 5 contre 1 : IDENTIQUE ; écart physique max x 0 m, z 0 m, cap 0 rad, vitesse 0 m/s ; journal : identique image par image ; pas du moteur [0.033333]
+exécution 6 contre 1 : IDENTIQUE ; écart physique max x 0 m, z 0 m, cap 0 rad, vitesse 0 m/s ; journal : identique image par image ; pas du moteur [0.033333]
+exécution 7 contre 1 : IDENTIQUE ; écart physique max x 0 m, z 0 m, cap 0 rad, vitesse 0 m/s ; journal : identique image par image ; pas du moteur [0.033333]
+exécution 8 contre 1 : IDENTIQUE ; écart physique max x 0 m, z 0 m, cap 0 rad, vitesse 0 m/s ; journal : identique image par image ; pas du moteur [0.033333]
+exécution 9 contre 1 : IDENTIQUE ; écart physique max x 0 m, z 0 m, cap 0 rad, vitesse 0 m/s ; journal : identique image par image ; pas du moteur [0.033333]
+exécution 10 contre 1 : IDENTIQUE ; écart physique max x 0 m, z 0 m, cap 0 rad, vitesse 0 m/s ; journal : identique image par image ; pas du moteur [0.033333]
+référence 1 : arrivée True, éliminé False, 16 point(s), 0 refus, chrono 55133 ms, bilan « 15e place », récompense « hors dotation », record True, 2049 images
+10 exécutions, 0 différente(s) de la référence

@@ -1,0 +1,128 @@
+# Lot M2 — relevé brut (extraits des journaux, 29/11/2026, HEAD 6776770f). Journaux complets : .ue-cache/journaux/m2-ios-*.log
+
+## Outils
+Xcode 26.6
+Build version 17F113
+SDK iphoneos 26.5, iphonesimulator 26.5
+UE 5 8 4 58902052
+Apple_SDK.json (UE) :
+		"MainVersion": "26.1.1",
+		"MinVersion": "15.2.0",
+		"MaxVersion": "27.9.0",
+identités de signature :      0 valid identities found
+appareils : No devices found.
+
+## 1. BuildCookRun -build -cook -package (m2-ios-dev-bcr.log)
+  Using Clang archiver (/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/libtool)
+  Using Clang compiler 21.1.6 (/Applications/Xcode.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang++)
+[118/121] Link [arm64] StridesGrandTour
+/Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/unreal/StridesGrandTour/Intermediate/ProjectFilesIOS/StridesGrandTour (IOS).xcodeproj: error: Signing for "StridesGrandTour" requires a development team. Select a development 
+AutomationTool exiting with ExitCode=6 (6)
+Compiling with IOS SDK 26.5, minimum Target OS version 16.0
+Result: Failed (OtherCompilationError)
+Took 680,17s to run dotnet, ExitCode=6
+
+## 2. Cuisson IOS (m2-ios-dev-cook.log)
+LogZenServiceInstance: Display: Waiting for ZenServer to be ready...
+LogInit: Display: Success - 0 error(s), 0 warning(s)
+Execution of commandlet took:  59m 41s (3581.16 seconds), PeakPhysMemoryMB=4064 MB, PeakVirtMemoryMB=433911 MB
+Took 3 812,20s to run UnrealEditor-Cmd, ExitCode=0
+Cook command time: 3812.36 s
+Stage Failed. Missing receipt '/Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/unreal/StridesGrandTour/Binaries/IOS/StridesGrandTour.target'. Check that this targe
+AutomationTool exiting with ExitCode=103 (Error_MissingExecutable)
+
+## 3. UBT sans finalisation Xcode (UE_BUILD_FROM_XCODE=1)
+Compiling with IOS SDK 26.5, minimum Target OS version 16.0
+Result: Succeeded
+Total execution time: 608.87 seconds
+Compiling with IOS SDK 26.5, minimum Target OS version 16.0
+Result: Succeeded
+Total execution time: 552.70 seconds
+
+## 4. Mise en scène et .app non signés
+Stage command time: 122.59 s
+********** STAGE COMMAND COMPLETED **********
+.ue-cache/journaux/m2-ios-Shipping-xcode.log:** BUILD SUCCEEDED **
+.ue-cache/journaux/m2-ios-dev-xcode.log:** BUILD SUCCEEDED **
+### StridesGrandTour.app
+StridesGrandTour.app: code object is not signed at all
+taille (du -sk) : 522268 Ko ; cookeddata 127952 Ko
+exécutable StridesGrandTour : 394223392 octets ; architecture: arm64 ;  minos 16.0 
+  "CFBundleDisplayName" => "Equestrian Tour"
+  "CFBundleIdentifier" => "com.strides.equestriantour"
+  "CFBundleName" => "StridesGrandTour"
+  "CFBundleShortVersionString" => "1.0.0"
+  "CFBundleVersion" => "58902052.0.8"
+  "ITSAppUsesNonExemptEncryption" => false
+  "MinimumOSVersion" => "16.0"
+  "UIFileSharingEnabled" => false
+  "UIInterfaceOrientation" => "UIInterfaceOrientationLandscapeLeft"
+  "UIRequiresFullScreen" => true
+    0 => "UIInterfaceOrientationLandscapeLeft"
+    1 => "UIInterfaceOrientationLandscapeRight"
+UIDeviceFamily [1,2]
+Frameworks : MarketplaceKitWrapper.framework 
+pixelstreaming (strings -a, casse ignorée) : 0
+### StridesGrandTour-IOS-Shipping.app
+StridesGrandTour-IOS-Shipping.app: code object is not signed at all
+taille (du -sk) : 375128 Ko ; cookeddata 127756 Ko
+exécutable StridesGrandTour-IOS-Shipping : 236651384 octets ; architecture: arm64 ;  minos 16.0 
+  "CFBundleDisplayName" => "Equestrian Tour"
+  "CFBundleIdentifier" => "com.strides.equestriantour"
+  "CFBundleName" => "StridesGrandTour-IOS-Shipping"
+  "CFBundleShortVersionString" => "1.0.0"
+  "CFBundleVersion" => "58902052.0.10"
+  "ITSAppUsesNonExemptEncryption" => false
+  "MinimumOSVersion" => "16.0"
+  "UIFileSharingEnabled" => false
+  "UIInterfaceOrientation" => "UIInterfaceOrientationLandscapeLeft"
+  "UIRequiresFullScreen" => true
+    0 => "UIInterfaceOrientationLandscapeLeft"
+    1 => "UIInterfaceOrientationLandscapeRight"
+UIDeviceFamily [1,2]
+Frameworks : MarketplaceKitWrapper.framework 
+pixelstreaming (strings -a, casse ignorée) : 0
+
+Exécutables sans symboles (xcrun strip -S -x, mesure seulement) :
+StridesGrandTour 223768488 octets
+StridesGrandTour-IOS-Shipping 142082760 octets
+
+## 5. Outils de dev absents du Shipping iOS (check-shipping-tools.py <Shipping .app> <Development .app>)
+'StridesShotsDir'                Shipping : absente ; Development : utf-16-le
+'StridesShots='                  Shipping : absente ; Development : utf-16-le
+'StridesPerfSansCapture'         Shipping : absente ; Development : utf-16-le
+'StridesPerfWarm'                Shipping : absente ; Development : utf-16-le
+'StridesMontePoses'              Shipping : absente ; Development : utf-16-le
+'StridesHorseView='              Shipping : absente ; Development : utf-16-le
+'StridesHorseScale='             Shipping : absente ; Development : utf-16-le
+'StridesMonte='                  Shipping : absente ; Development : utf-16-le
+'StridesRider='                  Shipping : absente ; Development : utf-16-le
+'StridesTack='                   Shipping : absente ; Development : utf-16-le
+'StridesAnimLog='                Shipping : absente ; Development : utf-16-le
+'StridesPieds='                  Shipping : absente ; Development : utf-16-le
+'StridesBassin='                 Shipping : absente ; Development : utf-16-le
+'Démo parcours'                  Shipping : absente ; Development : absente
+'DÉMONSTRATION AUTOMATIQUE'      Shipping : absente ; Development : utf-16-le
+'F5 sauvegarder'                 Shipping : absente ; Development : utf-16-le
+'Strides souris'                 Shipping : absente ; Development : utf-16-le
+'\x00SAUVER\x00'                 Shipping : absente ; Development : utf-16-le
+'\x00CHARGER\x00'                Shipping : absente ; Development : utf-16-le
+'\x00MISSION\x00'                Shipping : absente ; Development : utf-16-le
+'Strides shot nuit'              Shipping : absente ; Development : utf-16-le
+'dessins du rendu'               Shipping : absente ; Development : utf-16-le
+'StridesMemProbe'                Shipping : absente ; Development : utf-16-le
+'StridesTerrainCollision='       Shipping : absente ; Development : utf-16-le
+'strides-memoire v1'             Shipping : absente ; Development : utf-16-le
+'Strides sonde m'                Shipping : absente ; Development : utf-16-le
+0 chaîne(s) d'outils trouvée(s) dans le Shipping sur 26
+code=0
+
+## 6. Simulateur iOS (m2-ios-simulateur-ubt.log)
+iOS 26.5 (26.5 - 23F77) - com.apple.CoreSimulator.SimRuntime.iOS-26-5
+objets moteur précompilés : 272 modules sous Engine/Intermediate/Build/IOS/arm64, aucun sous iossimulator ; plateforme Mach-O de Module.Core.1.cpp.o :  platform 2 (2 = iOS appareil, 7 = simulateur)
+objets moteur arm64 appareil dans l'édition de liens simulateur : 783
+[2/121] Compile [iossimulator] CourseAids.cpp
+[118/121] Link [iossimulator] StridesGrandTour
+ld: library 'ThirdParty/PLCrashReporter/lib/lib-Xcode-16.2/iOS/Simulator/libCrashReporter.a' not found
+clang++: error: linker command failed with exit code 1 (use -v to see invocation)
+Result: Failed (OtherCompilationError)

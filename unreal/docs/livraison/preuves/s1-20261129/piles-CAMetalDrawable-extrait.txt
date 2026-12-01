@@ -1,0 +1,45 @@
+Call graph:
+    28307 (6.91M) _malloc_zone_calloc_instrumented_or_legacy  (in libsystem_malloc.dylib)
+      28307 (6.91M) _malloc_type_calloc_outlined  (in libsystem_malloc.dylib)
+        28307 (6.91M) _objc_rootAllocWithZone  (in libobjc.A.dylib)
+          28307 (6.91M) CAMetalLayerPrivateNextDrawableLocked(CAMetalLayer*, CAMetalDrawable**, unsigned long*)  (in QuartzCore)
+            28307 (6.91M) -[CAMetalLayer nextDrawable]  (in QuartzCore)
+              28307 (6.91M) FMetalViewport::GetDrawableInternal(EMetalViewportAccessFlag, TOptional<int>, bool)  (in StridesGrandTour) + 680  [0x10a8ccf78]
+                28306 (6.91M) FMetalViewport::GetDrawableTexture(EMetalViewportAccessFlag, TOptional<int>)  (in StridesGrandTour) + 172  [0x10a8cd418]
+                + 28306 (6.91M) FMetalViewport::GetDrawableTexture(EMetalViewportAccessFlag, FMetalSurface*)  (in StridesGrandTour) + 36  [0x10a8cd804]
+                +   28306 (6.91M) FMetalSurface::GetDrawableTexture()  (in StridesGrandTour) + 164  [0x10a896ba8]
+                +     28306 (6.91M) FMetalStateCache::SetRenderPassInfo(FRHIRenderPassInfo const&, TRefCountPtr<FMetalQueryBuffer>)  (in StridesGrandTour) + 1272  [0x10a893de0]
+                +       28306 (6.91M) FMetalStateCache::StartRenderPass(FRHIRenderPassInfo const&, TRefCountPtr<FMetalQueryBuffer>, MTL::RenderPassDescriptor*, bool)  (in StridesGrandTour) + 1036  [0x10a88a73c]
+                +         28306 (6.91M) FMetalRHICommandContext::RHIBeginRenderPass(FRHIRenderPassInfo const&, char16_t const*)  (in StridesGrandTour) + 524  [0x10a88c1ac]
+                +           28306 (6.91M) FRHICommand<FRHICommandBeginRenderPass, FRHICommandBeginRenderPassString1753>::ExecuteAndDestruct(FRHICommandListBase&)  (in StridesGrandTour) + 188  [0x1045c7a88]
+                +             28306 (6.91M) FRHICommandListBase::Execute()  (in StridesGrandTour) + 240  [0x1047b2590]
+                +               28306 (6.91M) FRHICommandListExecutor::FTranslateState::Translate_ExecuteCommandList(FRHICommandListBase*)  (in StridesGrandTour) + 344  [0x1047b556c]
+                +                 28306 (6.91M) FRHICommandListExecutor::FTaskPipe::Execute(FRHICommandListExecutor::FTaskPipe::FTask*, TRefCountPtr<FBaseGraphTask> const&) const  (in StridesGrandTour) + 472  [0x1047b2fc4]
+                +                   28306 (6.91M) TGraphTask<TFunctionGraphTaskImpl<void (ENamedThreads::Type, TRefCountPtr<FBaseGraphTask> const&), (ESubsequentsMode::Type)0>>::ExecuteTask()  (in StridesGrandTour) + 140  [0x103bbdaac]
+                +                     28306 (6.91M) UE::Tasks::Private::FTaskBase::TryExecuteTask()  (in StridesGrandTour) + 196  [0x103546488]
+                +                       28306 (6.91M) LowLevelTasks::TTaskDelegate<LowLevelTasks::FTask* (bool), 112u>::TTaskDelegateImpl<void LowLevelTasks::FTask::Init<UE::Tasks::Private::FTaskBase::Init(char16_t const*, LowLevelTasks::ET
+                +                         28306 (6.91M) LowLevelTasks::FTask::ExecuteTask()  (in StridesGrandTour) + 116  [0x10354870c]
+                +                           28306 (6.91M) LowLevelTasks::FScheduler::ExecuteTask(LowLevelTasks::FTask*)  (in StridesGrandTour) + 412  [0x10352d2d0]
+                +                             20479 (5.00M) LowLevelTasks::FScheduler::WorkerLoop(LowLevelTasks::Private::FWaitEvent*, LowLevelTasks::Private::TLocalQueueRegistry<1024u, 1024u>::TLocalQueue*, unsigned int, bool)  (in Strides
+                +                             ! 20479 (5.00M) LowLevelTasks::FScheduler::WorkerMain(LowLevelTasks::Private::FWaitEvent*, LowLevelTasks::Private::TLocalQueueRegistry<1024u, 1024u>::TLocalQueue*, unsigned int, bool)  (in Strid
+                +                             !   20479 (5.00M) FThreadImpl::Run()  (in StridesGrandTour) + 60  [0x1037c3340]
+                +                             !     20479 (5.00M) FRunnableThreadPThread::Run()  (in StridesGrandTour) + 152  [0x103795840]
+                +                             !       20479 (5.00M) FRunnableThreadPThread::_ThreadProc(void*)  (in StridesGrandTour) + 84  [0x1036fe08c]
+                +                             !         20479 (5.00M) _pthread_start  (in libsystem_pthread.dylib)
+                +                             !           20479 (5.00M) thread_start  (in libsystem_pthread.dylib)
+                +                             7827 (1.91M) LowLevelTasks::FScheduler::StandbyLoop(LowLevelTasks::Private::FWaitEvent*, LowLevelTasks::Private::TLocalQueueRegistry<1024u, 1024u>::TLocalQueue*, unsigned int, bool)  (in Strides
+                +                               7827 (1.91M) LowLevelTasks::FScheduler::WorkerMain(LowLevelTasks::Private::FWaitEvent*, LowLevelTasks::Private::TLocalQueueRegistry<1024u, 1024u>::TLocalQueue*, unsigned int, bool)  (in Stride
+                +                                 7827 (1.91M) FThreadImpl::Run()  (in StridesGrandTour) + 60  [0x1037c3340]
+                +                                   7827 (1.91M) FRunnableThreadPThread::Run()  (in StridesGrandTour) + 152  [0x103795840]
+                +                                     7827 (1.91M) FRunnableThreadPThread::_ThreadProc(void*)  (in StridesGrandTour) + 84  [0x1036fe08c]
+                +                                       7827 (1.91M) _pthread_start  (in libsystem_pthread.dylib)
+                +                                         7827 (1.91M) thread_start  (in libsystem_pthread.dylib)
+                1 (256 bytes) FMetalViewport::PresentDrawLayers(FMetalCommandBuffer*)  (in StridesGrandTour) + 104  [0x10a8cdd14]
+                  1 (256 bytes) FMetalViewport::Present(FMetalCommandBuffer*, bool)  (in StridesGrandTour) + 200  [0x10a8ce3b8]
+                    1 (256 bytes) FMetalRHICommandContext::EndDrawingViewport(FMetalViewport*, FRHIPresentArgs const&)  (in StridesGrandTour) + 704  [0x10a8ce9bc]
+                      1 (256 bytes) FMetalDynamicRHI::RHIEndDrawingViewport(FRHICommandListImmediate&, FRHIViewport*, FRHIPresentArgs const&)  (in StridesGrandTour) + 352  [0x10a8cecb0]
+                        1 (256 bytes) FRHICommandListImmediate::EndDrawingViewport(FRHIViewport*, FRHIPresentArgs const&)  (in StridesGrandTour) + 144  [0x1047b9294]
+                          1 (256 bytes) FSlateRHIRenderer::PresentWindow_RenderThread(FRHICommandListImmediate&, FSlateDrawWindowPassInputs const&, FSlateDrawWindowPassOutputs const&)  (in StridesGrandTour) + 996  [0x107acdf9c]
+                            1 (256 bytes) FSlateRHIRenderer::DrawWindows_RenderThread(FRHICommandListImmediate&, TArrayView<FSlateDrawWindowPassInputs const, int>, TArrayView<FRenderThreadUpdateContext const, int>)  (in StridesGrandTour) + 
+                              1 (256 bytes) FSlateRHIRenderer::DrawWindows_Private(FSlateDrawBuffer&)  (in StridesGrandTour) + 6072  [0x107ad019c]
+                                1 (256 bytes) FSlateApplication::PrivateDrawWindows(TSharedPtr<SWindow, (ESPMode)1>)  (in StridesGrandTour) + 1984  [0x104a05ee4]

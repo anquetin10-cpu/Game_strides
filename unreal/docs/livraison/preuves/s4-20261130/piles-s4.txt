@@ -1,0 +1,179 @@
+Lot S4 : piles décodées (fil en faute et fil de jeu) des rapports .ips, 28/11 (plantage naturel) puis 30/11.
+
+== StridesGrandTour-2026-11-28-134543.ips pid 15291 EXC_BAD_ACCESS KERN_INVALID_ADDRESS at 0x0000000000000003 lancement 2026-11-28 13:45:27.054 capture 2026-11-28 13:45:30.658
+  fil 0 com.apple.main-thread (EN FAUTE)
+      FGenericPlatformMisc::RaiseException(unsigned int)
+      UE::LLMPrivate::FLLMTracker::PopTag(ELLMTagSet)
+      FLLMScope::DestructInTheOpen()
+      FMallocBinned3::PushNewPoolToFront(FMallocBinned3::FPoolTable&, unsigned int, unsigned int, unsigned int&)
+      FMallocBinned3::Malloc(unsigned long, unsigned int)
+      FMallocPoisonProxy::Malloc(unsigned long, unsigned int)
+      operator new(unsigned long)
+      asString(void const*)
+      asString(void const*)
+      copyApplicationInformationDictionaryGivenASNUsingLocalCache(__LSSharedMemoryPage const*, __LSASN const*)
+      _LSCopyApplicationInformation
+      -[NSApplication _sendFinishLaunchingNotification]
+      -[NSApplication(NSAppleEventHandling) _handleAEOpenEvent:]
+      -[NSApplication(NSAppleEventHandling) _handleCoreEvent:withReplyEvent:]
+      -[NSAppleEventManager dispatchRawAppleEvent:withRawReply:handlerRefCon:]
+      _NSAppleEventManagerGenericHandler
+  fil 8 GameThread
+      __munmap
+      LLMFree(void*, unsigned long)
+      UE::LLMPrivate::FLLMAllocator::Free(void*, unsigned long)
+      LLMMap<PointerKey, unsigned int, UE::LLMPrivate::FLLMTracker::FLowLevelAllocInfo, unsigned int>::Clear()
+      UE::LLMPrivate::FLLMTracker::Clear()
+      UE::LLMPrivate::FLLMGlobals::Clear()
+      UE::LLMPrivate::FLLMGlobals::ProcessCommandLineInner(char16_t const*)
+      FEngineLoop::PreInitPreStartupScreen(char16_t const*)
+      GuardedMain(char16_t const*)
+      -[UEAppDelegate runGameThread:]
+      -[FCocoaGameThread main]
+      __NSThread__start__
+      _pthread_start
+      thread_start
+
+== StridesGrandTour-2026-11-30-114830.000.ips pid 21783 EXC_BAD_ACCESS KERN_INVALID_ADDRESS at 0x000000000000000c lancement 2026-11-30 11:48:25.966 capture 2026-11-30 11:48:26.272
+  fil 0 com.apple.main-thread (EN FAUTE)
+      UE::LLMPrivate::FLLMTracker::GetState()
+      UE::LLMPrivate::FLLMTracker::PopTag(ELLMTagSet)
+      FLLMScope::DestructInTheOpen()
+      FLLMScope::Destruct()
+      StridesLancementDiag::(anonymous namespace)::FinLancementEnveloppe(objc_object*, objc_selector*, objc_object*)
+      __CFNOTIFICATIONCENTER_IS_CALLING_OUT_TO_AN_OBSERVER__
+      ___CFXRegistrationPost_block_invoke
+      _CFXRegistrationPost
+      _CFXNotificationPost
+      -[NSNotificationCenter postNotificationName:object:userInfo:]
+      -[NSApplication _postDidFinishNotification]
+      -[NSApplication _sendFinishLaunchingNotification]
+      -[NSApplication(NSAppleEventHandling) _handleAEOpenEvent:]
+      -[NSApplication(NSAppleEventHandling) _handleCoreEvent:withReplyEvent:]
+      -[NSAppleEventManager dispatchRawAppleEvent:withRawReply:handlerRefCon:]
+      _NSAppleEventManagerGenericHandler
+  fil 7 GameThread
+      semaphore_timedwait_trap
+      _dispatch_sema4_timedwait
+      _dispatch_semaphore_wait_slow
+      PerformBlockOnThread(FCocoaRunLoopSource&, void () block_pointer, NSArray*, NSString*, bool)
+      MainThreadCall(void () block_pointer, bool, NSString*)
+      FMacApplication::UpdateScreensArray()
+      FMacPlatformApplicationMisc::PreInit()
+      FEngineLoop::AppInitUpToSetupOutputDevices()
+      FEngineLoop::AppInit()
+      FEngineLoop::PreInitPreStartupScreen(char16_t const*)
+      GuardedMain(char16_t const*)
+      -[UEAppDelegate runGameThread:]
+      -[FCocoaGameThread main]
+      __NSThread__start__
+      _pthread_start
+      thread_start
+
+== StridesGrandTour-2026-11-30-114830.ips pid 21683 EXC_BAD_ACCESS KERN_INVALID_ADDRESS at 0x000000000000000c lancement 2026-11-30 11:48:15.070 capture 2026-11-30 11:48:15.411
+  fil 0 com.apple.main-thread (EN FAUTE)
+      UE::LLMPrivate::FLLMTracker::GetState()
+      UE::LLMPrivate::FLLMTracker::PopTag(ELLMTagSet)
+      FLLMScope::DestructInTheOpen()
+      FLLMScope::Destruct()
+      StridesLancementDiag::(anonymous namespace)::FinLancementEnveloppe(objc_object*, objc_selector*, objc_object*)
+      __CFNOTIFICATIONCENTER_IS_CALLING_OUT_TO_AN_OBSERVER__
+      ___CFXRegistrationPost_block_invoke
+      _CFXRegistrationPost
+      _CFXNotificationPost
+      -[NSNotificationCenter postNotificationName:object:userInfo:]
+      -[NSApplication _postDidFinishNotification]
+      -[NSApplication _sendFinishLaunchingNotification]
+      -[NSApplication(NSAppleEventHandling) _handleAEOpenEvent:]
+      -[NSApplication(NSAppleEventHandling) _handleCoreEvent:withReplyEvent:]
+      -[NSAppleEventManager dispatchRawAppleEvent:withRawReply:handlerRefCon:]
+      _NSAppleEventManagerGenericHandler
+  fil 7 GameThread
+      semaphore_timedwait_trap
+      _dispatch_sema4_timedwait
+      _dispatch_semaphore_wait_slow
+      PerformBlockOnThread(FCocoaRunLoopSource&, void () block_pointer, NSArray*, NSString*, bool)
+      MainThreadCall(void () block_pointer, bool, NSString*)
+      FMacApplication::UpdateScreensArray()
+      FMacPlatformApplicationMisc::PreInit()
+      FEngineLoop::AppInitUpToSetupOutputDevices()
+      FEngineLoop::AppInit()
+      FEngineLoop::PreInitPreStartupScreen(char16_t const*)
+      GuardedMain(char16_t const*)
+      -[UEAppDelegate runGameThread:]
+      -[FCocoaGameThread main]
+      __NSThread__start__
+      _pthread_start
+      thread_start
+
+== StridesGrandTour-2026-11-30-114838.ips pid 21894 EXC_BAD_ACCESS KERN_INVALID_ADDRESS at 0x0000000000000003 lancement 2026-11-30 11:48:36.810 capture 2026-11-30 11:48:37.015
+  fil 0 com.apple.main-thread (EN FAUTE)
+      FGenericPlatformMisc::RaiseException(unsigned int)
+      UE::LLMPrivate::FLLMTracker::PopTag(ELLMTagSet)
+      FLLMScope::DestructInTheOpen()
+      FMallocBinned3::PushNewPoolToFront(FMallocBinned3::FPoolTable&, unsigned int, unsigned int, unsigned int&)
+      FMallocBinned3::Malloc(unsigned long, unsigned int)
+      FMallocPoisonProxy::Malloc(unsigned long, unsigned int)
+      FMemory::Malloc(unsigned long, unsigned int)
+      StridesLancementDiag::(anonymous namespace)::Rafale()
+      StridesLancementDiag::(anonymous namespace)::SurFinLancement()
+      StridesLancementDiag::(anonymous namespace)::FinLancementEnveloppe(objc_object*, objc_selector*, objc_object*)
+      __CFNOTIFICATIONCENTER_IS_CALLING_OUT_TO_AN_OBSERVER__
+      ___CFXRegistrationPost_block_invoke
+      _CFXRegistrationPost
+      _CFXNotificationPost
+      -[NSNotificationCenter postNotificationName:object:userInfo:]
+      -[NSApplication _postDidFinishNotification]
+  fil 6 GameThread
+      __munmap
+      LLMFree(void*, unsigned long)
+      UE::LLMPrivate::FLLMAllocator::Free(void*, unsigned long)
+      LLMMap<PointerKey, unsigned int, UE::LLMPrivate::FLLMTracker::FLowLevelAllocInfo, unsigned int>::Clear()
+      UE::LLMPrivate::FLLMTracker::Clear()
+      UE::LLMPrivate::FLLMGlobals::Clear()
+      UE::LLMPrivate::FLLMGlobals::ProcessCommandLineInner(char16_t const*)
+      FEngineLoop::PreInitPreStartupScreen(char16_t const*)
+      GuardedMain(char16_t const*)
+      -[UEAppDelegate runGameThread:]
+      -[FCocoaGameThread main]
+      __NSThread__start__
+      _pthread_start
+      thread_start
+
+== StridesGrandTour-2026-11-30-084849.ips pid 12587 EXC_BAD_ACCESS KERN_INVALID_ADDRESS at 0x0000000000000000 lancement 2026-11-30 08:47:35.826 capture 2026-11-30 08:48:03.207
+  fil 4 GameThread (EN FAUTE)
+      FSubsystemCollectionBase::Deinitialize()
+      FSubsystemCollectionBase::~FSubsystemCollectionBase()
+      FAudioDevice::~FAudioDevice()
+      Audio::FMixerDevice::~FMixerDevice()
+      FAudioDeviceManager::FAudioDeviceContainer::~FAudioDeviceContainer()
+      TSparseArray<TSparseSetElement<TTuple<unsigned int, FAudioDeviceManager::FAudioDeviceContainer>>, TSparseArrayAllocator<TSizedDefaultAllocat
+      FAudioDeviceManager::~FAudioDeviceManager()
+      FAudioDeviceManager::Shutdown()
+      FEngineLoop::Exit()
+      GuardedMain(char16_t const*)
+      -[UEAppDelegate runGameThread:]
+      -[FCocoaGameThread main]
+      __NSThread__start__
+      _pthread_start
+      thread_start
+
+== StridesGrandTour-2026-11-30-085333.ips pid 15701 EXC_BAD_ACCESS KERN_INVALID_ADDRESS at 0x0000000000000003 lancement 2026-11-30 08:53:11.765 capture 2026-11-30 08:53:26.160
+  fil 8 GameThread (EN FAUTE)
+      FGenericPlatformMisc::RaiseException(unsigned int)
+      FMacErrorOutputDevice::Serialize(char16_t const*, ELogVerbosity::Type, FName const&)
+      FOutputDevice::LogfImpl(char16_t const*, ...)
+      FDebug::CheckVerifyFailedImpl2V(char const*, char const*, int, char16_t const*, char*)
+      FDebug::CheckVerifyFailedImpl2(char const*, char const*, int, char16_t const*, ...)
+      UGameplayTagsManager::InitializeManager() (.cold.1)
+      UGameplayTagsManager::InitializeManager()
+      FGameplayTag::ImportTextItem(char16_t const*&, int, UObject*, FOutputDevice*)
+      UScriptStruct::ImportText(char16_t const*, TNotNull<void*>, UObject*, int, FOutputDevice*, TFunctionRef<FString ()> const&, bool) const
+      FStructProperty::ImportText_Internal(char16_t const*, TNotNull<void*>, EPropertyPointerType, UObject*, int, FOutputDevice*) const
+      FArrayProperty::ImportTextInnerItem(char16_t const*, FProperty const*, void*, int, UObject*, FScriptArrayHelper*, FOutputDevice*)
+      FArrayProperty::ImportText_Internal(char16_t const*, TNotNull<void*>, EPropertyPointerType, UObject*, int, FOutputDevice*) const
+      FProperty::ImportSingleProperty(char16_t const*, void*, UStruct const*, UObject*, int, FOutputDevice*, TArray<FDefinedProperty, TSizedDefaul
+      FProperty::ImportSingleProperty(char16_t const*, void*, UStruct const*, UObject*, int, FOutputDevice*, TArray<FDefinedProperty, TSizedDefaul
+      UScriptStruct::ImportText(char16_t const*, TNotNull<void*>, UObject*, int, FOutputDevice*, TFunctionRef<FString ()> const&, bool) const
+      FStructProperty::ImportText_Internal(char16_t const*, TNotNull<void*>, EPropertyPointerType, UObject*, int, FOutputDevice*) const
+

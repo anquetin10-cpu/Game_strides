@@ -1,0 +1,6 @@
+{
+ "schema": "strides.human_walk/1",
+ "generator": "scripts/unreal/export-human-locomotion.mjs",
+ "doc": "mesures de marche absentes du rig rider_f : heelBack de skeleton.js rigInfo('f') (recul du talon depuis la cheville, m)",
+ "heelBack": 0.055
+}

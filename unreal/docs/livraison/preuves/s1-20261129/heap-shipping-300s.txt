@@ -1,0 +1,9 @@
+   COUNT      BYTES       AVG   CLASS_NAME                                        TYPE    BINARY
+   =====      =====       ===   ==========                                        ====    ======
+   21824   94983547    4352.3   non-object                                                
+      82    4030464   49152.0   MTLResourceList                                   ObjC    Metal
+    7031    3149888     448.0   AGXG14GFamilyBuffer                               ObjC    AGXMetalG14G
+     865    3100160    3584.0   AGXG14GFamilyRenderPipeline                       ObjC    AGXMetalG14G
+   10201    2285024     224.0   CAMetalDrawable                                   ObjC    QuartzCore
+    2534    1621760     640.0   AGX::G14::Texture                                 C++     AGXMetalG14G
+    2534    1621760     640.0   AGXG14GFamilyTexture                              ObjC    AGXMetalG14G

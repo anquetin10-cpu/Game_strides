@@ -1,0 +1,191 @@
+// Lot S3 (semaine 2) : balayage, dans le cœur seul, des abords du vertical 1 et du mur 5 du Prix STRIDES.
+// Outil de mesure hors dépôt de jeu : simule csoHorseStep + csoFencesUpdateHorse (ordre de AStridesHorse::TickCso) avec la
+// règle de l'épreuve (refus compté seulement sur l'obstacle attendu, sens +1 : cadence remise à 0, CsoRun.cpp:402) et
+// mesure si le cheval reste dans / contre l'obstacle visé.
+#include <cmath>
+#include <cstdio>
+#include <fstream>
+#include <sstream>
+#include <string>
+#include <vector>
+#include "StridesCore/CsoCourse.h"
+#include "StridesCore/CsoFences.h"
+#include "StridesCore/CsoHorse.h"
+#include "StridesCore/CsoRide.h"
+#include "StridesCore/Scenario.h"
+using namespace strides;
+
+static const double kPi = 3.141592653589793;
+
+struct Res {
+  int refusalEv = 0, counted = 0, rears = 0, jumps = 0, clears = 0, faults = 0;
+  int noseInA = 0, insideA = 0, nearA = 0;  // phase A (sans touche)
+  int noseInEnd = 0, insideEnd = 0;          // fin de phase B (gauche tenue)
+  int escapeB = -1;                          // image (depuis le début de B) où le cheval est à > 1 m de la boîte
+  int stuckEps = 0, maxConsecInside = 0, maxConsecNoseIn = 0;
+  double maxPen = 0;                         // nez au-delà de la face la plus proche (m)
+  double cadEnd = 0;
+};
+
+int main(int argc, char** argv) {
+  if (argc < 2) { std::fprintf(stderr, "usage: balayage <cso_course_pole.json> [detail label sens ang u v jumpd counted]\n"); return 2; }
+  std::ifstream f(argv[1]);
+  std::stringstream ss;
+  ss << f.rdbuf();
+  CourseDesign d;
+  std::string err;
+  if (!parseCourseFile(ss.str(), d, err)) { std::fprintf(stderr, "tracé : %s\n", err.c_str()); return 2; }
+  const CourseTrace t = traceCourse(d);
+  const std::vector<double> H = courseHeights(d, t, 1.1);
+  const double AX = 330, AZ = -224;  // carrière (cso_course_pole.json arena)
+  std::vector<CsoObstacle> obs;
+  for (size_t i = 0; i < t.fences.size(); i++) {
+    const TraceFence& F = t.fences[i];
+    obs.push_back(makeCsoObstacle(F.kind, AX + F.x, AZ + F.z, F.rot, H[i], 3.8, F.spread, F.label, (int)i + 1, "cso"));
+  }
+  const bool world = argc >= 3 && std::string(argv[2]) == "W";
+  const bool detail = !world && argc >= 10;
+  if (!detail) {
+    auto st = t.marks.find("start");
+    if (st != t.marks.end()) std::printf("# départ tracé (monde) %.3f %.3f (attendu run.start 321.063 -205.066)\n", AX + st->second.x, AZ + st->second.z);
+    for (const CsoObstacle& o : obs)
+      std::printf("# obstacle %s %s x %.3f z %.3f rot %.4f h %.2f w %.2f spread %.2f front %.3f back %.3f solid %d\n", o.label.c_str(), o.kind.c_str(), o.x, o.z,
+                  o.rot, o.h, o.w, o.spread, o.front, o.back, (int)o.solid);
+  }
+  const CsoHorseParams& P = csoHorseDefaults();
+  const CsoRideParams& R = csoRideDefaults();
+  double wx = 0, wz = 0, wh = 0;
+  bool useWorld = false;
+  auto run = [&](const std::string& label, int sens, double angDeg, double u0, double v, double jumpD, bool counted, FILE* trace) {
+    int ti = -1;
+    for (size_t i = 0; i < obs.size(); i++) if (obs[i].label == label) ti = (int)i;
+    const CsoObstacle& o = obs[ti];
+    // Départ à 14 m de la face, côté sens (+1 : avant, s < front), cap vers l'obstacle tourné de angDeg.
+    const double s0 = sens > 0 ? o.front - 14 : o.back + 14;
+    CsoHorseState s;
+    const double ang = angDeg * kPi / 180;
+    // direction vers l'obstacle dans le repère (n, t) : (sens * cos a, sin a)
+    const double dn = sens * std::cos(ang), dt = std::sin(ang);
+    // décalage latéral à la face : on recule le point de départ le long de la direction
+    const double uStart = u0 - dt * 14 / std::max(0.2, std::abs(dn));
+    s.x = o.x + o.n.x * s0 + o.t.x * uStart;
+    s.z = o.z + o.n.z * s0 + o.t.z * uStart;
+    const double dx = o.n.x * dn + o.t.x * dt, dz = o.n.z * dn + o.t.z * dt;
+    s.heading = std::atan2(dx, dz);
+    if (useWorld) { s.x = wx; s.z = wz; s.heading = wh; }
+    s.speed = v;
+    s.hasCadence = true;
+    s.cadence = v;
+    std::vector<CsoFenceState> st = csoFenceStates(obs);
+    Res r;
+    StuckDetector det;
+    const int A = 300, B = 300;  // 10 s sans touche, puis 10 s gauche tenue
+    bool jumped = false;
+    int ci = 0, cn = 0;
+    for (int fr = 0; fr < A + B; fr++) {
+      CsoFrameInput in;
+      in.dt = 1.0 / 30;
+      in.keyMove = true;
+      in.moveX = (fr >= A && fr < A + 120) ? -1 : 0;  // B : gauche 4 s (demi-tour), puis avant 6 s (reprise de cadence)
+      in.moveY = fr >= A + 120 ? 1 : 0;
+      in.time = fr / 30.0;
+      if (jumpD >= 0 && !jumped) {
+        const ObstacleProbe p = probeObstacles(obs, -1, s, P, 30);
+        if (p.index == ti) {
+          const double gapFace = sens > 0 ? o.front - p.s : p.s - o.back;
+          if (gapFace <= jumpD) { in.jumpPressed = true; jumped = true; }
+        }
+      }
+      const double x0 = s.x, z0 = s.z;
+      std::vector<CsoHorseEvent> ev;
+      csoHorseStep(s, in, obs, ev, R, jumpDefaults(), P);
+      CsoUpdateHorseInput U;
+      U.prevX = x0;
+      U.prevZ = z0;
+      U.time = in.time;
+      U.csoCourse = true;
+      CsoFenceOut out;
+      csoFencesUpdateHorse(s, obs, st, U, out, jumpDefaults(), P, csoFenceDefaults());
+      for (CsoHorseEvent e : ev) { r.rears += e == CsoHorseEvent::Refuse; r.jumps += e == CsoHorseEvent::Jump; }
+      for (CsoHorseEvent e : out.horse) r.rears += e == CsoHorseEvent::Refuse;
+      for (const CsoFenceEvent& e : out.events) {
+        if (e.kind == CsoFenceEventKind::Refusal) {
+          r.refusalEv++;
+          if (counted && e.obstacle == ti && e.dir > 0) { r.counted++; s.cadence = 0; }
+        }
+        if (e.kind == CsoFenceEventKind::Clear) r.clears++;
+        if (e.kind == CsoFenceEventKind::Fault) r.faults++;
+      }
+      const ObstacleProbe p = probeObstacles(obs, -1, s, P);
+      det.feed(fr, s.x, s.z, p, s.cadence);
+      const bool onT = p.index == ti;
+      if (onT) {
+        const double fn = std::sin(s.heading) * o.n.x + std::cos(s.heading) * o.n.z;
+        (void)fn;
+        const double pen = p.s < (o.front + o.back) / 2 ? p.nose - o.front : o.back - p.nose;
+        if (fr < A && std::abs(p.u) < o.w / 2 && pen > r.maxPen) r.maxPen = pen;
+      }
+      ci = onT && p.inside ? ci + 1 : 0;
+      cn = onT && p.noseIn ? cn + 1 : 0;
+      r.maxConsecInside = std::max(r.maxConsecInside, ci);
+      r.maxConsecNoseIn = std::max(r.maxConsecNoseIn, cn);
+      if (fr < A && onT) { r.noseInA += p.noseIn; r.insideA += p.inside; r.nearA += p.dist < 1.0; }
+      if (fr >= A && r.escapeB < 0 && !(onT && p.dist < 1.0)) r.escapeB = fr - A;
+      if (fr == A + B - 1) { r.noseInEnd = onT && p.noseIn; r.insideEnd = onT && p.inside; }
+      if (trace)
+        std::fprintf(trace, "%d %.3f %.3f %.4f %.3f %.3f %d %d %.3f %.3f %.3f %d %d %.2f %.2f\n", fr, s.x, s.z, s.heading, s.speed, s.cadence, s.refusing,
+                     onT ? 1 : 0, p.dist, p.s, p.nose, (int)p.inside, (int)p.noseIn, s.rearT, s.brake);
+    }
+    r.stuckEps = (int)det.episodes().size();
+    r.cadEnd = s.cadence;
+    return r;
+  };
+  if (world) {
+    useWorld = true;
+    std::printf("label x z h v counted refus comptes cabres sauts clear fautes noseInA insideA nearA maxInside maxNoseIn pen escapeB stuck cadEnd\n");
+    if (argc >= 9) {
+      wx = std::atof(argv[4]); wz = std::atof(argv[5]); wh = std::atof(argv[6]);
+      const Res r = run(argv[3], 1, 0, 0, std::atof(argv[7]), -1, std::atoi(argv[8]) != 0, argc >= 10 ? std::fopen(argv[9], "w") : nullptr);
+      std::printf("%s %.2f %.2f %.4f %s %s %d %d %d %d %d %d %d %d %d %d %d %.3f %d %d %.2f\n", argv[3], wx, wz, wh, argv[7], argv[8], r.refusalEv, r.counted, r.rears,
+                  r.jumps, r.clears, r.faults, r.noseInA, r.insideA, r.nearA, r.maxConsecInside, r.maxConsecNoseIn, r.maxPen, r.escapeB, r.stuckEps, r.cadEnd);
+      return 0;
+    }
+    // Mur 5 abordé presque parallèlement, par son extrémité sud (relevé de l'étape P : x 318 → 320, z −204 → −222).
+    for (double x = 316.5; x <= 323.01; x += 0.25)
+      for (double dh = -0.35; dh <= 0.351; dh += 0.05)
+        for (double v : {2.5, 3.5, 4.3, 5.0, 6.0}) {
+          wx = x; wz = -205; wh = kPi + dh;
+          const Res r = run("5", 1, 0, 0, v, -1, false, nullptr);
+          std::printf("5 %.2f %.2f %.4f %.1f 0 %d %d %d %d %d %d %d %d %d %d %d %.3f %d %d %.2f\n", wx, wz, wh, v, r.refusalEv, r.counted, r.rears, r.jumps, r.clears,
+                      r.faults, r.noseInA, r.insideA, r.nearA, r.maxConsecInside, r.maxConsecNoseIn, r.maxPen, r.escapeB, r.stuckEps, r.cadEnd);
+        }
+    return 0;
+  }
+  if (detail) {
+    const Res r = run(argv[2], std::atoi(argv[3]), std::atof(argv[4]), std::atof(argv[5]), std::atof(argv[6]), std::atof(argv[7]), std::atoi(argv[8]) != 0,
+                      std::fopen(argv[9], "w"));
+    std::printf("refus %d comptés %d cabrés %d sauts %d clear %d fautes %d noseInA %d insideA %d nearA %d maxInside %d maxNoseIn %d pen %.3f escapeB %d stuck %d cad %.2f\n",
+                r.refusalEv, r.counted, r.rears, r.jumps, r.clears, r.faults, r.noseInA, r.insideA, r.nearA, r.maxConsecInside, r.maxConsecNoseIn, r.maxPen,
+                r.escapeB, r.stuckEps, r.cadEnd);
+    return 0;
+  }
+  std::printf("label sens ang u v jumpd counted refus comptes cabres sauts clear fautes noseInA insideA nearA maxInside maxNoseIn pen escapeB stuck cadEnd\n");
+  const double angs[] = {0, 10, 20, 30, 40, 50, 60, 70, -10, -20, -30, -40, -50, -60, -70};
+  const double us[] = {0, 0.8, 1.5, 1.9, 2.2, -0.8, -1.5, -1.9, -2.2};
+  const double vs[] = {1.5, 2.5, 3.5, 4.5, 5.5, 6.5, 7.5};
+  const double js[] = {-1, 0.3, 1.0, 2.0, 3.5, 5.0, 8.0};
+  for (const char* lab : {"1", "5"})
+    for (int sens : {1, -1})
+      for (double a : angs)
+        for (double u : us)
+          for (double v : vs)
+            for (double j : js)
+              for (int c : {1, 0}) {
+                if (sens < 0 && c) continue;  // à rebours : jamais compté (CsoRun.cpp:402)
+                const Res r = run(lab, sens, a, u, v, j, c != 0, nullptr);
+                std::printf("%s %d %.0f %.1f %.1f %.1f %d %d %d %d %d %d %d %d %d %d %d %d %.3f %d %d %.2f\n", lab, sens, a, u, v, j, c, r.refusalEv, r.counted,
+                            r.rears, r.jumps, r.clears, r.faults, r.noseInA, r.insideA, r.nearA, r.maxConsecInside, r.maxConsecNoseIn, r.maxPen, r.escapeB,
+                            r.stuckEps, r.cadEnd);
+              }
+  return 0;
+}

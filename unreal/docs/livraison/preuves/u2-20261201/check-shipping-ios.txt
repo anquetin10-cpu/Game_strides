@@ -1,0 +1,46 @@
+'StridesShotsDir'                Shipping : absente ; Development : utf-16-le
+'StridesShots='                  Shipping : absente ; Development : utf-16-le
+'StridesPerfSansCapture'         Shipping : absente ; Development : utf-16-le
+'StridesPerfWarm'                Shipping : absente ; Development : utf-16-le
+'StridesMontePoses'              Shipping : absente ; Development : utf-16-le
+'StridesHorseView='              Shipping : absente ; Development : utf-16-le
+'StridesHorseScale='             Shipping : absente ; Development : utf-16-le
+'StridesMonte='                  Shipping : absente ; Development : utf-16-le
+'StridesRider='                  Shipping : absente ; Development : utf-16-le
+'StridesTack='                   Shipping : absente ; Development : utf-16-le
+'StridesAnimLog='                Shipping : absente ; Development : utf-16-le
+'StridesPieds='                  Shipping : absente ; Development : utf-16-le
+'StridesBassin='                 Shipping : absente ; Development : utf-16-le
+'Démo parcours'                  Shipping : absente ; Development : absente
+'DÉMONSTRATION AUTOMATIQUE'      Shipping : absente ; Development : utf-16-le
+'F5 sauvegarder'                 Shipping : absente ; Development : utf-16-le
+'Strides souris'                 Shipping : absente ; Development : utf-16-le
+'\x00SAUVER\x00'                 Shipping : absente ; Development : utf-16-le
+'\x00CHARGER\x00'                Shipping : absente ; Development : utf-16-le
+'\x00MISSION\x00'                Shipping : absente ; Development : utf-16-le
+'Strides shot nuit'              Shipping : absente ; Development : utf-16-le
+'dessins du rendu'               Shipping : absente ; Development : utf-16-le
+'StridesMemProbe'                Shipping : absente ; Development : utf-16-le
+'StridesTerrainCollision='       Shipping : absente ; Development : utf-16-le
+'strides-memoire v1'             Shipping : absente ; Development : utf-16-le
+'Strides sonde m'                Shipping : absente ; Development : utf-16-le
+'StridesScenario='               Shipping : absente ; Development : utf-16-le
+'StridesScenarioRecord'          Shipping : absente ; Development : utf-16-le,utf-8
+'Strides scénario'               Shipping : absente ; Development : utf-16-le
+'strides_scenario'               Shipping : absente ; Development : utf-16-le
+'Strides mesure mar'             Shipping : absente ; Development : utf-16-le
+'Strides mesure v'               Shipping : absente ; Development : utf-16-le
+'Strides mesure fen'             Shipping : absente ; Development : utf-16-le
+'StridesScenarioLoop'            Shipping : absente ; Development : utf-16-le
+'rejeu en boucle'                Shipping : absente ; Development : utf-16-le
+'StridesDisplayDiag='            Shipping : absente ; Development : absente
+'diagnostic actif (simulation'   Shipping : absente ; Development : absente
+'StridesSimEcran'                Shipping : absente ; Development : absente
+'StridesEcranRemede'             Shipping : absente ; Development : absente
+'Strides mesure écran'           Shipping : absente ; Development : absente
+'nextDrawable lent'              Shipping : absente ; Development : absente
+'-StridesCourseLLM'              Shipping : absente ; Development : absente
+'Strides course LLM'             Shipping : absente ; Development : absente
+'paris_arene_debut'              Shipping : absente ; Development : utf-16-le
+'paris_obstacles_debut'          Shipping : absente ; Development : utf-16-le
+0 chaîne(s) d'outils trouvée(s) dans le Shipping sur 45

@@ -1,0 +1,27 @@
+{
+ "schema": "strides.oracle.human_walk/1",
+ "generator": "scripts/unreal/export-human-locomotion.mjs",
+ "source": "src/entities/human/anim.js (animateHuman, pose walk)",
+ "every": 4,
+ "heelBack": 0.055,
+ "runs": [
+  {
+   "id": "rider_f-M1",
+   "file": "rider_f-M1.json",
+   "frames": 1422,
+   "saved": 356
+  },
+  {
+   "id": "rider_f-M2",
+   "file": "rider_f-M2.json",
+   "frames": 544,
+   "saved": 136
+  },
+  {
+   "id": "web_classic-M1",
+   "file": "web_classic-M1.json",
+   "frames": 1422,
+   "saved": 356
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+  "_doc": "Lot M1 (unreal/docs/livraison/memoire-semaine1.md). 'sonde' : lu par StridesMemoryProbe (jeu, hors Shipping). 'seuils' et 'classement' : lus par scripts/unreal/memoire/analyse.py. Seuils iPhone 13 du plan (Strategie commune, 28/11/2026). Unites : Mo = 2^20 octets, Gio = 2^30.",
+  "sonde": {
+    "intervalle_s": 1.0,
+    "llm_etiquettes_moteur": ["Total", "TrackedTotal", "Untracked", "FMalloc", "FMallocUnused", "Meshes", "Textures", "RenderTargets", "RHIMisc", "UObject", "Physics", "ChaosTrimesh", "ChaosAcceleration", "ChaosGeometry", "LoadMapMisc"]
+  },
+  "seuils": {
+    "pic_phys_footprint_mo": 1536,
+    "marge_mo": 400,
+    "objectif_stable_mo": 1331,
+    "zone_liberee_retenue_mo": 20,
+    "image_p95_ms": 33.3,
+    "image_p99_ms": 50.0
+  },
+  "classement": {
+    "_doc": "Forme de la courbe d'une passe (pas l'utilite de la memoire) : pic transitoire : pic - plateau >= pic_transitoire_mo ; croissance lente : pente du plateau >= croissance_mo_par_min ; fragmentation : (reserve - utilise) de l'allocateur >= fragmentation_part du plateau ; niveau stable sinon. La retention (memoire gardee sans utilite) se lit par difference entre configurations, pas par ce classement. Artefacts Mac : tas Metal fixes listes ici, retires pour la projection iPhone.",
+    "plateau_debut_s": 120,
+    "pic_transitoire_mo": 256,
+    "croissance_mo_par_min": 2.0,
+    "fragmentation_part": 0.15,
+    "allocateur_utilise": "alloc_TotalAllocated_mb",
+    "allocateur_reserve": "alloc_TotalOSAllocated_mb",
+    "artefacts_mac_mo": { "tas_metal_echantillonneurs_rhiinit": 512, "tas_metal_lancer_de_rayons_rhiinit": 512 }
+  }
+}

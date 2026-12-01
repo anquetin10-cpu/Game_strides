@@ -1,0 +1,40 @@
+{
+ "passe": "/Volumes/Stockage-Qualification/Mac-Mini-Migration/Active-Projects/grand-tour-unreal/.ue-cache/travail/livraison/t1/sessions/ship-r2",
+ "exclusions_s": [],
+ "depuis_s": 120.0,
+ "seuils_iphone13": {
+  "p95_ms": 33.3,
+  "p99_ms": 50.0,
+  "ips_min": 30.0
+ },
+ "arret_seul": false,
+ "plantage_signale": false,
+ "footprint_releves": 32,
+ "footprint_pic_mo": 3060.0,
+ "footprint_debut_mo": 2895.0,
+ "footprint_fin_mo": 3060.0,
+ "duree_releves_s": 1800,
+ "footprint_pente_mo_min": 5.01,
+ "footprint_pic_utile_mo": 3060.0,
+ "source_images": "intervalles intervalles.csv",
+ "images_total": 878,
+ "images_retenues": 878,
+ "ips_moyen": 36.7,
+ "temps_image_ms": {
+  "p50": 24.45,
+  "p95": 48.06,
+  "p99": 85.16,
+  "max": 210.65
+ },
+ "images_sup_50ms": 36,
+ "images_sup_100ms": 9,
+ "verdict": {
+  "p95": false,
+  "p99": false,
+  "ips_30": true
+ },
+ "ips_par_minute": {
+  "2": 35.7,
+  "8": 37.7
+ }
+}
