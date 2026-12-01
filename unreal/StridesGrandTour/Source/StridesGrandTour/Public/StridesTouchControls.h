@@ -27,8 +27,12 @@ public:
 	static bool ButtonVisible(const FString& Name, const strides::CsoHud* RaceHud);
 	// Noms des boutons visibles (tests, journal des captures en partie réelle).
 	TArray<FString> VisibleButtons() const;
-	// Libellé affiché d'un bouton du portage (tests) ; vide si le bouton n'existe pas.
+#if WITH_DEV_AUTOMATION_TESTS
+	// Libellé affiché d'un bouton du portage (tests) ; vide si le bouton n'existe pas. Absent du Shipping (lot U1).
 	FString ButtonText(const FString& Name) const;
+	// Lot U1 (tests) : fond doré « boosting » du bouton BOOST posé à la dernière synchronisation.
+	bool BoostLitForTest() const { return bBoostLit; }
+#endif
 	// Visibilités, joystick et mise en page : appelé à chaque image par NativeTick (et par les tests : sans joueur
 	// propriétaire, widget construit au premier appel).
 	void Sync();
@@ -39,9 +43,11 @@ public:
 	// Tests sans joueur : commandes lues (joystick) et cheval monté ou non.
 	void SetCommandsForTest(const strides::CsoInput* Commands, bool bRiding) { TestCommands = Commands; bTestRiding = bRiding; }
 	void SetViewCssForTest(const FVector2D& V) { TestView = V; }
+#if WITH_DEV_AUTOMATION_TESTS
 	// Lot T3b (tests sans joueur local) : contrôleur qui reçoit les appuis des boutons (CreateWidget exige sinon un
-	// contrôleur local).
+	// contrôleur local). Absent du Shipping (lot U1).
 	void SetControllerForTest(class AStridesPlayerController* PC) { Controller = PC; }
+#endif
 	// Jalon J5 : zones sûres forcées en px CSS (gauche, haut, droite, bas), comme celles d'un iPhone à encoche (tests).
 	void SetSafeInsetsForTest(const FMargin& M) { TestSafe = M; }
 	// Boîtes en px CSS [x, y, largeur, hauteur] de tous les boutons visibles (tests de mise en page iPhone / iPad).
@@ -52,8 +58,11 @@ public:
 	// Boîte effectivement posée sur le slot du canevas (position et taille du widget affiché, px CSS) : « Jump », « Pause ».
 	FVector4 SlotBoxOf(const FString& Name) const;
 	double JoystickOpacity() const;
-	// Appui / relâchement du bouton SAUT ou pause comme un doigt (tests) : mêmes gestionnaires qu'au toucher.
+#if WITH_DEV_AUTOMATION_TESTS
+	// Appui / relâchement du bouton SAUT, pause ou BOOST comme un doigt (tests) : mêmes gestionnaires qu'au toucher.
+	// Absent du Shipping (lot U1).
 	void PressForTest(const FString& Name, bool bDown);
+#endif
 	// Bouton SAUT coloré (tranche T9, hud.js:373-380, 433-442 ; styles relevés par état dans Content/Data/cso_jump_style.json) :
 	// état du HUD d'épreuve → clé de style (« none », « far », « good », « near », suivie de « -early » pendant « Trop
 	// tôt ») ; affichage : clé posée, libellé et signe affichés, couleurs du fond, de l'anneau et de la pastille, halo,
@@ -113,6 +122,7 @@ private:
 	UPROPERTY() TObjectPtr<class UButton> PauseButton;
 	UPROPERTY() TObjectPtr<class UButton> BoostButton;
 	bool bBoostDown = false;  // appui en cours sur BOOST (relâché si le bouton disparaît)
+	bool bBoostLit = false;   // fond doré « boosting » posé (lot U1 : grand galop réel du cheval, hud.js:255, 274)
 	UPROPERTY() TObjectPtr<class UImage> PauseIcon;
 	UPROPERTY() TArray<TObjectPtr<class UTexture2D>> Textures;
 	TWeakObjectPtr<class AStridesCourse> Course;

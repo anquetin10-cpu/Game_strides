@@ -41,8 +41,13 @@ bool AStridesCourse::StartEvent(const FString& Id, const FString& PlayerName)
 	if (Id != TEXT("cross") && Id != TEXT("derby")) return false;
 	ClearEvent();
 	const strides::EventRun::Kind K = Id == TEXT("cross") ? strides::EventRun::Kind::Cross : strides::EventRun::Kind::Race;
-	// Vitesses des adversaires : tirage du web (0,98 + 0,04 × hasard) à graine variable d'une course à l'autre.
-	EventPtr = std::make_unique<strides::EventRun>(K, *E, TCHAR_TO_UTF8(*PlayerName), std::vector<double>{}, EventSeedForTest >= 0 ? EventSeedForTest : (double)(FPlatformTime::Cycles() % 100000));
+	// Vitesses des adversaires : tirage du web (0,98 + 0,04 × hasard) à graine variable d'une course à l'autre (graine
+	// fixée par les tests seulement : crochet absent du Shipping, lot U1).
+	double Seed = (double)(FPlatformTime::Cycles() % 100000);
+#if WITH_DEV_AUTOMATION_TESTS
+	if (EventSeedForTest >= 0) Seed = EventSeedForTest;
+#endif
+	EventPtr = std::make_unique<strides::EventRun>(K, *E, TCHAR_TO_UTF8(*PlayerName), std::vector<double>{}, Seed);
 	EventName = Id;
 	SyncHudClock(WallSeconds());
 	// missions.start : grand message du titre et son « notify » (missions.js:470-471), puis la première étape.

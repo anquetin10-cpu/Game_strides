@@ -1579,7 +1579,7 @@ système (garde : 0 attente), aucun `.ips` nouveau, sauvegarde de Julien inchang
   Automation Strides **92 succès, 0 échec**, Shipping **0 chaîne d'outils sur 45** ; jeu web inchangé ; 0 blocage ZenServer
   (une attente passagère de 8 s au démarrage de l'éditeur).
 
-### État consolidé P0-P3 après T4b (remplace celui de fin de semaine 3)
+### État consolidé P0-P3 après T4b (remplace celui de fin de semaine 3 ; remplacé par celui après U1)
 
 Les deux décisions reportées (choix n° 46, voiture en R) ne sont pas des défauts : comportement du web conservé.
 
@@ -1590,7 +1590,6 @@ Les deux décisions reportées (choix n° 46, voiture en R) ne sont pas des déf
 | P2 | Montée mémoire lente : Shipping **en jeu 2,9 à 3,2 Mo/min** (T4b), titre 2,28 ; Development 12,1 | Mac | [P] (S1, T1, T4b) | RHI Metal du moteur 5.8.4 | aucun correctif |
 | P2 | Centiles hauts du temps d'image : Development en jeu p95 32,0 / p99 55,8 ms (T4b, `dt`) ; 48,9 / 192,9 ms (T1, Instruments) ; Shipping titre 48,1 / 85,2 ms | Mac chargé (charge 11 à 16) | [P] | non prouvée | à remesurer au repos ou sur iPhone ; **Shipping en jeu non mesuré** (swap) |
 | P2 | Plantage du traceur LLM au lancement (~0,7 %) | Mac Development sans `-llm` | [P] (S4) | moteur | contournement `-llm` ; Shipping non concerné |
-| P2 | Tactile : ALLURE ± sans effet durable, mini-carte et bandeau non touchables, prénom non saisissable, `action2` absente, carte du téléphone | iOS | [C] (T3) | jeu | à confirmer [M] |
 | P3 | Plantage si SIGTERM dans les ~0,3 premières s de `UEngine::Init` | Mac | [P] (S4) | moteur | aucun correctif |
 | P3 | Tactile : TÉLÉPHONE textuel, espacement SAUT, anneau d'endurance BOOST, taille du SAUT hors épreuve | iOS | [C] (T3, T3b) | jeu | ouvert |
 | P3 | Tête du cheval au-delà de la barre après un refus | tous | [M] (S3) | rendu du choix n° 46 | à confirmer |
@@ -1599,3 +1598,77 @@ Les deux décisions reportées (choix n° 46, voiture en R) ne sont pas des déf
 Aucun P0 ni P1 sur le Shipping Mac joué (60 min en jeu sans plantage en T4b, en plus des 2 × 30 min Shipping à l'écran titre de T1). Ce qui attend
 Julien : partie à la main [H] (Mac ou iPhone) ; tests iPhone (protocole `j4-tactile.md` § 6, baseline M2, J6) ; les deux
 décisions de gameplay reportées. Le disque interne (43 Go) et les fenêtres système ne bloquent plus au 01/12 à 00:40.
+
+## Semaine 4, préparation autonome (01/12/2026, reprise depuis `814af444`)
+
+### Lot U1 — dettes mineures du contrôle de la semaine 3 (01/12/2026, base `814af444`)
+
+SSD interne 43 Go libres avant et après chaque étape lourde ; disque externe 471 Go ; swap 8,6 à 9,5 Go (un seul
+processus lourd à la fois, pas d'Instruments) ; aucune entrée injectée, aucune fenêtre touchée. ZenServer : trois attentes
+passagères au démarrage de l'éditeur (86, 58 et 61 s, levées seules), **0 blocage**.
+
+**(a) BOOST tactile à cheval hors de la course de l'hippodrome.**
+- **Web (lignes citées)** : `player.js:654` `c.gallop = input.isHeld('gallop')` en monte du monde ouvert ;
+  `horse.js:252` `if (c.gallop && !this.exhausted) gi = 4` → `SPEEDS[4]` = 14 m/s (`config.js:54`). L'entrée « gallop »
+  est la même au clavier (`input.js:159`, Maj) et au toucher (`hud.js:119`, `input.js:134-152`) : **même règle**. En
+  commandes de concours (`courses.js:187, 458`, `activities.js:162` : `controls: 'cso'`), `csoRideStep` passe par
+  `turnRate`/`speedOverride` (`horse.js:232-243`) : BOOST sans effet, au web aussi. Le fond doré suit l'allure **réelle**
+  du cheval : `hud.js:255` `gi = p.horse.gait`, `hud.js:274` `toggle('boosting', gi === 4)`, `gaitIndex` (`anim.js:42-49`) :
+  grand galop à partir de 10,5 m/s.
+- **Portage** : `AStridesHorse` monte partout en commandes de concours (`bCsoControls`, cadence plafonnée à 8 m/s,
+  `cso_ride.json`) ; `SetBoost` n'est lu que par la course de l'hippodrome (`StridesHorse.cpp:821-828`, choix n° 30) ;
+  allures du monde ouvert « à faire » (`MATRICE.md`). Hors course, **Maj au clavier comme BOOST au toucher** restent donc
+  sans effet ; le bouton, lui, s'allumait dès l'appui (`bRide && bBoostDown && !bExhausted`).
+- **Mesure avant correctif [M]** (`Strides.Events.BoostLit`, journal `.ue-cache/journaux/u1-boostlit-avant.log`) : hors
+  course, cadence 8,00 m/s ; BOOST tactile tenu 4 s (« gallop » tenu) : max **8,00 m/s**, fond doré **120 / 120** images ;
+  Maj tenue 4 s : max 8,00 m/s. Course (graine 7) : grand galop 1 048 images, fond doré 1 101, **163 images d'écart**
+  (doré avant d'atteindre 10,5 m/s). Test en **échec**.
+- **Classement** : l'écart du **retour visuel** est un écart au web (règle `hud.js:274`) : corrigé. L'absence de grand
+  galop hors course n'est **pas** propre au toucher (le clavier du portage ne le fait pas non plus) : c'est la monte du
+  monde ouvert non portée (choix n° 30). La porter changerait la vitesse de tout le monde ouvert (8 → 9,72 m/s au joystick
+  à fond, 14 m/s au BOOST) : pas de changement de gameplay pendant le gel, **non corrigé, documenté** (P2 ci-dessous).
+- **Correctif [C] [M]** : `strides::horseGaitIndex` (gaitIndex du web) et `strides::boostButtonLit` (StridesCore,
+  `Epreuves.h`) ; le bouton BOOST est doré quand le cheval monté est au grand galop réel (≥ 10,5 m/s), comme le web, et
+  plus sur le seul appui. ctest `epreuves` : seuils du web (0,3 / 3,2 / 5,6 / 10,5) et fond doré vérifiés. **Après
+  correctif** (`u1-boostlit-apres.log`) : hors course doré **0 / 120** (toucher) et 0 / 120 (Maj) ; course : doré 1 048 =
+  grand galop 1 048, **0 écart** ; `Derby`, `DerbyNoBoost`, `DerbyTouchBoost` toujours verts. [P] non rejoué : seul le
+  fond du bouton change ; [H] à confirmer sur iPhone.
+- **Conséquence à confirmer (P1 candidat, non mesuré)** : « Galop sur la plage » donne 95 s pour ~1 060 m (Écurie des
+  Dunes → 7 anneaux → retour, `story_missions.json`), soit ~11,1 m/s de moyenne. Au web, le galop au joystick (9,72 m/s)
+  n'y suffit pas non plus : le BOOST hors course y sert. Au plafond du portage (8 m/s), ~132 s : la mission serait
+  **impossible à réussir** dans le portage. Calcul seulement : à mesurer par un scénario déterministe avant tout correctif.
+
+**(b) Crochets de test de T3b hors du Shipping [C].** `EventSeedForTest` (`StridesCourse.h`, lu dans
+`StridesCourseEvents.cpp`), `ButtonText`, `SetControllerForTest`, `PressForTest` et le nouveau `BoostLitForTest`
+(`StridesTouchControls.h/.cpp`) sont sous `#if WITH_DEV_AUTOMATION_TESTS` (0 en Shipping). Preuve : le Shipping se
+compile sans eux (BuildCookRun 642 s, code 0), et aucun code hors tests ne les appelle (`rg`). **Chaînes non ajoutées à
+`check-shipping-tools.py`** : ce sont des noms de fonctions sans chaîne littérale ; le binaire Shipping n'a pas de table
+de symboles lisible (« PressForTest », « EventSeedForTest », « SetControllerForTest » : 0 occurrence déjà dans le Shipping
+T3b, alors que le code y était) et « ButtonText » figure dans des styles Slate du moteur : rien de repérable.
+
+**(c) État P0-P3** : ligne « ALLURE ± » retirée de l'état après T4b (ALLURE + n'existe plus depuis T3b) ; ALLURE − reste
+sans effet durable et figure dans la ligne tactile ci-dessous.
+
+**Contrôle sur l'arbre du commit** : éditeur (2 × ~500 s) et Shipping (`builds/u1`, `-build -skipcook -stage -pak`, aucun
+`.uasset` changé) reconstruits sur cet arbre ; témoin Development : `builds/t3b` (mêmes chaînes d'outils, code des outils
+inchangé). `matrice.sh` **verte** : oracles à jour, autotest mémoire OK, ctest **24/24**, Automation Strides **93 succès, 0 échec** (92 + `Strides.Events.BoostLit`), Shipping **0 chaîne d'outils sur 45** ; jeu web inchangé (`git diff --quiet HEAD -- src public tests`).
+
+### État consolidé P0-P3 après U1 (remplace celui après T4b)
+
+Les deux décisions reportées (choix n° 46, voiture en R) ne sont pas des défauts : comportement du web conservé.
+
+| Prio | Écart | Plateforme | Preuve | Cause | État |
+|---|---|---|---|---|---|
+| ~~P0~~ | Aucun BOOST tenu au toucher (Derby perdu) | iOS | [M] (T3b), [P] COURIR au toucher simulé | jeu | **clos (T3b)** ; [H] iPhone à confirmer ; manette sans BOOST (choix n° 40, à classer par Tom) |
+| P1 (candidat) | « Galop sur la plage » : 95 s pour ~1 060 m, plafond du portage 8 m/s hors course (~132 s) | tous | calcul (U1), non mesuré | monte du monde ouvert non portée (choix n° 30) | **à confirmer** par scénario déterministe ; aucun correctif (gel) |
+| P1 | Chute à ~2 i/s après reconfiguration HDMI | Mac relié à ce téléviseur | [P] (S2) | sous le jeu (`CAMetalLayer nextDrawable`) | ouvert, aucun correctif ; non reproduit pendant T1/T4b |
+| P2 | Hors de la course de l'hippodrome, BOOST (Maj ou toucher) sans grand galop ; galop au joystick plafonné à 8 m/s (web 9,72) | tous | [M] (U1, `Strides.Events.BoostLit`) | monte du monde ouvert non portée (choix n° 30, `MATRICE.md`) | documenté ; retour visuel aligné sur le web (U1) ; portage après le gel, décision de Tom |
+| P2 | Montée mémoire lente : Shipping en jeu 2,9 à 3,2 Mo/min (T4b), titre 2,28 ; Development 12,1 | Mac | [P] (S1, T1, T4b) | RHI Metal du moteur 5.8.4 | aucun correctif |
+| P2 | Centiles hauts du temps d'image : Development en jeu p95 32,0 / p99 55,8 ms (T4b) ; Shipping titre 48,1 / 85,2 ms | Mac chargé | [P] | non prouvée | à remesurer au repos ou sur iPhone ; Shipping en jeu non mesuré |
+| P2 | Plantage du traceur LLM au lancement (~0,7 %) | Mac Development sans `-llm` | [P] (S4) | moteur | contournement `-llm` ; Shipping non concerné |
+| P2 | Tactile : ALLURE − sans effet durable, mini-carte et bandeau non touchables, prénom non saisissable, `action2` absente, carte du téléphone | iOS | [C] (T3) | jeu | à confirmer [M] |
+| P3 | Plantage si SIGTERM dans les ~0,3 premières s de `UEngine::Init` | Mac | [P] (S4) | moteur | aucun correctif |
+| P3 | Tactile : TÉLÉPHONE textuel, espacement SAUT, anneau d'endurance BOOST, taille du SAUT hors épreuve | iOS | [C] (T3, T3b) | jeu | ouvert |
+| P3 | Tête du cheval au-delà de la barre après un refus | tous | [M] (S3) | rendu du choix n° 46 | à confirmer |
+| ~~P3~~ | Fond doré du BOOST allumé sans effet hors course | iOS | [M] avant / après (U1) | jeu | **clos (U1)** ; [H] iPhone à confirmer |
+| ~~dette~~ | Crochets de test de T3b compilés en Shipping | tous | [C] Shipping compilé sans eux (U1) | jeu | **clos (U1)** |

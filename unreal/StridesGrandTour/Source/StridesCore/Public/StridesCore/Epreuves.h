@@ -233,6 +233,12 @@ struct HorseStamina {
   bool exhausted = false;
 };
 STRIDESCORE_API void staminaStep(HorseStamina& s, double speed, double dt);
+// gaitIndex du web (horse/anim.js:42-49, GAIT_EDGES walk 3,2, trot 5,6, canter 10,5) : 0 arrêt (< 0,3 m/s), 1 pas,
+// 2 trot, 3 galop, 4 grand galop (≥ 10,5 m/s).
+STRIDESCORE_API int horseGaitIndex(double speed);
+// Lot U1 : fond doré « boosting » du bouton BOOST (hud.js:255, 274) : à cheval, allumé pendant le grand galop RÉEL
+// (gaitIndex = 4), pas sur le seul appui. Le web l'allume aussi quand Maj tenue fait le grand galop.
+STRIDESCORE_API bool boostButtonLit(bool riding, double horseSpeed);
 
 // ---- Grand Prix de Paris Indoor : concurrents simulés (parisGP.js:35-82) ----
 struct ParisRival { std::string rider, horse; double form = 1; };

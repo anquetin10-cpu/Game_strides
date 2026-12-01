@@ -225,6 +225,15 @@ int main(int argc, char** argv) {
     for (size_t i = 0; i < jo.size() && i < p["jo"].a.size(); ++i)
       CHECK(jo[i].faults == (int)p["jo"][i][0].num() && near(jo[i].time, p["jo"][i][1].num(), 1e-9), "Paris %g : barrage %zu", seed, i);
   }
+  // 4. Lot U1 : allure du web (gaitIndex, anim.js:42-49) et fond doré du bouton BOOST (hud.js:255, 274).
+  {
+    const double v[] = {0, 0.29, 0.3, 3.19, 3.2, 5.59, 5.6, 9.72, 10.49, 10.5, 14};
+    const int g[] = {0, 0, 1, 1, 2, 2, 3, 3, 3, 4, 4};
+    for (int i = 0; i < 11; ++i) CHECK(strides::horseGaitIndex(v[i]) == g[i], "gaitIndex(%g) = %d (web %d)", v[i], strides::horseGaitIndex(v[i]), g[i]);
+    CHECK(!strides::boostButtonLit(true, 8.0) && !strides::boostButtonLit(true, 9.72) && strides::boostButtonLit(true, 10.5) && strides::boostButtonLit(true, 14.0),
+          "BOOST doré au grand galop seulement");
+    CHECK(!strides::boostButtonLit(false, 14.0), "BOOST jamais doré à pied (hud.js:347)");
+  }
   CHECK(strides::formatMoneyFr(1500) == "1\xE2\x80\xAF" "500 €" && strides::formatMoneyFr(42) == "42 €", "formatMoney");
 
   std::printf("epreuves : %d vérifications, %d échecs\n", g_checks, g_fail);

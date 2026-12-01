@@ -13,6 +13,7 @@
 #include "Components/TextBlock.h"
 #include "EngineUtils.h"
 #include "Framework/Application/SlateApplication.h"
+#include "StridesCore/Epreuves.h"
 #include "StridesCore/WindowFit.h"
 #include "StridesCourse.h"
 #include "StridesCss.h"
@@ -356,12 +357,14 @@ void UStridesTouchControls::JumpUp() { if (Controller) Controller->ButtonUp(TEXT
 void UStridesTouchControls::PauseDown() { if (Controller) Controller->ButtonDown(TEXT("pause")); }
 void UStridesTouchControls::PauseUp() { if (Controller) Controller->ButtonUp(TEXT("pause")); }
 
+#if WITH_DEV_AUTOMATION_TESTS
 void UStridesTouchControls::PressForTest(const FString& Name, bool bDown)
 {
 	if (Name == TEXT("Jump")) { if (bDown) JumpDown(); else JumpUp(); }
 	else if (Name == TEXT("Pause")) { if (bDown) PauseDown(); else PauseUp(); }
 	else if (Name == TEXT("Boost")) { if (bDown) BoostDown(); else BoostUp(); }
 }
+#endif
 
 bool UStridesTouchControls::ButtonVisible(const FString& Name, const strides::CsoHud* RaceHud)
 {
@@ -388,6 +391,7 @@ TArray<FString> UStridesTouchControls::VisibleButtons() const
 	return L;
 }
 
+#if WITH_DEV_AUTOMATION_TESTS
 FString UStridesTouchControls::ButtonText(const FString& Name) const
 {
 	for (const UButton* B : Buttons)
@@ -395,6 +399,7 @@ FString UStridesTouchControls::ButtonText(const FString& Name) const
 			if (const UTextBlock* L = Cast<UTextBlock>(B->GetContent())) return L->GetText().ToString();
 	return FString();
 }
+#endif
 
 FVector4 UStridesTouchControls::BoxOf(const FString& Name) const
 {
@@ -471,7 +476,12 @@ void UStridesTouchControls::Sync()
 			if (L->GetText().ToString() != Want) L->SetText(FText::FromString(Want));
 		}
 		const bool bExhausted = bRide && Horse && Horse->Stamina().exhausted;
-		const bool bBoosting = bRide && bBoostDown && !bExhausted;
+		// Lot U1 : fond doré = grand galop réel du cheval, comme le web (hud.js:255, 274 : gaitIndex = 4, ≥ 10,5 m/s), et
+		// non l'appui seul : hors de la course de l'hippodrome, le portage (commandes de concours, choix n° 30) ne lance pas
+		// le grand galop ; le bouton s'allumait sans effet.
+		const double HorseSpeed = Horse ? (Horse->bCsoControls ? Horse->CsoState().speed : (double)Horse->SpeedMS) : 0.0;
+		const bool bBoosting = strides::boostButtonLit(bRide && Horse != nullptr, HorseSpeed);
+		bBoostLit = bBoosting;
 		BoostButton->SetBackgroundColor(bBoosting ? FLinearColor(0.672f, 0.402f, 0.069f, 0.88f) : FLinearColor(0.04f, 0.05f, 0.06f, 0.82f));
 		BoostButton->SetRenderOpacity(bExhausted ? 0.55f : 1.f);
 	}

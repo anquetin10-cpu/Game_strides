@@ -658,6 +658,16 @@ void EventRun::complete() {
   if (tip_) hud("toast", {S("Pourboire 5★ : +" + formatMoneyFr(tip_)), S("money")});
 }
 
+int horseGaitIndex(double speed) {
+  if (speed < 0.3) return 0;
+  if (speed < 3.2) return 1;
+  if (speed < 5.6) return 2;
+  if (speed < 10.5) return 3;
+  return 4;
+}
+
+bool boostButtonLit(bool riding, double horseSpeed) { return riding && horseGaitIndex(horseSpeed) == 4; }
+
 void staminaStep(HorseStamina& s, double speed, double dt) {
   // HORSE.gallopDrain = 7, staminaRegen = 9 (config.js) ; GAIT_EDGES.canter = 10,5 (horse/anim.js) ; SPEEDS[3] = 6,5.
   if (speed > 10.5) {

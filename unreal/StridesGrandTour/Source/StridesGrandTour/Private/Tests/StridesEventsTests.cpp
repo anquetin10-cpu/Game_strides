@@ -342,7 +342,7 @@ struct FDerbyOut
 	double MaxSpeed = 0, FinishT = 0;
 	FString End, Order;
 };
-FDerbyOut RunDerby(FTestWorld& W, double Seed, TFunctionRef<void(FGame&)> Before, TFunction<void(bool)> Boost)
+FDerbyOut RunDerby(FTestWorld& W, double Seed, TFunctionRef<void(FGame&)> Before, TFunction<void(bool)> Boost, TFunction<void(FGame&)> EachFrame = nullptr)
 {
 	FDerbyOut O;
 	const UStridesDataSubsystem* Data = W.GI->GetSubsystem<UStridesDataSubsystem>();
@@ -384,6 +384,7 @@ FDerbyOut RunDerby(FTestWorld& W, double Seed, TFunctionRef<void(FGame&)> Before
 			if (Want != bBoost) { Boost(Want); bBoost = Want; }
 		}
 		G.Frame();
+		if (EachFrame) EachFrame(G);
 		O.MaxSpeed = FMath::Max(O.MaxSpeed, G.Horse->CsoState().speed);
 		if (G.Ev())
 		{
@@ -499,6 +500,98 @@ bool FStridesEventsDerbyTouchBoostTest::RunTest(const FString&)
 		Touch->SetTouchMode(true);
 		Touch->Sync();
 		TestTrue(FString::Printf(TEXT("à pied : bouton « %s »"), *Touch->ButtonText(TEXT("Boost"))), Touch->VisibleButtons().Contains(TEXT("Boost")) && Touch->ButtonText(TEXT("Boost")) == TEXT("COURIR"));
+	}
+	return true;
+}
+
+IMPLEMENT_SIMPLE_AUTOMATION_TEST(FStridesEventsBoostLitTest, "Strides.Events.BoostLit", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ClientContext | EAutomationTestFlags::EngineFilter)
+bool FStridesEventsBoostLitTest::RunTest(const FString&)
+{
+	// Lot U1 (remarque du contrôle de la semaine 3) : BOOST tactile tenu à cheval HORS de la course de l'hippodrome.
+	// Web : le fond doré « boosting » suit l'allure RÉELLE du cheval (hud.js:255 gi = p.horse.gait, hud.js:274
+	// toggle('boosting', gi === 4) ; gait = gaitIndex(vitesse), anim.js:42-49 : grand galop à partir de 10,5 m/s), pas
+	// l'appui. Le web lance bien le grand galop hors course (player.js:654 c.gallop = isHeld('gallop'), horse.js:252
+	// gi = 4), au clavier (Maj) comme au toucher : même entrée « gallop ». Le portage monte partout en commandes de
+	// concours (cadence plafonnée à 8 m/s hors course, choix n° 30 ; allures du monde ouvert non portées, MATRICE.md) :
+	// hors course, Maj comme BOOST tactile restent sans effet. Avant le correctif, le bouton s'allumait quand même dès
+	// l'appui (retour visuel faux) : ce test échouait sur « aucun fond doré sans grand galop ».
+	using namespace StridesEventsTest;
+	const double Edge = 10.5;  // GAIT_EDGES.canter (anim.js:42)
+	{
+		FTestWorld W(TEXT("StridesEventsBoostLitOpen"));
+		const UStridesDataSubsystem* Data = W.GI->GetSubsystem<UStridesDataSubsystem>();
+		if (!TestNotNull(TEXT("données"), Data)) return false;
+		FGame G;
+		if (!TestTrue(TEXT("jeu monté"), G.Make(W.World, *Data))) return false;
+		UStridesTouchControls* Touch = CreateWidget<UStridesTouchControls>(W.World, UStridesTouchControls::StaticClass());
+		if (!TestNotNull(TEXT("widget des commandes"), Touch)) return false;
+		Touch->SetControllerForTest(G.PC);
+		Touch->SetViewCssForTest(FVector2D(844, 390));
+		Touch->SetTouchMode(true);
+		G.Key(TEXT("KeyW"), true);
+		for (int32 K = 0; K < 150; ++K) { G.Frame(); Touch->Sync(); }
+		const double Cruise = G.Horse->CsoState().speed;
+		int32 LitTouch = 0, LitKey = 0, Frames = 0;
+		double MaxTouch = 0, MaxKey = 0;
+		Touch->PressForTest(TEXT("Boost"), true);
+		const bool bHeld = G.PC->Commands().isHeld("gallop");
+		for (int32 K = 0; K < 120; ++K, ++Frames)
+		{
+			G.Frame();
+			Touch->Sync();
+			MaxTouch = FMath::Max(MaxTouch, G.Horse->CsoState().speed);
+			LitTouch += Touch->BoostLitForTest() ? 1 : 0;
+		}
+		Touch->PressForTest(TEXT("Boost"), false);
+		G.Key(TEXT("ShiftLeft"), true);
+		for (int32 K = 0; K < 120; ++K)
+		{
+			G.Frame();
+			Touch->Sync();
+			MaxKey = FMath::Max(MaxKey, G.Horse->CsoState().speed);
+			LitKey += Touch->BoostLitForTest() ? 1 : 0;
+		}
+		G.Key(TEXT("ShiftLeft"), false);
+		G.Key(TEXT("KeyW"), false);
+		const FString Msg = FString::Printf(TEXT("hors course : cadence %.2f m/s ; BOOST tactile tenu 4 s (« gallop » tenu : %d) : max %.2f m/s, fond doré %d / %d images ; Maj tenue 4 s : max %.2f m/s, fond doré %d / %d images"),
+			Cruise, bHeld ? 1 : 0, MaxTouch, LitTouch, Frames, MaxKey, LitKey, Frames);
+		AddInfo(Msg);
+		UE_LOG(LogTemp, Display, TEXT("Strides.Events.BoostLit : %s"), *Msg);
+		TestTrue(TEXT("appui BOOST tactile = « gallop » tenu"), bHeld);
+		// Constat du portage (choix n° 30), identique au clavier et au toucher : pas de grand galop hors course.
+		TestTrue(FString::Printf(TEXT("hors course, BOOST tactile et Maj sans grand galop (max %.2f et %.2f m/s)"), MaxTouch, MaxKey), MaxTouch < Edge && MaxKey < Edge);
+		TestEqual(TEXT("hors course : aucun fond doré sans grand galop (BOOST tactile tenu)"), LitTouch, 0);
+		TestEqual(TEXT("hors course : aucun fond doré sans grand galop (Maj tenue)"), LitKey, 0);
+	}
+	{
+		// Course de l'hippodrome (graine 7), BOOST tactile seul : le fond doré suit le grand galop réel, image par image.
+		FTestWorld W(TEXT("StridesEventsBoostLitRace"));
+		UStridesTouchControls* Touch = CreateWidget<UStridesTouchControls>(W.World, UStridesTouchControls::StaticClass());
+		if (!TestNotNull(TEXT("widget des commandes"), Touch)) return false;
+		int32 Lit = 0, Fast = 0, Mismatch = 0, Frames = 0;
+		const FDerbyOut O = RunDerby(W, 7, [&](FGame& G)
+		{
+			Touch->SetControllerForTest(G.PC);
+			Touch->SetViewCssForTest(FVector2D(844, 390));
+			Touch->SetTouchMode(true);
+			Touch->Sync();
+		}, [&](bool bOn) { Touch->PressForTest(TEXT("Boost"), bOn); }, [&](FGame& G)
+		{
+			Touch->Sync();
+			const bool bFast = G.Horse->CsoState().speed >= Edge;
+			const bool bLit = Touch->BoostLitForTest();
+			Frames++;
+			Lit += bLit ? 1 : 0;
+			Fast += bFast ? 1 : 0;
+			Mismatch += bLit != bFast ? 1 : 0;
+		});
+		const FString Msg = FString::Printf(TEXT("course (graine 7) : %d images, grand galop %d, fond doré %d, écarts %d ; %de, max %.2f m/s"),
+			Frames, Fast, Lit, Mismatch, O.FinishPos, O.MaxSpeed);
+		AddInfo(Msg);
+		UE_LOG(LogTemp, Display, TEXT("Strides.Events.BoostLit : %s"), *Msg);
+		TestTrue(TEXT("course partie, grand galop atteint au BOOST tactile"), O.bStarted && O.MaxSpeed > 12 && Fast > 0);
+		TestTrue(TEXT("fond doré allumé pendant le grand galop"), Lit > 0);
+		TestEqual(TEXT("fond doré = grand galop réel (≥ 10,5 m/s), image par image"), Mismatch, 0);
 	}
 	return true;
 }
